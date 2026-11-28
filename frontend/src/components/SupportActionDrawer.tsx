@@ -8,6 +8,7 @@ interface SupportActionDrawerProps {
   item: SupportItem | null;
   productDescription: string;
   metrics?: FinancialMetrics | null;
+  regularSgkTax?: boolean;
   onClose: () => void;
 }
 
@@ -15,6 +16,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
   item,
   productDescription,
   metrics,
+  regularSgkTax,
   onClose,
 }) => {
   const [loading, setLoading] = useState(false);
@@ -27,12 +29,26 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
       setLoading(true);
       setKvkkConsented(false);
       setCopied(false);
-      fetchApplicationPackage(item.id, productDescription)
+      const metricsPayload = metrics
+        ? {
+            current_balance: metrics.current_balance,
+            monthly_revenue: metrics.monthly_revenue,
+            monthly_burn: metrics.monthly_burn,
+            net_monthly_burn: metrics.net_monthly_burn,
+            usd_expense_ratio: metrics.usd_expense_ratio,
+            runway_months: metrics.runway_months,
+            is_cash_positive: metrics.is_cash_positive,
+            cash_gap_date: metrics.cash_gap_date,
+            cash_gap_amount: metrics.cash_gap_amount,
+            regular_sgk_tax: regularSgkTax,
+          }
+        : null;
+      fetchApplicationPackage(item.id, productDescription, metricsPayload)
         .then((res) => setPackageData(res))
         .catch((err) => console.error('Başvuru paketi alınamadı:', err))
         .finally(() => setLoading(false));
     }
-  }, [item, productDescription]);
+  }, [item, productDescription, metrics, regularSgkTax]);
 
   if (!item) return null;
 

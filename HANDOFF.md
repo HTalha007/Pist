@@ -11,10 +11,10 @@
 ## Koddaki Kritik Bağlam ve Mimari Kurallar
 1. **Yatırım Gelir İzolasyonu:**
    `backend/engine.py` içinde `monthly_revenue` hesabı yalnızca `direction == "in"` ve `category == "musteri_geliri"` olan satırları toplar. Tek seferlik yatırım (`yatirim_fonlama`) kasa bakiyesinde kalır ama aylık geliri şişirmez.
-2. **Demo Ekstre Kalibrasyonu:**
-   `BUILTIN_DEMO_CSV` 23 satırlık gerçekçi bir Türk teknoloji girişimini temsil eder. Kasa: 553.500 TL, Net Burn: 136.538 TL, Runway: 4,1 ay, Açık: 2026-04-01 tarihinde 90.317 TL.
-3. **Kişi 2 Entegrasyon Köprüsü:**
-   `backend/main.py` içinde `ai_service.py` için `try/except ImportError` korumalı mock fallback bulunur. Kişi 2 kendi modülünü eklediğinde sistem sıfır eforla canlı Gemini API'ye bağlanır.
+2. **Demo Ekstre Kalibrasyonu (`backend/data/demo_ekstre.csv`):**
+   51 satırlık satır-satır tutarlı demo ekstre (2026-09-01..2026-11-29). Kasa: 464.250 TL, Runway: 4,1 ay, Açık: 2027-03-12 tarihinde 89.199 TL (`USD +%25` senaryosunda ~3,0 ay / 2027-02-12). Yedek `BUILTIN_DEMO_CSV` (23 satır) `backend/main.py` içinde korunur.
+3. **Kişi 2 AI Pipeline (`backend/ai_service.py`):**
+   Entegre edildi (`ai_service_available: true`). `x-goog-api-key` başlığı, 5 sn timeout, kelime bazlı yatırım izolasyonu, LLM çıktı denetimi, doğrulanmış `backend/data/grants.json` ve `PIST_DISABLE_LLM=1` deterministik fallback koruması aktif.
 4. **Hukuki Koruma:**
    Banka köprü kredisi çekmecesinde `requires_kvkk_consent = true` kuralı mevcuttur; frontend'de onay kutusu işaretlenmeden kopyalama/indirme yapılamaz.
 

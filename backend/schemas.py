@@ -131,7 +131,7 @@ class ProjectionPoint(BaseModel):
 class SupportItem(BaseModel):
     id: str
     name: str
-    type: Literal["credit", "grant", "tax_relief", "internal"] = Field(..., description="Destek / seçenek tipi")
+    type: Literal["credit", "grant", "geri_odemeli_destek", "tax_relief", "internal"] = Field(..., description="Destek / seçenek tipi")
     category_group: Literal["external_finance", "public_grant", "tax_incentive", "internal_lever"] = Field(
         default="external_finance",
         description="Tarafsız karşılaştırma kategorisi"
@@ -145,6 +145,7 @@ class SupportItem(BaseModel):
     description: str
     tradeoff_cost: str = Field(default="", description="Maliyet / faiz / efor takası")
     tradeoff_requirement: str = Field(default="", description="Teminat, evrak veya uygunluk şartı")
+    source_url: Optional[str] = Field(default=None, description="Resmi program kaynak bağlantısı")
     requires_kvkk_consent: bool = Field(default=False, description="Banka köprü kredisi gibi zorunlu KVKK gerektirir mi?")
     disclaimer: str = Field(
         default="Karar destek amaçlı ön uygunluk bilgisidir; finansal tavsiye, kredi aracılığı veya kurum partnerliği taahhüdü değildir."
@@ -283,6 +284,7 @@ class SalesMessageResponse(BaseModel):
 class ApplicationPackageRequest(BaseModel):
     support_id: str
     product_description: str = ""
+    metrics: Optional[Dict[str, Any]] = None
 
 
 class ApplicationPackageResponse(BaseModel):

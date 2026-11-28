@@ -1,0 +1,1756 @@
+{
+  "transactions": [
+    {
+      "id": "txn_01",
+      "date": "2026-09-01",
+      "description": "MAAS ODEMESI - YAZILIM EKIBI BORDRO",
+      "amount": 116000.0,
+      "balance": 682000.0,
+      "direction": "out",
+      "category": "maas",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Bordrolu Ekip"
+    },
+    {
+      "id": "txn_02",
+      "date": "2026-09-03",
+      "description": "AWS EMEA SARL CLOUD",
+      "amount": 50000.0,
+      "balance": 632000.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Amazon Web Services"
+    },
+    {
+      "id": "txn_03",
+      "date": "2026-09-05",
+      "description": "TEKNOPARK / OFIS KIRA ODEMESI",
+      "amount": 10000.0,
+      "balance": 622000.0,
+      "direction": "out",
+      "category": "kira_ofis",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Teknopark / Ofis"
+    },
+    {
+      "id": "txn_04",
+      "date": "2026-09-08",
+      "description": "GITHUB INC ENTERPRISE CLOUD",
+      "amount": 3400.0,
+      "balance": 618600.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "GitHub"
+    },
+    {
+      "id": "txn_05",
+      "date": "2026-09-10",
+      "description": "MODA EXPRESS E-TICARET TAHSILAT",
+      "amount": 49000.0,
+      "balance": 667600.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Moda Express E-Ticaret"
+    },
+    {
+      "id": "txn_06",
+      "date": "2026-09-12",
+      "description": "VERCEL INC PRO",
+      "amount": 11300.0,
+      "balance": 656300.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Vercel"
+    },
+    {
+      "id": "txn_07",
+      "date": "2026-09-14",
+      "description": "TURKCELL KURUMSAL FIBER INTERNET",
+      "amount": 2100.0,
+      "balance": 654200.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Kurumsal İletişim"
+    },
+    {
+      "id": "txn_08",
+      "date": "2026-09-15",
+      "description": "OPENAI API *USAGE",
+      "amount": 38200.0,
+      "balance": 616000.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "OpenAI API"
+    },
+    {
+      "id": "txn_09",
+      "date": "2026-09-17",
+      "description": "SMMM MALI MUSAVIRLIK HIZMETI",
+      "amount": 3900.0,
+      "balance": 612100.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Mali Müşavirlik"
+    },
+    {
+      "id": "txn_10",
+      "date": "2026-09-18",
+      "description": "NOVA PERAKENDE A.S. FATURA TAHSILAT",
+      "amount": 93000.0,
+      "balance": 705100.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Nova Perakende A.Ş."
+    },
+    {
+      "id": "txn_11",
+      "date": "2026-09-19",
+      "description": "FIGMA ORGANIZATION SAAS",
+      "amount": 5900.0,
+      "balance": 699200.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Figma"
+    },
+    {
+      "id": "txn_12",
+      "date": "2026-09-20",
+      "description": "LINEAR APP SUBSCRIPTION",
+      "amount": 4400.0,
+      "balance": 694800.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Linear"
+    },
+    {
+      "id": "txn_13",
+      "date": "2026-09-21",
+      "description": "NOTION LABS INC TEAM",
+      "amount": 4400.0,
+      "balance": 690400.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Notion"
+    },
+    {
+      "id": "txn_14",
+      "date": "2026-09-24",
+      "description": "ATLAS LOJISTIK YAZILIM ABONELIK",
+      "amount": 39500.0,
+      "balance": 729900.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Atlas Lojistik"
+    },
+    {
+      "id": "txn_15",
+      "date": "2026-09-26",
+      "description": "SGK PRIM ODEMESI",
+      "amount": 27000.0,
+      "balance": 702900.0,
+      "direction": "out",
+      "category": "sgk_vergi",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "SGK"
+    },
+    {
+      "id": "txn_16",
+      "date": "2026-09-26",
+      "description": "GIB MUHTASAR / KDV VERGI ODEMESI",
+      "amount": 11500.0,
+      "balance": 691400.0,
+      "direction": "out",
+      "category": "sgk_vergi",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Gelir İdaresi Başkanlığı"
+    },
+    {
+      "id": "txn_17",
+      "date": "2026-09-29",
+      "description": "MULTINET YEMEK KARTI ODEMESI",
+      "amount": 3100.0,
+      "balance": 688300.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Ekip Yemek Kartı"
+    },
+    {
+      "id": "txn_18",
+      "date": "2026-10-01",
+      "description": "MAAS ODEMESI - YAZILIM EKIBI BORDRO",
+      "amount": 117000.0,
+      "balance": 571300.0,
+      "direction": "out",
+      "category": "maas",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Bordrolu Ekip"
+    },
+    {
+      "id": "txn_19",
+      "date": "2026-10-03",
+      "description": "AWS EMEA SARL CLOUD",
+      "amount": 51000.0,
+      "balance": 520300.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Amazon Web Services"
+    },
+    {
+      "id": "txn_20",
+      "date": "2026-10-05",
+      "description": "TEKNOPARK / OFIS KIRA ODEMESI",
+      "amount": 10000.0,
+      "balance": 510300.0,
+      "direction": "out",
+      "category": "kira_ofis",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Teknopark / Ofis"
+    },
+    {
+      "id": "txn_21",
+      "date": "2026-10-08",
+      "description": "GITHUB INC ENTERPRISE CLOUD",
+      "amount": 3400.0,
+      "balance": 506900.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "GitHub"
+    },
+    {
+      "id": "txn_22",
+      "date": "2026-10-10",
+      "description": "MODA EXPRESS E-TICARET TAHSILAT",
+      "amount": 49500.0,
+      "balance": 556400.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Moda Express E-Ticaret"
+    },
+    {
+      "id": "txn_23",
+      "date": "2026-10-12",
+      "description": "VERCEL INC PRO",
+      "amount": 11500.0,
+      "balance": 544900.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Vercel"
+    },
+    {
+      "id": "txn_24",
+      "date": "2026-10-14",
+      "description": "TURKCELL KURUMSAL FIBER INTERNET",
+      "amount": 2100.0,
+      "balance": 542800.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Kurumsal İletişim"
+    },
+    {
+      "id": "txn_25",
+      "date": "2026-10-15",
+      "description": "OPENAI API *USAGE",
+      "amount": 39200.0,
+      "balance": 503600.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "OpenAI API"
+    },
+    {
+      "id": "txn_26",
+      "date": "2026-10-17",
+      "description": "SMMM MALI MUSAVIRLIK HIZMETI",
+      "amount": 3900.0,
+      "balance": 499700.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Mali Müşavirlik"
+    },
+    {
+      "id": "txn_27",
+      "date": "2026-10-18",
+      "description": "NOVA PERAKENDE A.S. FATURA TAHSILAT",
+      "amount": 94000.0,
+      "balance": 593700.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Nova Perakende A.Ş."
+    },
+    {
+      "id": "txn_28",
+      "date": "2026-10-19",
+      "description": "FIGMA ORGANIZATION SAAS",
+      "amount": 5900.0,
+      "balance": 587800.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Figma"
+    },
+    {
+      "id": "txn_29",
+      "date": "2026-10-20",
+      "description": "LINEAR APP SUBSCRIPTION",
+      "amount": 4400.0,
+      "balance": 583400.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Linear"
+    },
+    {
+      "id": "txn_30",
+      "date": "2026-10-21",
+      "description": "NOTION LABS INC TEAM",
+      "amount": 4400.0,
+      "balance": 579000.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Notion"
+    },
+    {
+      "id": "txn_31",
+      "date": "2026-10-24",
+      "description": "ATLAS LOJISTIK YAZILIM ABONELIK",
+      "amount": 40000.0,
+      "balance": 619000.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Atlas Lojistik"
+    },
+    {
+      "id": "txn_32",
+      "date": "2026-10-26",
+      "description": "SGK PRIM ODEMESI",
+      "amount": 27250.0,
+      "balance": 591750.0,
+      "direction": "out",
+      "category": "sgk_vergi",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "SGK"
+    },
+    {
+      "id": "txn_33",
+      "date": "2026-10-26",
+      "description": "GIB MUHTASAR / KDV VERGI ODEMESI",
+      "amount": 11600.0,
+      "balance": 580150.0,
+      "direction": "out",
+      "category": "sgk_vergi",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Gelir İdaresi Başkanlığı"
+    },
+    {
+      "id": "txn_34",
+      "date": "2026-10-29",
+      "description": "MULTINET YEMEK KARTI ODEMESI",
+      "amount": 3100.0,
+      "balance": 577050.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Ekip Yemek Kartı"
+    },
+    {
+      "id": "txn_35",
+      "date": "2026-11-01",
+      "description": "MAAS ODEMESI - YAZILIM EKIBI BORDRO",
+      "amount": 118000.0,
+      "balance": 459050.0,
+      "direction": "out",
+      "category": "maas",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Bordrolu Ekip"
+    },
+    {
+      "id": "txn_36",
+      "date": "2026-11-03",
+      "description": "AWS EMEA SARL CLOUD",
+      "amount": 52000.0,
+      "balance": 407050.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Amazon Web Services"
+    },
+    {
+      "id": "txn_37",
+      "date": "2026-11-05",
+      "description": "TEKNOPARK / OFIS KIRA ODEMESI",
+      "amount": 10000.0,
+      "balance": 397050.0,
+      "direction": "out",
+      "category": "kira_ofis",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Teknopark / Ofis"
+    },
+    {
+      "id": "txn_38",
+      "date": "2026-11-08",
+      "description": "GITHUB INC ENTERPRISE CLOUD",
+      "amount": 3400.0,
+      "balance": 393650.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "GitHub"
+    },
+    {
+      "id": "txn_39",
+      "date": "2026-11-10",
+      "description": "MODA EXPRESS E-TICARET TAHSILAT",
+      "amount": 50000.0,
+      "balance": 443650.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Moda Express E-Ticaret"
+    },
+    {
+      "id": "txn_40",
+      "date": "2026-11-12",
+      "description": "VERCEL INC PRO",
+      "amount": 11700.0,
+      "balance": 431950.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Vercel"
+    },
+    {
+      "id": "txn_41",
+      "date": "2026-11-14",
+      "description": "TURKCELL KURUMSAL FIBER INTERNET",
+      "amount": 2100.0,
+      "balance": 429850.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Kurumsal İletişim"
+    },
+    {
+      "id": "txn_42",
+      "date": "2026-11-15",
+      "description": "OPENAI API *USAGE",
+      "amount": 40200.0,
+      "balance": 389650.0,
+      "direction": "out",
+      "category": "bulut_ai",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "OpenAI API"
+    },
+    {
+      "id": "txn_43",
+      "date": "2026-11-17",
+      "description": "SMMM MALI MUSAVIRLIK HIZMETI",
+      "amount": 3900.0,
+      "balance": 385750.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Mali Müşavirlik"
+    },
+    {
+      "id": "txn_44",
+      "date": "2026-11-18",
+      "description": "NOVA PERAKENDE A.S. FATURA TAHSILAT",
+      "amount": 95000.0,
+      "balance": 480750.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Nova Perakende A.Ş."
+    },
+    {
+      "id": "txn_45",
+      "date": "2026-11-19",
+      "description": "FIGMA ORGANIZATION SAAS",
+      "amount": 5900.0,
+      "balance": 474850.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Figma"
+    },
+    {
+      "id": "txn_46",
+      "date": "2026-11-20",
+      "description": "LINEAR APP SUBSCRIPTION",
+      "amount": 4400.0,
+      "balance": 470450.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Linear"
+    },
+    {
+      "id": "txn_47",
+      "date": "2026-11-21",
+      "description": "NOTION LABS INC TEAM",
+      "amount": 4400.0,
+      "balance": 466050.0,
+      "direction": "out",
+      "category": "abonelik",
+      "currency_exposure": "USD",
+      "is_recurring": true,
+      "vendor_group": "Notion"
+    },
+    {
+      "id": "txn_48",
+      "date": "2026-11-24",
+      "description": "ATLAS LOJISTIK YAZILIM ABONELIK",
+      "amount": 40500.0,
+      "balance": 506550.0,
+      "direction": "in",
+      "category": "musteri_geliri",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Atlas Lojistik"
+    },
+    {
+      "id": "txn_49",
+      "date": "2026-11-26",
+      "description": "SGK PRIM ODEMESI",
+      "amount": 27500.0,
+      "balance": 479050.0,
+      "direction": "out",
+      "category": "sgk_vergi",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "SGK"
+    },
+    {
+      "id": "txn_50",
+      "date": "2026-11-26",
+      "description": "GIB MUHTASAR / KDV VERGI ODEMESI",
+      "amount": 11700.0,
+      "balance": 467350.0,
+      "direction": "out",
+      "category": "sgk_vergi",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Gelir İdaresi Başkanlığı"
+    },
+    {
+      "id": "txn_51",
+      "date": "2026-11-29",
+      "description": "MULTINET YEMEK KARTI ODEMESI",
+      "amount": 3100.0,
+      "balance": 464250.0,
+      "direction": "out",
+      "category": "diger",
+      "currency_exposure": "TRY",
+      "is_recurring": true,
+      "vendor_group": "Ekip Yemek Kartı"
+    }
+  ],
+  "metrics": {
+    "current_balance": 464250.0,
+    "monthly_revenue": 188527.4,
+    "monthly_burn": 302825.34,
+    "net_monthly_burn": 114297.94,
+    "usd_expense_ratio": 0.4064,
+    "runway_months": 4.1,
+    "is_cash_positive": false,
+    "runway_pessimistic": 2.7,
+    "runway_optimistic": 5.8,
+    "cash_gap_date": "2027-03-12",
+    "cash_gap_amount": 89198.61,
+    "top_customer_name": "Nova Perakende A.Ş.",
+    "top_customer_share": 0.5123,
+    "data_period_days": 89,
+    "data_warnings": [],
+    "assumptions": [
+      "Analiz tek banka hesabı ekstresi üzerinden yapılır; kredi kartı, diğer banka hesapları ve POS blokajları dahil değildir.",
+      "Bulut/AI ve SaaS abonelikleri anahtar kelime eşleşmesiyle USD gideri olarak sınıflandırılmıştır.",
+      "Projeksiyon geçmiş aylık ortalamaları baz alır; mevsimsellik, KDV mahsuplaşması ve planlı personel artışı dahil değildir."
+    ]
+  },
+  "audit_trails": {
+    "runway": {
+      "title": "Nakit Ömrü (Runway) Formülü",
+      "formula_text": "464.250 TL Başlangıç Kasası ÷ 114.298 TL Net Aylık Yakım = 4.1 Ay",
+      "explanation": "Başlangıç nakdi, en son işlem bakiyesi ile ek nakdin toplamıdır. Net yakım, tekrarlayan giderlerden yalnızca müşteri tahsilatları düşülerek hesaplanır (tek seferlik yatırım sermayeleri hariçtir).",
+      "source_transaction_ids": [
+        "txn_42",
+        "txn_43",
+        "txn_44",
+        "txn_45",
+        "txn_46",
+        "txn_47",
+        "txn_48",
+        "txn_49",
+        "txn_50",
+        "txn_51"
+      ],
+      "source_rows_preview": [
+        {
+          "id": "txn_01",
+          "date": "2026-09-01",
+          "description": "MAAS ODEMESI - YAZILIM EKIBI BORDRO",
+          "amount": 116000.0,
+          "category": "maas"
+        },
+        {
+          "id": "txn_02",
+          "date": "2026-09-03",
+          "description": "AWS EMEA SARL CLOUD",
+          "amount": 50000.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_03",
+          "date": "2026-09-05",
+          "description": "TEKNOPARK / OFIS KIRA ODEMESI",
+          "amount": 10000.0,
+          "category": "kira_ofis"
+        },
+        {
+          "id": "txn_04",
+          "date": "2026-09-08",
+          "description": "GITHUB INC ENTERPRISE CLOUD",
+          "amount": 3400.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_05",
+          "date": "2026-09-10",
+          "description": "MODA EXPRESS E-TICARET TAHSILAT",
+          "amount": 49000.0,
+          "category": "musteri_geliri"
+        },
+        {
+          "id": "txn_06",
+          "date": "2026-09-12",
+          "description": "VERCEL INC PRO",
+          "amount": 11300.0,
+          "category": "bulut_ai"
+        }
+      ]
+    },
+    "cash_gap": {
+      "title": "Nakit Açığı Hesaplama İzi",
+      "formula_text": "Tahmini Sıfırlanma Tarihi: 2027-03-12 | İlk Açık Tutarı: 89.199 TL",
+      "explanation": "Maaş (1'i), Bulut faturaları (12'si) ve SGK/Vergi yükümlülüklerinin (26'sı) takvim çakışmalarıyla nakit bakiyesinin sıfırın altına indiği ilk gün hesaplanmıştır.",
+      "source_transaction_ids": [
+        "txn_15",
+        "txn_16",
+        "txn_32",
+        "txn_33",
+        "txn_49",
+        "txn_50",
+        "txn_01",
+        "txn_18",
+        "txn_35",
+        "txn_02"
+      ],
+      "source_rows_preview": [
+        {
+          "id": "txn_15",
+          "date": "2026-09-26",
+          "description": "SGK PRIM ODEMESI",
+          "amount": 27000.0,
+          "category": "sgk_vergi"
+        },
+        {
+          "id": "txn_16",
+          "date": "2026-09-26",
+          "description": "GIB MUHTASAR / KDV VERGI ODEMESI",
+          "amount": 11500.0,
+          "category": "sgk_vergi"
+        },
+        {
+          "id": "txn_32",
+          "date": "2026-10-26",
+          "description": "SGK PRIM ODEMESI",
+          "amount": 27250.0,
+          "category": "sgk_vergi"
+        },
+        {
+          "id": "txn_33",
+          "date": "2026-10-26",
+          "description": "GIB MUHTASAR / KDV VERGI ODEMESI",
+          "amount": 11600.0,
+          "category": "sgk_vergi"
+        },
+        {
+          "id": "txn_49",
+          "date": "2026-11-26",
+          "description": "SGK PRIM ODEMESI",
+          "amount": 27500.0,
+          "category": "sgk_vergi"
+        }
+      ]
+    },
+    "monthly_burn": {
+      "title": "Aylık Operasyonel Yakım İzi",
+      "formula_text": "302.825 TL Brüt Gider - 188.527 TL Düzenli Müşteri Geliri = 114.298 TL Net Yakım",
+      "explanation": "Son 2.92 aylık toplam 884.250 TL operasyonel gider ile 550.500 TL müşteri tahsilatının aylık ortalamasıdır.",
+      "source_transaction_ids": [
+        "txn_01",
+        "txn_02",
+        "txn_03",
+        "txn_04",
+        "txn_06",
+        "txn_07",
+        "txn_08",
+        "txn_09",
+        "txn_11",
+        "txn_12"
+      ],
+      "source_rows_preview": [
+        {
+          "id": "txn_01",
+          "date": "2026-09-01",
+          "description": "MAAS ODEMESI - YAZILIM EKIBI BORDRO",
+          "amount": 116000.0,
+          "category": "maas"
+        },
+        {
+          "id": "txn_02",
+          "date": "2026-09-03",
+          "description": "AWS EMEA SARL CLOUD",
+          "amount": 50000.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_03",
+          "date": "2026-09-05",
+          "description": "TEKNOPARK / OFIS KIRA ODEMESI",
+          "amount": 10000.0,
+          "category": "kira_ofis"
+        },
+        {
+          "id": "txn_04",
+          "date": "2026-09-08",
+          "description": "GITHUB INC ENTERPRISE CLOUD",
+          "amount": 3400.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_06",
+          "date": "2026-09-12",
+          "description": "VERCEL INC PRO",
+          "amount": 11300.0,
+          "category": "bulut_ai"
+        }
+      ]
+    },
+    "usd_exposure": {
+      "title": "Döviz Kırılganlığı ve Kur Şoku İzi",
+      "formula_text": "359.400 TL USD Gideri ÷ 884.250 TL Toplam Gider = %40.6",
+      "explanation": "Ekstredeki OpenAI, AWS, GitHub, Vercel, Google Cloud ve SaaS sağlayıcılarına yapılan ödemelerin toplam gider içindeki tahmini payıdır.",
+      "source_transaction_ids": [
+        "txn_02",
+        "txn_04",
+        "txn_06",
+        "txn_08",
+        "txn_11",
+        "txn_12",
+        "txn_13",
+        "txn_19",
+        "txn_21",
+        "txn_23"
+      ],
+      "source_rows_preview": [
+        {
+          "id": "txn_02",
+          "date": "2026-09-03",
+          "description": "AWS EMEA SARL CLOUD",
+          "amount": 50000.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_04",
+          "date": "2026-09-08",
+          "description": "GITHUB INC ENTERPRISE CLOUD",
+          "amount": 3400.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_06",
+          "date": "2026-09-12",
+          "description": "VERCEL INC PRO",
+          "amount": 11300.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_08",
+          "date": "2026-09-15",
+          "description": "OPENAI API *USAGE",
+          "amount": 38200.0,
+          "category": "bulut_ai"
+        },
+        {
+          "id": "txn_11",
+          "date": "2026-09-19",
+          "description": "FIGMA ORGANIZATION SAAS",
+          "amount": 5900.0,
+          "category": "abonelik"
+        }
+      ]
+    }
+  },
+  "projection_series": [
+    {
+      "date": "2026-11-29",
+      "balance": 464250.0,
+      "label": "Başlangıç Kasa Bakiyesi",
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-11-30",
+      "balance": 465606.16,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-01",
+      "balance": 346756.85,
+      "label": "Maaş Ödemeleri",
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-07",
+      "balance": 354893.83,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-12",
+      "balance": 253695.21,
+      "label": "Bulut & AI",
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-14",
+      "balance": 256407.54,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-15",
+      "balance": 370880.14,
+      "label": "Ana Müşteri Tahsilatı",
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-21",
+      "balance": 379017.13,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-26",
+      "balance": 345883.57,
+      "label": "SGK & Vergi",
+      "is_gap_point": false
+    },
+    {
+      "date": "2026-12-28",
+      "balance": 348595.9,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-01",
+      "balance": 233815.07,
+      "label": "Maaş Ödemeleri",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-04",
+      "balance": 237883.57,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-11",
+      "balance": 247376.72,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-12",
+      "balance": 140753.43,
+      "label": "Bulut & AI",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-15",
+      "balance": 257938.36,
+      "label": "Ana Müşteri Tahsilatı",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-18",
+      "balance": 262006.86,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-25",
+      "balance": 271500.01,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-01-26",
+      "balance": 232941.79,
+      "label": "SGK & Vergi",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-02-01",
+      "balance": 120873.3,
+      "label": "Maaş Ödemeleri",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-02-08",
+      "balance": 130366.45,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-02-12",
+      "balance": 27811.66,
+      "label": "Bulut & AI",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-02-15",
+      "balance": 144996.59,
+      "label": "Ana Müşteri Tahsilatı",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-02-22",
+      "balance": 154489.74,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-02-26",
+      "balance": 120000.02,
+      "label": "SGK & Vergi",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-03-01",
+      "balance": 3863.03,
+      "label": "Maaş Ödemeleri",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-03-08",
+      "balance": 13356.18,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-03-12",
+      "balance": -89198.61,
+      "label": "Nakit Açığı (89.199 TL)",
+      "is_gap_point": true
+    },
+    {
+      "date": "2027-03-15",
+      "balance": 27986.32,
+      "label": "Ana Müşteri Tahsilatı",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-03-22",
+      "balance": 37479.47,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-03-26",
+      "balance": 2989.75,
+      "label": "SGK & Vergi",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-03-29",
+      "balance": 7058.24,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-04-01",
+      "balance": -109078.75,
+      "label": "Maaş Ödemeleri",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-04-05",
+      "balance": -103654.09,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-04-12",
+      "balance": -202140.39,
+      "label": "Bulut & AI",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-04-15",
+      "balance": -84955.46,
+      "label": "Ana Müşteri Tahsilatı",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-04-19",
+      "balance": -79530.8,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-04-26",
+      "balance": -109952.03,
+      "label": "SGK & Vergi",
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-05-03",
+      "balance": -220664.36,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-05-10",
+      "balance": -211171.21,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-05-17",
+      "balance": -196541.07,
+      "label": null,
+      "is_gap_point": false
+    },
+    {
+      "date": "2027-05-24",
+      "balance": -187047.92,
+      "label": null,
+      "is_gap_point": false
+    }
+  ],
+  "money_map": {
+    "ranking_reason": "Tahmini baz nakit ömrünüz ~4.1 ay görünmektedir. Kurumsal B2B satış döngüleri ortalama 4–6 ay sürdüğünden, tek başına kısa vadeli nakit açığına yetişmeyebilir. Aşağıda iç operasyonel kaldıraçlar (tahsilat/gider), kısa vadeli finansman ve hibe seçenekleri maliyet/şart takaslarıyla birlikte karşılaştırmalı olarak listelenmiştir; kurumsal görüşmeleri paralel değerlendirebilirsiniz. (Karar destek bilgisidir; finansal tavsiye değildir.)",
+    "priority_side": "supports",
+    "supports": [
+      {
+        "id": "supp_bank_bridge",
+        "name": "Girişimci Köprü Kredisi (Banka Finansmanı)",
+        "type": "credit",
+        "category_group": "external_finance",
+        "provider": "Girişimci Bankacılığı Programları",
+        "estimated_amount": 500000.0,
+        "amount_label": "Nakit açığına göre limit",
+        "timeline": "Yaklaşık 2 hafta (bankaya göre değişir, tahmini)",
+        "urgency_fit": "Açığına yetişir",
+        "fit_badge_color": "emerald",
+        "description": "Düzenli müşteri tahsilatı ve kesintisiz SGK/vergi geçmişi bulunan erken aşama teknoloji girişimleri için yaklaşan nakit açığını kapatmaya yönelik kısa vadeli köprü finansmanı.",
+        "tradeoff_cost": "Faiz, BSMV ve dosya masrafı içerir (sulandırmasız).",
+        "tradeoff_requirement": "Son 3 ayda düzenli müşteri fatura tahsilatı; Düzenli SGK ve vergi ödeme hijyeni",
+        "source_url": null,
+        "requires_kvkk_consent": true,
+        "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+      },
+      {
+        "id": "supp_internal_levers",
+        "name": "İç Nakit Kaldıraçları (Tahsilat & Gider Dengeleme)",
+        "type": "internal",
+        "category_group": "internal_lever",
+        "provider": "Şirket İçi Operasyon",
+        "estimated_amount": 0.0,
+        "amount_label": "Borçsuz / %0 Faiz",
+        "timeline": "1–2 hafta",
+        "urgency_fit": "Açığına yetişir",
+        "fit_badge_color": "emerald",
+        "description": "Mevcut müşterilerden erken tahsilat/yıllık peşin anlaşma ve gereksiz SaaS/bulut harcamalarının optimizasyonu.",
+        "tradeoff_cost": "Faiz ve hisse sulandırması yoktur; erken ödeme indirimi gerektirebilir.",
+        "tradeoff_requirement": "Mevcut müşteri anlaşmaları ve gider kalemlerinin kurucu tarafından gözden geçirilmesi.",
+        "source_url": null,
+        "requires_kvkk_consent": false,
+        "disclaimer": "Karar destek amaçlı iç operasyonel seçenektir; mali müşavirinizle birlikte değerlendiriniz."
+      },
+      {
+        "id": "supp_kosgeb_adv",
+        "name": "KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği",
+        "type": "geri_odemeli_destek",
+        "category_group": "public_grant",
+        "provider": "KOSGEB",
+        "estimated_amount": 2250000.0,
+        "amount_label": "2.250.000 TL'ye kadar, %80 oranında, faizsiz geri ödemeli",
+        "timeline": "Yaklaşık 3–4 ay (sonraki çağrı Ocak 2027 öngörülüyor, tahmini)",
+        "urgency_fit": "Sınırda yetişir — paralel başlat",
+        "fit_badge_color": "amber",
+        "description": "Bilgisayar programlama, veri işleme ve Ar-Ge alanındaki işletmelerin personel, yazılım ve hizmet alımı giderlerine yönelik faizsiz, geri ödemeli destek. Proje süresi 24 ay, ardından 12 ay ödemesiz dönem ve 4 eşit taksit.",
+        "tradeoff_cost": "Faizsiz geri ödemeli destek (24 ay proje + 12 ay ödemesiz dönem + 4 taksit); başvuru ve raporlama eforu gerektirir.",
+        "tradeoff_requirement": "Faaliyet alanının bilgisayar programlama, veri işleme veya Ar-Ge kapsamında olması; İleri girişimcilik eğitiminin tamamlanmış olması",
+        "source_url": "https://mukellef.co/blog/?p=12493",
+        "requires_kvkk_consent": false,
+        "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+      },
+      {
+        "id": "supp_tubitak_1507",
+        "name": "TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı",
+        "type": "grant",
+        "category_group": "public_grant",
+        "provider": "TÜBİTAK TEYDEB",
+        "estimated_amount": 0.0,
+        "amount_label": "Ar-Ge proje giderlerine %75 hibe (bütçe üst sınırı çağrı dokümanına göre)",
+        "timeline": "Yaklaşık 6–7 ay (yılda iki çağrı: Ocak ve Temmuz; tahmini)",
+        "urgency_fit": "Açık sonrası için — orta vadeli",
+        "fit_badge_color": "blue",
+        "description": "KOBİ ölçeğindeki işletmelerin ilk Ar-Ge projelerinde personel, hizmet alımı ve teknik altyapı giderlerini karşılayan geri ödemesiz hibe programı. Para nakit açığından sonra gelir; paralel başvuru önerilir.",
+        "tradeoff_cost": "Hisse sulandırması ve faiz yok; harcama sonrası dönemsel ödeme ve YMM raporlaması gerektirir.",
+        "tradeoff_requirement": "Özgün Ar-Ge, yapay zeka veya yenilikçi yazılım bileşeni içermesi; Bordrolu Ar-Ge mühendisi / yazılım geliştirici ekibi bulunması",
+        "source_url": "https://tubitak.gov.tr/tr/node/18964",
+        "requires_kvkk_consent": false,
+        "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+      },
+      {
+        "id": "supp_teknokent_relief",
+        "name": "Teknopark Ar-Ge Personeli Vergi ve SGK Teşviki (4691 Sayılı Kanun)",
+        "type": "tax_relief",
+        "category_group": "tax_incentive",
+        "provider": "Teknoloji Geliştirme Bölgeleri (4691 Sayılı Kanun)",
+        "estimated_amount": 0.0,
+        "amount_label": "Ar-Ge personeli ücretlerinde gelir vergisi stopaj teşviki ve SGK işveren hissesinin yarısı (31.12.2028'e kadar)",
+        "timeline": "1–2 ay (başvuru sonrası sürekli)",
+        "urgency_fit": "Açığına yetişir",
+        "fit_badge_color": "emerald",
+        "description": "Teknoloji geliştirme bölgesinde Ar-Ge projesinde çalışan personelin gelir vergisi stopajı, damga vergisi ve SGK işveren hissesinde maliyet avantajı. Ekstrede teknopark kirası görünüyorsa bu teşvikten zaten yararlanıyor olabilirsiniz; mali müşavirinizle kontrol edin.",
+        "tradeoff_cost": "Kira ve teknokent yönetim gideri karşılığı kalıcı aylık bordro ve stopaj tasarrufu.",
+        "tradeoff_requirement": "Teknoloji Geliştirme Bölgesi yönetici şirketi proje kabulü; Bordrolu yazılım ve Ar-Ge personelinin projeye atanması",
+        "source_url": "https://www.teknoparkistanbul.com.tr/uploads/4691-sayil-kanun-ve-5746-sayili-kanun-karsilastirilmasi.pdf",
+        "requires_kvkk_consent": false,
+        "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+      },
+      {
+        "id": "supp_eturquality",
+        "name": "Bilişim Sektörü Hizmet İhracatı Destekleri (Ticaret Bakanlığı)",
+        "type": "grant",
+        "category_group": "public_grant",
+        "provider": "Ticaret Bakanlığı – Uluslararası Hizmet Ticareti Genel Müdürlüğü",
+        "estimated_amount": 0.0,
+        "amount_label": "Yurt dışı pazarlama, fuar ve tanıtım harcamalarının bir kısmı karşılanır (oran ve limit destek kalemine göre)",
+        "timeline": "Harcama sonrası başvuru; ödeme süresi değişken (tahmini 3–5 ay)",
+        "urgency_fit": "Sınırda yetişir — paralel başlat",
+        "fit_badge_color": "amber",
+        "description": "Yurt dışına satış veya pazarlama yapan bilişim şirketlerinin uluslararası tanıtım, fuar ve pazarlama harcamalarının bir kısmını sonradan karşılayan destekler. Harcama önce şirketten çıkar.",
+        "tradeoff_cost": "Harcama önce şirketten çıkar; belgelenen yurt dışı pazarlama/fuar giderlerinin bir kısmı sonradan karşılanır.",
+        "tradeoff_requirement": "Bilişim / yazılım sektöründe faaliyet gösteren sermaye şirketi olmak; Hizmet İhracatçıları Birliği üyeliği ve ihracat planı",
+        "source_url": "https://ticaret.gov.tr/data/6267f50713b8760630800372/Bili%C5%9Fim%20Sekt%C3%B6r%C3%BC%20Desteklerine%20%C4%B0li%C5%9Fkin%20Rehber.pdf",
+        "requires_kvkk_consent": false,
+        "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+      },
+      {
+        "id": "supp_kgf_tech",
+        "name": "Kefalet Destekli Teknoloji İşletme Finansmanı",
+        "type": "credit",
+        "category_group": "external_finance",
+        "provider": "Girişimci Bankacılığı Programları",
+        "estimated_amount": 750000.0,
+        "amount_label": "Ciro ve tahsilat profiline göre kefaletli limit",
+        "timeline": "Yaklaşık 3–4 hafta (bankaya göre değişir, tahmini)",
+        "urgency_fit": "Açığına yetişir",
+        "fit_badge_color": "emerald",
+        "description": "Teminat eksikliği yaşayan ancak düzenli B2B fatura akışına sahip erken aşama teknoloji girişimleri için kefalet destekli işletme sermayesi finansmanı seçeneğidir.",
+        "tradeoff_cost": "Faiz, kefalet komisyonu ve dosya masrafı içerir (sulandırmasız).",
+        "tradeoff_requirement": "Düzenli kurumsal veya B2B tahsilat geçmişi; Güncel vergi ve SGK yükümlülüklerinin düzenli ödenmesi",
+        "source_url": null,
+        "requires_kvkk_consent": true,
+        "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+      }
+    ],
+    "corporates": [
+      {
+        "id": "corp_garanti",
+        "company_name": "Garanti BBVA",
+        "industry": "Dijital Bankacılık ve Operasyon",
+        "signal_type": "Örnek Sinyal (Prototip)",
+        "signal_summary": "Yapay zekâ tabanlı müşteri iletişim çözümleri ve çağrı merkezi otomasyonu odağı.",
+        "sales_cycle_estimate": "~4–6 ay",
+        "match_reason": "Ürün tanımınızdaki B2B müşteri destek otomasyonu odağıyla sektörel örtüşme (anahtar kelime eşleşmesi).",
+        "source": "Örnek Sinyal (Prototip)",
+        "source_document": null,
+        "source_year": "2026",
+        "source_section": null,
+        "accessed_at": null,
+        "is_verified_source": false,
+        "prototype_notice": "Prototip: gerçek bir satın alma niyeti göstermez.",
+        "contact_role_target": "Müşteri Deneyimi & Dijital Dönüşüm Direktörlüğü"
+      },
+      {
+        "id": "corp_turkcell",
+        "company_name": "Turkcell",
+        "industry": "Telekom & Dijital Müşteri Deneyimi",
+        "signal_type": "Örnek Sinyal (Prototip)",
+        "signal_summary": "Çok kanallı (omni-channel) yapay zekâ asistanı ve dijital kanal verimliliği odağı.",
+        "sales_cycle_estimate": "~4–5 ay",
+        "match_reason": "Çok kanallı B2B müşteri destek çözümünüzle sektörel ihtiyaç örtüşmesi (anahtar kelime eşleşmesi).",
+        "source": "Örnek Sinyal (Prototip)",
+        "source_document": null,
+        "source_year": "2026",
+        "source_section": null,
+        "accessed_at": null,
+        "is_verified_source": false,
+        "prototype_notice": "Prototip: gerçek bir satın alma niyeti göstermez.",
+        "contact_role_target": "Dijital Kanallar ve Süreç İnovasyonu Bölümü"
+      },
+      {
+        "id": "corp_hepsiburada",
+        "company_name": "D-Market Hepsiburada",
+        "industry": "E-Ticaret & Pazaryeri Operasyonları",
+        "signal_type": "Örnek Sinyal (Prototip)",
+        "signal_summary": "Pazaryeri satıcı panelinde satıcı sorularını otomatik yanıtlama ve LLM entegrasyonu odağı.",
+        "sales_cycle_estimate": "~3–5 ay",
+        "match_reason": "E-ticaret satıcı destek ve sipariş otomasyonu kapsamıyla sektörel örtüşme.",
+        "source": "Örnek Sinyal (Prototip)",
+        "source_document": null,
+        "source_year": "2026",
+        "source_section": null,
+        "accessed_at": null,
+        "is_verified_source": false,
+        "prototype_notice": "Prototip: gerçek bir satın alma niyeti göstermez.",
+        "contact_role_target": "Satıcı Operasyonları & B2B Destek Direktörlüğü"
+      },
+      {
+        "id": "corp_trendyol",
+        "company_name": "Trendyol",
+        "industry": "E-Ticaret Marketplace",
+        "signal_type": "Örnek Sinyal (Prototip)",
+        "signal_summary": "Müşteri hizmetlerinde konuşmaya dayalı yapay zekâ ve self-servis destek deneyimi odağı.",
+        "sales_cycle_estimate": "~4–6 ay",
+        "match_reason": "E-ticaret ve müşteri deneyimi otomasyonu ürün tanımınızla sektörel örtüşme.",
+        "source": "Örnek Sinyal (Prototip)",
+        "source_document": null,
+        "source_year": "2026",
+        "source_section": null,
+        "accessed_at": null,
+        "is_verified_source": false,
+        "prototype_notice": "Prototip: gerçek bir satın alma niyeti göstermez.",
+        "contact_role_target": "Müşteri Hizmetleri Teknolojileri Liderliği"
+      }
+    ]
+  },
+  "corporate_showcase": {
+    "company_title": null,
+    "tax_id_vkn": null,
+    "identity_verification_note": "Doğrulanmamış kurucu beyanı",
+    "hygiene_tier": "Seviye A",
+    "hygiene_badge": "Operasyonel Hijyen — Seviye A",
+    "tier_criteria": [
+      "Veri aralığı: 89 gün (Seviye A eşiği: ≥60 gün)",
+      "SGK/vergi ödemesi görülen farklı ay sayısı: 3 ay (Seviye A eşiği: ≥2 farklı ay)",
+      "Farklı müşteri tahsilat kaynağı: 3 kaynak (Seviye A eşiği: ≥2 kaynak)",
+      "SGK/vergi ödeme zamanlaması: Ekstrede gecikme sinyali tespit edilmedi."
+    ],
+    "late_sgk_payment_detected": false,
+    "distinct_sgk_months": 3,
+    "distinct_customer_count": 3,
+    "data_period_days": 89,
+    "regular_sgk_tax": true,
+    "revenue_trend_label": "3 farklı müşteri tahsilat kaynağı tespit edildi.",
+    "operational_continuity_note": "Bu özet, kurucunun yüklediği CSV ekstresindeki SGK/vergi ve tahsilat ödeme düzenini yansıtır. Satınalma kararları öncesinde resmi SGK hizmet dökümü ve vergi levhası ile teyit edilmelidir.",
+    "verification_level": "Seviye 1: Kurucu Beyanı (CSV)",
+    "optional_runway_band": null,
+    "optional_runway_band_basis": "Paylaşım açıksa yalnızca baz senaryo runway tahmininden türetilir; kötümser/iyimser aralık ve nakit açığı tutarı hariçtir.",
+    "schema_version": "2.0",
+    "generated_at": "2026-11-28T18:33:17.474315+00:00",
+    "expires_at": "2026-12-12T18:33:17.474315+00:00",
+    "signature_alg": "HMAC-SHA256",
+    "signature": "eacf833893516e6974e08f6f9f6e0dd8c1b106e5e12b335ddbbe2503dcf4fb58",
+    "solvency_disclaimer": "Bu rapor yalnızca yüklenen ekstredeki operasyonel ödeme düzenini özetler; likidite, kredi veya iflas etmeme garantisi değildir.",
+    "hidden_sensitive_note": "Kesin nakit ömrü (runway_months) ve nakit açığı tutarı (cash_gap_amount) kurumsal gizlilik gereği rapora dahil edilmez."
+  },
+  "investor_summary": {
+    "runway_months": 4.1,
+    "cash_gap_date": "2027-03-12",
+    "cash_gap_amount": 89198.61,
+    "net_monthly_burn": 114297.94,
+    "usd_expense_ratio": 0.4064,
+    "top_customer_name": "Nova Perakende A.Ş.",
+    "top_customer_share": 0.5123,
+    "top_customer_risk": "Konsantrasyon Uyarısı: Müşteri gelirinin %51.2'i 'Nova Perakende A.Ş.' kaynağından gelmektedir.",
+    "hard_questions": [
+      {
+        "question": "Döviz kuru %25 sıçrarsa veya bulut/AI sağlayıcıları fiyat artırırsa nakit akışı nasıl etkilenir?",
+        "draft_answer": "Ekstredeki USD gider payımız %40.6 düzeyindedir. USD +%25 stres senaryosunda aylık net yakımın yaklaşık 13.716 TL artması öngörülmektedir; bulut optimizasyonu ve yıllık taahhüt alternatifleri değerlendirilmektedir.",
+        "source_metric_note": "Kaynak: usd_expense_ratio=%40.6, net_monthly_burn=114.298 TL"
+      },
+      {
+        "question": "En büyük müşteriniz olan 'Nova Perakende A.Ş.' (%51.2) sözleşmeyi yenilemezse planınız nedir?",
+        "draft_answer": "En büyük müşteri gelir payımız %51.2 seviyesindedir. Gelir konsantrasyonunu azaltmak için paralel B2B kurumsal pilot görüşmeleri ve müşteri çeşitlendirme hedeflenmektedir.",
+        "source_metric_note": "Kaynak: top_customer_share=%51.2"
+      },
+      {
+        "question": "Tahmini nakit açığı tarihine kadar yeni tur kapanmazsa hangi seçenekleri değerlendiriyorsunuz?",
+        "draft_answer": "İç nakit kaldıraçları (erken tahsilat ve gider optimizasyonu), uygunluk kriterlerini karşılayan Ar-Ge hibe/teşvik programları ve mali müşavir değerlendirmesiyle kısa vadeli finansman seçenekleri karşılaştırmalı olarak masada tutulmaktadır.",
+        "source_metric_note": "Kaynak: cash_gap_date=2027-03-12, cash_gap_amount=89.199 TL"
+      }
+    ]
+  },
+  "ai_matched_grants": [
+    {
+      "id": "supp_bank_bridge",
+      "name": "Girişimci Köprü Kredisi (Banka Finansmanı)",
+      "type": "kredi",
+      "provider": "Girişimci Bankacılığı Programları",
+      "estimated_amount": 500000,
+      "max_amount_label": "Nakit açığına göre limit",
+      "estimated_timeline_label": "Yaklaşık 2 hafta (bankaya göre değişir, tahmini)",
+      "estimated_timeline_months": 0.5,
+      "requires_kvkk_consent": true,
+      "description": "Düzenli müşteri tahsilatı ve kesintisiz SGK/vergi geçmişi bulunan erken aşama teknoloji girişimleri için yaklaşan nakit açığını kapatmaya yönelik kısa vadeli köprü finansmanı.",
+      "eligibility_criteria": [
+        "Son 3 ayda düzenli müşteri fatura tahsilatı",
+        "Düzenli SGK ve vergi ödeme hijyeni",
+        "Nakit açığı tarihinin ve geri ödeme projeksiyonunun belgelenmesi"
+      ],
+      "keywords": [
+        "köprü",
+        "nakit",
+        "kredi",
+        "b2b",
+        "saas",
+        "yazılım",
+        "yapay zeka",
+        "e-ticaret",
+        "perakende",
+        "tahsilat",
+        "hızlı"
+      ],
+      "required_documents": [
+        "Son 3 aylık banka hesap ekstresi ve nakit akışı projeksiyon özeti",
+        "Güncel onaylı mizan ve gelir tablosu",
+        "Ticaret Sicil Gazetesi, vergi levhası ve imza sirküleri",
+        "SGK ve Vergi Borcu Yoktur Belgesi",
+        "KVKK açık rıza onaylı Pist Başvuru Hazırlık Dosyası"
+      ],
+      "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir.",
+      "source_url": null,
+      "fit_reason": "Yaklaşık 2 hafta (bankaya göre değişir, tahmini) sonuçlanma süresiyle 4,1 aylık nakit ömrüne rahatça yetişir ve yaklaşan nakit açığını kapatmak için en hızlı köprü finansmanıdır.",
+      "urgency_fit": "Açığına yetişir",
+      "fits_runway": true
+    },
+    {
+      "id": "supp_kosgeb_adv",
+      "name": "KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği",
+      "type": "geri_odemeli_destek",
+      "provider": "KOSGEB",
+      "estimated_amount": 2250000,
+      "max_amount_label": "2.250.000 TL'ye kadar, %80 oranında, faizsiz geri ödemeli",
+      "estimated_timeline_label": "Yaklaşık 3–4 ay (sonraki çağrı Ocak 2027 öngörülüyor, tahmini)",
+      "estimated_timeline_months": 3.5,
+      "requires_kvkk_consent": false,
+      "description": "Bilgisayar programlama, veri işleme ve Ar-Ge alanındaki işletmelerin personel, yazılım ve hizmet alımı giderlerine yönelik faizsiz, geri ödemeli destek. Proje süresi 24 ay, ardından 12 ay ödemesiz dönem ve 4 eşit taksit.",
+      "eligibility_criteria": [
+        "Faaliyet alanının bilgisayar programlama, veri işleme veya Ar-Ge kapsamında olması",
+        "İleri girişimcilik eğitiminin tamamlanmış olması",
+        "Çağrı döneminde onaylanabilir iş geliştirme planı ve bütçe"
+      ],
+      "keywords": [
+        "yazılım",
+        "yapay zeka",
+        "ai",
+        "saas",
+        "b2b",
+        "e-ticaret",
+        "perakende",
+        "otomasyon",
+        "girişim",
+        "ar-ge",
+        "asistan"
+      ],
+      "required_documents": [
+        "İleri Girişimcilik Eğitimi belgesi",
+        "İş geliştirme planı ve harcama bütçesi",
+        "Personel bordro dökümleri ve yazılım/hizmet proforma faturaları",
+        "Ticaret Sicil Gazetesi, faaliyet belgesi ve imza sirküleri",
+        "SGK ve Vergi Borcu Yoktur Belgesi"
+      ],
+      "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir.",
+      "source_url": "https://mukellef.co/blog/?p=12493",
+      "last_checked": "2026-11-28",
+      "fit_reason": "Yaklaşık 3–4 ay (sonraki çağrı Ocak 2027 öngörülüyor, tahmini) değerlendirme süresi 4,1 aylık nakit ömrüne sınırda yetişir; hızlı köprü finansmanıyla eş zamanlı başlatılması önerilir.",
+      "urgency_fit": "Sınırda yetişir — paralel başlat",
+      "fits_runway": true
+    },
+    {
+      "id": "supp_tubitak_1507",
+      "name": "TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı",
+      "type": "hibe",
+      "provider": "TÜBİTAK TEYDEB",
+      "estimated_amount": 0,
+      "max_amount_label": "Ar-Ge proje giderlerine %75 hibe (bütçe üst sınırı çağrı dokümanına göre)",
+      "estimated_timeline_label": "Yaklaşık 6–7 ay (yılda iki çağrı: Ocak ve Temmuz; tahmini)",
+      "estimated_timeline_months": 6.5,
+      "requires_kvkk_consent": false,
+      "description": "KOBİ ölçeğindeki işletmelerin ilk Ar-Ge projelerinde personel, hizmet alımı ve teknik altyapı giderlerini karşılayan geri ödemesiz hibe programı. Para nakit açığından sonra gelir; paralel başvuru önerilir.",
+      "eligibility_criteria": [
+        "Özgün Ar-Ge, yapay zeka veya yenilikçi yazılım bileşeni içermesi",
+        "Bordrolu Ar-Ge mühendisi / yazılım geliştirici ekibi bulunması",
+        "Ölçülebilir teknik iş paketleri ve proje takvimi"
+      ],
+      "keywords": [
+        "yapay zeka",
+        "ai",
+        "llm",
+        "sesli",
+        "algoritma",
+        "ar-ge",
+        "yazılım",
+        "bulut",
+        "otomasyon",
+        "asistan",
+        "derin teknoloji"
+      ],
+      "required_documents": [
+        "TEYDEB PRODİS Proje Öneri Bilgileri Formu",
+        "Teknik Ar-Ge Yenilikçilik ve İş Paketleri Dokümanı",
+        "Ar-Ge personel özgeçmişleri ve SGK hizmet dökümleri",
+        "Bulut sunucu, API ve Ar-Ge test giderleri maliyet tablosu",
+        "Şirket kuruluş belgeleri ve güncel mizan özeti"
+      ],
+      "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir.",
+      "source_url": "https://tubitak.gov.tr/tr/node/18964",
+      "last_checked": "2026-11-28",
+      "fit_reason": "Yaklaşık 6–7 ay (yılda iki çağrı: Ocak ve Temmuz; tahmini) süresi 4,1 aylık mevcut nakit ömrünü aşabilir; önce köprü nakit çözülüp büyüme aşaması için paralel planlanmalıdır.",
+      "urgency_fit": "Açık sonrası için — orta vadeli",
+      "fits_runway": false
+    }
+  ],
+  "ai_matched_corporates": [
+    {
+      "id": "corp_trendyol",
+      "company_name": "Trendyol",
+      "industry": "E-Ticaret & Perakende Ekosistemi",
+      "signal_type": "İş İlanı Sinyali",
+      "signal_summary": "Müşteri hizmetleri ve sipariş sonrası destek süreçlerinde conversational AI ve self-service çözüm deneyimini ölçeklendirmek için ürün ve mühendislik ilanları yayınlandı.",
+      "signal_source": "Kamuya Açık Kariyer Portalı & Mühendislik Bloğu (Elle Derlenen Açık Veri)",
+      "sales_cycle_estimate": "~4–6 ay",
+      "decision_maker_role": "Müşteri Hizmetleri Teknolojileri Lideri",
+      "contact_role_target": "Müşteri Hizmetleri Teknolojileri Lideri",
+      "keywords": [
+        "e-ticaret",
+        "perakende",
+        "sipariş",
+        "müşteri",
+        "destek",
+        "conversational",
+        "sesli",
+        "yazılı",
+        "yapay zeka",
+        "asistan"
+      ],
+      "match_reason": "'B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ se' odaklı çözümünüz, Trendyol bünyesinde i̇ş i̇lanı sinyali ile öne çıkan e-ticaret & perakende ekosistemi otomasyon ihtiyacıyla doğrudan örtüşüyor."
+    },
+    {
+      "id": "corp_hepsiburada",
+      "company_name": "D-Market Hepsiburada",
+      "industry": "E-Ticaret & Pazaryeri Operasyonları",
+      "signal_type": "KAP & Büyüme Sinyali",
+      "signal_summary": "Pazaryeri satıcı panelinde sipariş takibi, iade yönetimi ve satıcı sorularını otomatik yanıtlayan LLM tabanlı destek entegrasyonu odağı paylaşıldı.",
+      "signal_source": "Kamuya Açık KAP Bildirimi & Teknoloji Kariyer İlanları (Elle Derlenen Açık Veri)",
+      "sales_cycle_estimate": "~3–5 ay",
+      "decision_maker_role": "Satıcı Operasyonları & B2B Destek Direktörü",
+      "contact_role_target": "Satıcı Operasyonları & B2B Destek Direktörü",
+      "keywords": [
+        "e-ticaret",
+        "pazaryeri",
+        "perakende",
+        "sipariş",
+        "satıcı",
+        "müşteri",
+        "llm",
+        "yapay zeka",
+        "asistan",
+        "b2b"
+      ],
+      "match_reason": "'B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ se' odaklı çözümünüz, D-Market Hepsiburada bünyesinde kap & büyüme sinyali ile öne çıkan e-ticaret & pazaryeri operasyonları otomasyon ihtiyacıyla doğrudan örtüşüyor."
+    },
+    {
+      "id": "corp_garanti",
+      "company_name": "Garanti BBVA",
+      "industry": "Dijital Bankacılık ve Müşteri Operasyonları",
+      "signal_type": "İş İlanı Sinyali (Kariyer & Faaliyet Raporu)",
+      "signal_summary": "Çağrı merkezi otomasyonu, sesli yapay zekâ asistanı ve dijital müşteri iletişimi çözümleri için yeni mühendislik ve ürün kadroları açıldı.",
+      "signal_source": "Kamuya Açık Kariyer İlanları & 2026 Stratejik Faaliyet Raporu (Elle Derlenen Açık Veri)",
+      "sales_cycle_estimate": "~4–6 ay",
+      "decision_maker_role": "Müşteri Deneyimi & Dijital Dönüşüm Direktörü",
+      "contact_role_target": "Müşteri Deneyimi & Dijital Dönüşüm Direktörü",
+      "keywords": [
+        "çağrı",
+        "müşteri",
+        "sesli",
+        "yazılı",
+        "asistan",
+        "yapay zeka",
+        "ai",
+        "otomasyon",
+        "destek",
+        "b2b"
+      ],
+      "match_reason": "'B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ se' odaklı çözümünüz, Garanti BBVA bünyesinde i̇ş i̇lanı sinyali (kariyer & faaliyet raporu) ile öne çıkan dijital bankacılık ve müşteri operasyonları otomasyon ihtiyacıyla doğrudan örtüşüyor."
+    },
+    {
+      "id": "corp_turkcell",
+      "company_name": "Turkcell",
+      "industry": "Telekomünikasyon & Dijital Müşteri Deneyimi",
+      "signal_type": "Faaliyet Raporu Sinyali",
+      "signal_summary": "2026 dönem faaliyet raporunda çok kanallı (omni-channel) yapay zekâ müşteri asistanı ve çağrı yükü azaltma projelerine ayrılan teknoloji bütçesi öne çıkarıldı.",
+      "signal_source": "Kamuya Açık Faaliyet Raporu & Yatırımcı Sunumu (Elle Derlenen Açık Veri)",
+      "sales_cycle_estimate": "~4–5 ay",
+      "decision_maker_role": "Dijital Kanallar ve Süreç İnovasyonu Bölüm Başkanı",
+      "contact_role_target": "Dijital Kanallar ve Süreç İnovasyonu Bölüm Başkanı",
+      "keywords": [
+        "telekom",
+        "müşteri",
+        "omni-channel",
+        "sesli",
+        "asistan",
+        "yapay zeka",
+        "ai",
+        "destek",
+        "çağrı",
+        "otomasyon"
+      ],
+      "match_reason": "'B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ se' odaklı çözümünüz, Turkcell bünyesinde faaliyet raporu sinyali ile öne çıkan telekomünikasyon & dijital müşteri deneyimi otomasyon ihtiyacıyla doğrudan örtüşüyor."
+    }
+  ],
+  "sample_sales_messages": {
+    "corp_trendyol": {
+      "subject": "Trendyol — E-Ticaret & Perakende Ekosistemi Süreçleri İçin Pilot Önerisi",
+      "message": "Merhaba,\n\nTrendyol bünyesinde kamuya açık kaynaklardan takip ettiğimiz 'Müşteri hizmetleri ve sipariş sonrası destek süreçlerinde conversational AI ve self-service çözüm deneyimini ölçeklendirmek için ürün ve mühendislik ilanları yayınlandı.' odağınız dikkatimizi çekti. Biz de tam bu alanda B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz. Tekrar eden destek taleplerini hızla çözümleyerek ekip yükünü azaltmayı hedefliyoruz ve ekstrede görülen düzenli SGK/vergi ödeme disipliniyle kurumsal tedarik değerlendirmesine hazır çalışıyoruz. Uygun görürseniz Müşteri Hizmetleri Teknolojileri Lideri ekibinizle 15 dakikalık kısa bir demo görüşmesinde somut bir pilot senaryosunu paylaşmak isteriz.\n\nSaygılarımızla,\nKurucu Ekip",
+      "signal_used": "Müşteri hizmetleri ve sipariş sonrası destek süreçlerinde conversational AI ve self-service çözüm deneyimini ölçeklendirmek için ürün ve mühendislik ilanları yayınlandı. (Kamuya Açık Kariyer Portalı & Mühendislik Bloğu (Elle Derlenen Açık Veri))",
+      "decision_maker_role": "Müşteri Hizmetleri Teknolojileri Lideri",
+      "target_role": "Müşteri Hizmetleri Teknolojileri Lideri",
+      "cta_note": "Onayınız olmadan hiçbir mesaj gönderilmez; kopyalayıp kendi kanalınızdan iletebilirsiniz.",
+      "disclaimer": "Pist mesajı siz onaylamadan otomatik göndermez; prototip taslağıdır ve gerçek satın alma niyeti ifade etmez."
+    },
+    "corp_hepsiburada": {
+      "subject": "D-Market Hepsiburada — E-Ticaret & Pazaryeri Operasyonları Süreçleri İçin Pilot Önerisi",
+      "message": "Merhaba,\n\nD-Market Hepsiburada bünyesinde kamuya açık kaynaklardan takip ettiğimiz 'Pazaryeri satıcı panelinde sipariş takibi, iade yönetimi ve satıcı sorularını otomatik yanıtlayan LLM tabanlı destek entegrasyonu odağı paylaşıldı.' odağınız dikkatimizi çekti. Biz de tam bu alanda B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz. Tekrar eden destek taleplerini hızla çözümleyerek ekip yükünü azaltmayı hedefliyoruz ve ekstrede görülen düzenli SGK/vergi ödeme disipliniyle kurumsal tedarik değerlendirmesine hazır çalışıyoruz. Uygun görürseniz Satıcı Operasyonları & B2B Destek Direktörü ekibinizle 15 dakikalık kısa bir demo görüşmesinde somut bir pilot senaryosunu paylaşmak isteriz.\n\nSaygılarımızla,\nKurucu Ekip",
+      "signal_used": "Pazaryeri satıcı panelinde sipariş takibi, iade yönetimi ve satıcı sorularını otomatik yanıtlayan LLM tabanlı destek entegrasyonu odağı paylaşıldı. (Kamuya Açık KAP Bildirimi & Teknoloji Kariyer İlanları (Elle Derlenen Açık Veri))",
+      "decision_maker_role": "Satıcı Operasyonları & B2B Destek Direktörü",
+      "target_role": "Satıcı Operasyonları & B2B Destek Direktörü",
+      "cta_note": "Onayınız olmadan hiçbir mesaj gönderilmez; kopyalayıp kendi kanalınızdan iletebilirsiniz.",
+      "disclaimer": "Pist mesajı siz onaylamadan otomatik göndermez; prototip taslağıdır ve gerçek satın alma niyeti ifade etmez."
+    },
+    "corp_garanti": {
+      "subject": "Garanti BBVA — Dijital Bankacılık ve Müşteri Operasyonları Süreçleri İçin Pilot Önerisi",
+      "message": "Merhaba,\n\nGaranti BBVA bünyesinde kamuya açık kaynaklardan takip ettiğimiz 'Çağrı merkezi otomasyonu, sesli yapay zekâ asistanı ve dijital müşteri iletişimi çözümleri için yeni mühendislik ve ürün kadroları açıldı.' odağınız dikkatimizi çekti. Biz de tam bu alanda B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz. Tekrar eden destek taleplerini hızla çözümleyerek ekip yükünü azaltmayı hedefliyoruz ve ekstrede görülen düzenli SGK/vergi ödeme disipliniyle kurumsal tedarik değerlendirmesine hazır çalışıyoruz. Uygun görürseniz Müşteri Deneyimi & Dijital Dönüşüm Direktörü ekibinizle 15 dakikalık kısa bir demo görüşmesinde somut bir pilot senaryosunu paylaşmak isteriz.\n\nSaygılarımızla,\nKurucu Ekip",
+      "signal_used": "Çağrı merkezi otomasyonu, sesli yapay zekâ asistanı ve dijital müşteri iletişimi çözümleri için yeni mühendislik ve ürün kadroları açıldı. (Kamuya Açık Kariyer İlanları & 2026 Stratejik Faaliyet Raporu (Elle Derlenen Açık Veri))",
+      "decision_maker_role": "Müşteri Deneyimi & Dijital Dönüşüm Direktörü",
+      "target_role": "Müşteri Deneyimi & Dijital Dönüşüm Direktörü",
+      "cta_note": "Onayınız olmadan hiçbir mesaj gönderilmez; kopyalayıp kendi kanalınızdan iletebilirsiniz.",
+      "disclaimer": "Pist mesajı siz onaylamadan otomatik göndermez; prototip taslağıdır ve gerçek satın alma niyeti ifade etmez."
+    },
+    "corp_turkcell": {
+      "subject": "Turkcell — Telekomünikasyon & Dijital Müşteri Deneyimi Süreçleri İçin Pilot Önerisi",
+      "message": "Merhaba,\n\nTurkcell bünyesinde kamuya açık kaynaklardan takip ettiğimiz '2026 dönem faaliyet raporunda çok kanallı (omni-channel) yapay zekâ müşteri asistanı ve çağrı yükü azaltma projelerine ayrılan teknoloji bütçesi öne çıkarıldı.' odağınız dikkatimizi çekti. Biz de tam bu alanda B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz. Tekrar eden destek taleplerini hızla çözümleyerek ekip yükünü azaltmayı hedefliyoruz ve ekstrede görülen düzenli SGK/vergi ödeme disipliniyle kurumsal tedarik değerlendirmesine hazır çalışıyoruz. Uygun görürseniz Dijital Kanallar ve Süreç İnovasyonu Bölüm Başkanı ekibinizle 15 dakikalık kısa bir demo görüşmesinde somut bir pilot senaryosunu paylaşmak isteriz.\n\nSaygılarımızla,\nKurucu Ekip",
+      "signal_used": "2026 dönem faaliyet raporunda çok kanallı (omni-channel) yapay zekâ müşteri asistanı ve çağrı yükü azaltma projelerine ayrılan teknoloji bütçesi öne çıkarıldı. (Kamuya Açık Faaliyet Raporu & Yatırımcı Sunumu (Elle Derlenen Açık Veri))",
+      "decision_maker_role": "Dijital Kanallar ve Süreç İnovasyonu Bölüm Başkanı",
+      "target_role": "Dijital Kanallar ve Süreç İnovasyonu Bölüm Başkanı",
+      "cta_note": "Onayınız olmadan hiçbir mesaj gönderilmez; kopyalayıp kendi kanalınızdan iletebilirsiniz.",
+      "disclaimer": "Pist mesajı siz onaylamadan otomatik göndermez; prototip taslağıdır ve gerçek satın alma niyeti ifade etmez."
+    }
+  },
+  "sample_application_packages": {
+    "supp_bank_bridge": {
+      "title": "Girişimci Köprü Kredisi (Banka Finansmanı) — Başvuru Hazırlık Dosyası",
+      "program_name": "Girişimci Köprü Kredisi (Banka Finansmanı)",
+      "executive_summary": "Girişimimiz (B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz), son 3 aylık banka ekstresine göre aylık ortalama 188.527 TL düzenli müşteri geliri ve 114.298 TL net nakit yakımı ile faaliyet göstermektedir. Mevcut 464.250 TL kasa bakiyesiyle hesaplanan 4,1 Ay nakit ömrü ve 2027-03-12 tarihindeki 89.199 TL tutarındaki öngörülen nakit açığı dikkate alınarak Girişimci Köprü Kredisi (Banka Finansmanı) (Yaklaşık 2 hafta (bankaya göre değişir, tahmini)) kapsamında ön başvuru hazırlık dosyası oluşturulmuştur. SGK ve vergi durumu: Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli).",
+      "summary_bullets": [
+        "Düzenli müşteri geliri (188.527 TL/ay) ve net yakım (114.298 TL/ay) deterministik motorla hesaplandı.",
+        "Mevcut 4,1 Ay runway ve 2027-03-12 tarihli 89.199 TL nakit açığı gerekçelendirildi.",
+        "SGK ve vergi durumu: Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli) (Döviz gider oranı: %40,6).",
+        "Girişimci bankacılığı değerlendirme formatına uygun hazırlandı; yalnızca açık KVKK onayınızla paylaşılır."
+      ],
+      "financial_snapshot": {
+        "current_balance": "464.250 TL",
+        "monthly_revenue": "188.527 TL",
+        "monthly_burn": "302.825 TL",
+        "net_monthly_burn": "114.298 TL",
+        "usd_expense_ratio": "%40,6",
+        "runway_months": "4,1 Ay",
+        "cash_gap_date": "2027-03-12",
+        "cash_gap_amount": "89.199 TL",
+        "hygiene_badge": "Ekstrede Düzenli SGK & Vergi Ödemesi Görüldü",
+        "regular_sgk_tax": "Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli)"
+      },
+      "required_documents": [
+        "Son 3 aylık banka hesap ekstresi ve nakit akışı projeksiyon özeti",
+        "Güncel onaylı mizan ve gelir tablosu",
+        "Ticaret Sicil Gazetesi, vergi levhası ve imza sirküleri",
+        "SGK ve Vergi Borcu Yoktur Belgesi",
+        "KVKK açık rıza onaylı Pist Başvuru Hazırlık Dosyası"
+      ],
+      "checklist": [
+        "Son 3 aylık banka hesap ekstresi ve nakit akışı projeksiyon özeti",
+        "Güncel onaylı mizan ve gelir tablosu",
+        "Ticaret Sicil Gazetesi, vergi levhası ve imza sirküleri",
+        "SGK ve Vergi Borcu Yoktur Belgesi",
+        "KVKK açık rıza onaylı Pist Başvuru Hazırlık Dosyası"
+      ],
+      "next_step_note": "KVKK açık rıza onay kutusunu işaretledikten sonra hazırlık dosyasını kopyalayıp tercih ettiğiniz girişimci bankacılığı ekibiyle kendi kanalınızdan paylaşabilirsiniz.",
+      "requires_kvkk_consent": true,
+      "disclaimer": "Girişimci bankacılığı ekipleri için tasarlanmış başvuru hazırlık formatıdır; herhangi bir kurumla iş birliği, onay garantisi veya yatırım tavsiyesi niteliği taşımaz."
+    },
+    "supp_kosgeb_adv": {
+      "title": "KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği — Başvuru Hazırlık Dosyası",
+      "program_name": "KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği",
+      "executive_summary": "Girişimimiz (B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz), son 3 aylık banka ekstresine göre aylık ortalama 188.527 TL düzenli müşteri geliri ve 114.298 TL net nakit yakımı ile faaliyet göstermektedir. Mevcut 464.250 TL kasa bakiyesiyle hesaplanan 4,1 Ay nakit ömrü ve 2027-03-12 tarihindeki 89.199 TL tutarındaki öngörülen nakit açığı dikkate alınarak KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği (Yaklaşık 3–4 ay (sonraki çağrı Ocak 2027 öngörülüyor, tahmini)) kapsamında ön başvuru hazırlık dosyası oluşturulmuştur. SGK ve vergi durumu: Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli).",
+      "summary_bullets": [
+        "Düzenli müşteri geliri (188.527 TL/ay) ve net yakım (114.298 TL/ay) deterministik motorla hesaplandı.",
+        "Mevcut 4,1 Ay runway ve 2027-03-12 tarihli 89.199 TL nakit açığı gerekçelendirildi.",
+        "SGK ve vergi durumu: Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli) (Döviz gider oranı: %40,6)."
+      ],
+      "financial_snapshot": {
+        "current_balance": "464.250 TL",
+        "monthly_revenue": "188.527 TL",
+        "monthly_burn": "302.825 TL",
+        "net_monthly_burn": "114.298 TL",
+        "usd_expense_ratio": "%40,6",
+        "runway_months": "4,1 Ay",
+        "cash_gap_date": "2027-03-12",
+        "cash_gap_amount": "89.199 TL",
+        "hygiene_badge": "Ekstrede Düzenli SGK & Vergi Ödemesi Görüldü",
+        "regular_sgk_tax": "Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli)"
+      },
+      "required_documents": [
+        "İleri Girişimcilik Eğitimi belgesi",
+        "İş geliştirme planı ve harcama bütçesi",
+        "Personel bordro dökümleri ve yazılım/hizmet proforma faturaları",
+        "Ticaret Sicil Gazetesi, faaliyet belgesi ve imza sirküleri",
+        "SGK ve Vergi Borcu Yoktur Belgesi"
+      ],
+      "checklist": [
+        "İleri Girişimcilik Eğitimi belgesi",
+        "İş geliştirme planı ve harcama bütçesi",
+        "Personel bordro dökümleri ve yazılım/hizmet proforma faturaları",
+        "Ticaret Sicil Gazetesi, faaliyet belgesi ve imza sirküleri",
+        "SGK ve Vergi Borcu Yoktur Belgesi"
+      ],
+      "next_step_note": "Gerekli evrak listesini tamamladıktan sonra KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği resmi başvuru portalı üzerinden bu finansal özeti proje dosyanıza ekleyebilirsiniz.",
+      "requires_kvkk_consent": false,
+      "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+    },
+    "supp_tubitak_1507": {
+      "title": "TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı — Başvuru Hazırlık Dosyası",
+      "program_name": "TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı",
+      "executive_summary": "Girişimimiz (B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz), son 3 aylık banka ekstresine göre aylık ortalama 188.527 TL düzenli müşteri geliri ve 114.298 TL net nakit yakımı ile faaliyet göstermektedir. Mevcut 464.250 TL kasa bakiyesiyle hesaplanan 4,1 Ay nakit ömrü ve 2027-03-12 tarihindeki 89.199 TL tutarındaki öngörülen nakit açığı dikkate alınarak TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı (Yaklaşık 6–7 ay (yılda iki çağrı: Ocak ve Temmuz; tahmini)) kapsamında ön başvuru hazırlık dosyası oluşturulmuştur. SGK ve vergi durumu: Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli).",
+      "summary_bullets": [
+        "Düzenli müşteri geliri (188.527 TL/ay) ve net yakım (114.298 TL/ay) deterministik motorla hesaplandı.",
+        "Mevcut 4,1 Ay runway ve 2027-03-12 tarihli 89.199 TL nakit açığı gerekçelendirildi.",
+        "SGK ve vergi durumu: Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli) (Döviz gider oranı: %40,6)."
+      ],
+      "financial_snapshot": {
+        "current_balance": "464.250 TL",
+        "monthly_revenue": "188.527 TL",
+        "monthly_burn": "302.825 TL",
+        "net_monthly_burn": "114.298 TL",
+        "usd_expense_ratio": "%40,6",
+        "runway_months": "4,1 Ay",
+        "cash_gap_date": "2027-03-12",
+        "cash_gap_amount": "89.199 TL",
+        "hygiene_badge": "Ekstrede Düzenli SGK & Vergi Ödemesi Görüldü",
+        "regular_sgk_tax": "Ekstrede düzenli ödeme görüldü (resmi belgeyle teyit edilmeli)"
+      },
+      "required_documents": [
+        "TEYDEB PRODİS Proje Öneri Bilgileri Formu",
+        "Teknik Ar-Ge Yenilikçilik ve İş Paketleri Dokümanı",
+        "Ar-Ge personel özgeçmişleri ve SGK hizmet dökümleri",
+        "Bulut sunucu, API ve Ar-Ge test giderleri maliyet tablosu",
+        "Şirket kuruluş belgeleri ve güncel mizan özeti"
+      ],
+      "checklist": [
+        "TEYDEB PRODİS Proje Öneri Bilgileri Formu",
+        "Teknik Ar-Ge Yenilikçilik ve İş Paketleri Dokümanı",
+        "Ar-Ge personel özgeçmişleri ve SGK hizmet dökümleri",
+        "Bulut sunucu, API ve Ar-Ge test giderleri maliyet tablosu",
+        "Şirket kuruluş belgeleri ve güncel mizan özeti"
+      ],
+      "next_step_note": "Gerekli evrak listesini tamamladıktan sonra TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı resmi başvuru portalı üzerinden bu finansal özeti proje dosyanıza ekleyebilirsiniz.",
+      "requires_kvkk_consent": false,
+      "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
+    }
+  }
+}

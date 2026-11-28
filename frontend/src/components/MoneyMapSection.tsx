@@ -12,6 +12,7 @@ interface MoneyMapSectionProps {
 const SUPPORT_TYPE_LABEL: Record<SupportItem['type'], string> = {
   credit: 'Kredi',
   grant: 'Hibe',
+  geri_odemeli_destek: 'Geri ödemeli destek',
   tax_relief: 'Teşvik',
   internal: 'İç kaldıraç',
 };
@@ -261,9 +262,23 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
                   <span style={{ color: 'var(--text-secondary)' }}>{item.tradeoff_requirement}</span>
                 </div>
               </div>
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {item.disclaimer}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  {item.disclaimer}
+                </p>
+                {item.source_url && (
+                  <a
+                    href={item.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-[11px] font-medium hover:underline whitespace-nowrap"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    Resmi program kaynağı ↗
+                  </a>
+                )}
+              </div>
             </div>
           )}
         />

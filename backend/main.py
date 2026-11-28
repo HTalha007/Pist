@@ -253,8 +253,8 @@ def get_demo_csv():
     return {
         "csv_text": csv_content,
         "product_description": "B2B e-ticaret ve perakende şirketleri için müşteri deneyimi ve sipariş takibini otomatikleştiren yapay zekâ sesli/yazılı asistanı geliştiriyoruz.",
-        "expected_receivable_amount": 125000.0,
-        "expected_receivable_date": "2026-02-20",
+        "expected_receivable_amount": 0.0,
+        "expected_receivable_date": None,
         "extra_cash": 0.0,
     }
 
@@ -404,7 +404,7 @@ async def get_application_package(req: ApplicationPackageRequest):
             res = await ai_service.generate_application_package(
                 product_description=req.product_description,
                 support_item={"id": req.support_id},
-                metrics={},
+                metrics=req.metrics or {},
             )
             return ApplicationPackageResponse(**res)
         except Exception:

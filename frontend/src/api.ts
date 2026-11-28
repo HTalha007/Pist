@@ -78,11 +78,19 @@ export async function fetchSalesMessage(corporateId: string, productDescription:
   return res.json();
 }
 
-export async function fetchApplicationPackage(supportId: string, productDescription: string): Promise<ApplicationPackageResponse> {
+export async function fetchApplicationPackage(
+  supportId: string,
+  productDescription: string,
+  metrics?: Record<string, any> | null
+): Promise<ApplicationPackageResponse> {
   const res = await fetch(`${API_BASE}/api/action/application-package`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ support_id: supportId, product_description: productDescription }),
+    body: JSON.stringify({
+      support_id: supportId,
+      product_description: productDescription,
+      metrics: metrics || undefined,
+    }),
   });
   if (!res.ok) {
     throw new Error('Başvuru paketi oluşturulamadı');

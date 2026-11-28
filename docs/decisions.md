@@ -92,3 +92,12 @@
 - **Neden:** Finansal aracılık/tavsiye algısını ve yanıltıcı vaat riskini önlemek.
 - **Reddedilen Alternatifler:** Garanti ifadeleri veya tek ürün odaklı yönlendirme.
 - **Yeniden Değerlendirme Koşulu:** Canlı ticari yayına geçildiğinde hukuk danışmanı onayıyla nihai metinler güncellenir.
+
+---
+
+### DEC-11: AI Pipeline Çıktı Denetimi, 5 sn Timeout ve Doğrulanmış Destek Verisi
+- **Tarih:** 2026-11-28
+- **Karar:** `backend/ai_service.py` yalnızca sınıflandırma ve metin taslağı üretir; finansal matematik asla LLM'e bırakılmaz. Gemini API anahtarı URL yerine `x-goog-api-key` başlığında gönderilir, tüm LLM çağrıları 5 sn zaman aşımı ile sınırlanır ve `PIST_DISABLE_LLM=1` / anahtarsız / hata durumlarında deterministik şablona düşer (sıfır exception). LLM çıktılarında motor dışı rakam veya doğrulanamayan iddia (`anlaşma`, `pilot imzaladı`, `garanti`, `partner`) tespit edilirse metin reddedilip şablona dönülür; destek `fit_reason` alanı her zaman deterministik üretilir. `backend/data/grants.json` yalnızca doğrulanmış güncel program parametrelerini (KOSGEB İş Geliştirme 2.250.000 TL / %80 faizsiz `geri_odemeli_destek`, TÜBİTAK 1507, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, Teknopark 4691) ve `source_url` bağlantılarını taşır (kaynaksız tutarlar `0`).
+- **Neden:** Halüsinasyon, sahte başarı/ortaklık iddiası, gecikme kaynaklı demo çökmesi ve eski/yanlış destek limitlerinin sunulmasını engellemek.
+- **Reddedilen Alternatifler:** Denetimsiz LLM çıktısı kullanmak veya kaynaksız hibe tutarları tahmin etmek.
+- **Yeniden Değerlendirme Koşulu:** Resmi destek çağrıları güncellendikçe `grants.json` `last_checked` ve `source_url` alanlarıyla yenilenir.

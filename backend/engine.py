@@ -642,95 +642,220 @@ def run_financial_engine(
     return metrics, audit_trails, projection_series, money_map, corporate_showcase, investor_summary
 
 
+def _load_verified_supports(runway_months: Optional[float]) -> List[SupportItem]:
+    """
+    backend/data/grants.json dosyasındaki doğrulanmış destek verilerini okur ve
+    Kişi 3'ün tarafsız iç kaldıraç seçeneği (supp_internal_levers) ile birleştirir.
+    """
+    internal_lever = SupportItem(
+        id="supp_internal_levers",
+        name="İç Nakit Kaldıraçları (Tahsilat & Gider Dengeleme)",
+        type="internal",
+        category_group="internal_lever",
+        provider="Şirket İçi Operasyon",
+        estimated_amount=0.0,
+        amount_label="Borçsuz / %0 Faiz",
+        timeline="1–2 hafta",
+        urgency_fit="Açığına yetişir",
+        fit_badge_color="emerald",
+        description="Mevcut müşterilerden erken tahsilat/yıllık peşin anlaşma ve gereksiz SaaS/bulut harcamalarının optimizasyonu.",
+        tradeoff_cost="Faiz ve hisse sulandırması yoktur; erken ödeme indirimi gerektirebilir.",
+        tradeoff_requirement="Mevcut müşteri anlaşmaları ve gider kalemlerinin kurucu tarafından gözden geçirilmesi.",
+        source_url=None,
+        requires_kvkk_consent=False,
+        disclaimer="Karar destek amaçlı iç operasyonel seçenektir; mali müşavirinizle birlikte değerlendiriniz.",
+    )
+
+    grants_path = os.path.join(os.path.dirname(__file__), "data", "grants.json")
+    if not os.path.exists(grants_path):
+        return []
+
+    try:
+        with open(grants_path, "r", encoding="utf-8") as f:
+            raw_grants = json.load(f)
+        if not isinstance(raw_grants, list) or not raw_grants:
+            return []
+    except Exception:
+        return []
+
+    type_map = {
+        "kredi": ("credit", "external_finance"),
+        "credit": ("credit", "external_finance"),
+        "geri_odemeli_destek": ("geri_odemeli_destek", "public_grant"),
+        "hibe": ("grant", "public_grant"),
+        "grant": ("grant", "public_grant"),
+        "vergi_istisnasi": ("tax_relief", "tax_incentive"),
+        "tax_relief": ("tax_relief", "tax_incentive"),
+        "internal": ("internal", "internal_lever"),
+    }
+    tradeoff_cost_by_id = {
+        "supp_bank_bridge": "Faiz, BSMV ve dosya masrafı içerir (sulandırmasız).",
+        "supp_kgf_tech": "Faiz, kefalet komisyonu ve dosya masrafı içerir (sulandırmasız).",
+        "supp_kosgeb_adv": "Faizsiz geri ödemeli destek (24 ay proje + 12 ay ödemesiz dönem + 4 taksit); başvuru ve raporlama eforu gerektirir.",
+        "supp_tubitak_1507": "Hisse sulandırması ve faiz yok; harcama sonrası dönemsel ödeme ve YMM raporlaması gerektirir.",
+        "supp_teknokent_relief": "Kira ve teknokent yönetim gideri karşılığı kalıcı aylık bordro ve stopaj tasarrufu.",
+        "supp_eturquality": "Harcama önce şirketten çıkar; belgelenen yurt dışı pazarlama/fuar giderlerinin bir kısmı sonradan karşılanır.",
+    }
+    default_cost_by_type = {
+        "credit": "Faiz ve dosya masrafı içerir (sulandırmasız).",
+        "geri_odemeli_destek": "Faizsiz geri ödemeli; başvuru ve dönemsel raporlama eforu gerektirir.",
+        "grant": "Karşılıksız hibe; harcama sonrası belgeleme ve raporlama gerektirir.",
+        "tax_relief": "Yasal istisna; düzenli beyanname ve mali müşavir takibi gerektirir.",
+        "internal": "Borç ve hisse sulandırması yoktur.",
+    }
+
+    rw = 12.0 if runway_months is None else max(0.0, float(runway_months))
+    loaded: List[SupportItem] = []
+
+    for g in raw_grants:
+        if not isinstance(g, dict) or not g.get("id") or not g.get("name"):
+            continue
+        raw_type = str(g.get("type", "hibe")).strip().lower()
+        mapped_type, cat_group = type_map.get(raw_type, ("grant", "public_grant"))
+        timeline_m = float(g.get("estimated_timeline_months", 2.5) or 2.5)
+
+        if timeline_m <= max(0.75, rw * 0.45):
+            urgency_fit = "Açığına yetişir"
+            badge_color = "emerald"
+        elif timeline_m <= rw:
+            urgency_fit = "Sınırda yetişir — paralel başlat"
+            badge_color = "amber"
+        else:
+            urgency_fit = "Açık sonrası için — orta vadeli"
+            badge_color = "blue"
+
+        criteria = g.get("eligibility_criteria") or []
+        req_text = (
+            "; ".join(str(c).strip() for c in criteria[:2] if str(c).strip())
+            if isinstance(criteria, list) and criteria
+            else "Program resmi çağrı uygunluk kriterleri ve evrak değerlendirmesi."
+        )
+        cost_text = tradeoff_cost_by_id.get(g["id"]) or default_cost_by_type.get(mapped_type, "Program koşullarına tabidir.")
+
+        loaded.append(
+            SupportItem(
+                id=str(g["id"]),
+                name=str(g["name"]),
+                type=mapped_type,
+                category_group=cat_group,
+                provider=str(g.get("provider") or "Program Yürütücüsü"),
+                estimated_amount=float(g.get("estimated_amount") or 0.0),
+                amount_label=str(g.get("max_amount_label") or g.get("amount_label") or "Program kriterlerine göre"),
+                timeline=str(g.get("estimated_timeline_label") or g.get("timeline") or "Program takvimine göre"),
+                urgency_fit=urgency_fit,
+                fit_badge_color=badge_color,
+                description=str(g.get("description") or ""),
+                tradeoff_cost=cost_text,
+                tradeoff_requirement=req_text,
+                source_url=g.get("source_url") or None,
+                requires_kvkk_consent=bool(g.get("requires_kvkk_consent", mapped_type == "credit")),
+                disclaimer=str(
+                    g.get("disclaimer")
+                    or "Karar destek amaçlı ön uygunluk bilgisidir; finansal tavsiye, kredi aracılığı veya kurum partnerliği taahhüdü değildir."
+                ),
+            )
+        )
+
+    if not loaded:
+        return []
+
+    # Tarafsızlık kuralı (DEC-10): İç nakit kaldıraçları her zaman görünür kalsın
+    insert_idx = 1 if loaded and loaded[0].id == "supp_bank_bridge" else 0
+    loaded.insert(insert_idx, internal_lever)
+    return loaded
+
+
 def build_money_map(runway_months: Optional[float], product_description: str = "") -> MoneyMap:
     """Runway süresine göre finansman, iç kaldıraç ve kurumsal müşteri seçeneklerini tarafsız olarak sıralar."""
-    supports = [
-        SupportItem(
-            id="supp_bank_bridge",
-            name="Girişimci Bankacılığı Köprü Kredisi",
-            type="credit",
-            category_group="external_finance",
-            provider="Girişimci Bankacılığı Ekipleri",
-            estimated_amount=500000.0,
-            amount_label="500.000 TL'ye kadar",
-            timeline="~2–4 hafta (tahmini)",
-            urgency_fit="Kısa Vadeli Seçenek",
-            fit_badge_color="emerald",
-            description="Düzenli operasyonel nakit döngüsüne sahip şirketlerin değerlendirebileceği kısa vadeli kredi seçeneği.",
-            tradeoff_cost="Faiz, BSMV ve dosya masrafı içerir (sulandırmasız).",
-            tradeoff_requirement="Banka kredi skoru, teminat/kefalet ve resmi mizan incelemesi gerekir.",
-            requires_kvkk_consent=True,
-            disclaimer="Hazırlık formatıdır; BDDK/SPK kapsamında kredi aracılığı, tavsiye veya kesin onay taahhüdü değildir.",
-        ),
-        SupportItem(
-            id="supp_internal_levers",
-            name="İç Nakit Kaldıraçları (Tahsilat & Gider Dengeleme)",
-            type="internal",
-            category_group="internal_lever",
-            provider="Şirket İçi Operasyon",
-            estimated_amount=150000.0,
-            amount_label="Borçsuz / %0 Faiz",
-            timeline="1–2 hafta",
-            urgency_fit="Düşük Maliyetli Alternatif",
-            fit_badge_color="emerald",
-            description="Mevcut müşterilerden erken tahsilat/yıllık peşin anlaşma ve gereksiz SaaS/bulut harcamalarının optimizasyonu.",
-            tradeoff_cost="Faiz ve hisse sulandırması yoktur; erken ödeme indirimi gerektirebilir.",
-            tradeoff_requirement="Mevcut müşteri anlaşmaları ve gider kalemlerinin kurucu tarafından gözden geçirilmesi.",
-            requires_kvkk_consent=False,
-            disclaimer="Karar destek amaçlı iç operasyonel seçenektir; mali müşavirinizle birlikte değerlendiriniz.",
-        ),
-        SupportItem(
-            id="supp_kosgeb_adv",
-            name="KOSGEB İleri Girişimci Destek Programı",
-            type="grant",
-            category_group="public_grant",
-            provider="KOSGEB",
-            estimated_amount=450000.0,
-            amount_label="450.000 TL Destek",
-            timeline="~2–3 ay (tahmini)",
-            urgency_fit="Orta Vadeli Destek",
-            fit_badge_color="amber",
-            description="Teknoloji odaklı yazılım şirketleri için makine, teçhizat ve danışmanlık destek programı.",
-            tradeoff_cost="Karşılıksız/düşük maliyetli; başvuru ve raporlama eforu gerektirir.",
-            tradeoff_requirement="KOSGEB uygunluk kriterleri, iş planı ve kurul değerlendirmesi.",
-            requires_kvkk_consent=False,
-            disclaimer="Program başvuru koşulları ve güncel çağrı bütçe kriterlerine tabidir.",
-        ),
-        SupportItem(
-            id="supp_tubitak_1507",
-            name="TÜBİTAK 1507 KOBİ Ar-Ge Başlangıç",
-            type="grant",
-            category_group="public_grant",
-            provider="TÜBİTAK TEYDEB",
-            estimated_amount=1200000.0,
-            amount_label="1.200.000 TL Hibe",
-            timeline="~3–5 ay (tahmini)",
-            urgency_fit="Ar-Ge Hibesi",
-            fit_badge_color="blue",
-            description="Personel ve Ar-Ge proje giderleri için geri ödemesiz hibe seçeneği.",
-            tradeoff_cost="Hisse sulandırması ve faiz yok; harcama sonrası dönemsel geri ödeme yapılır.",
-            tradeoff_requirement="Ar-Ge özgünlük kriterleri, hakem değerlendirmesi ve YMM raporu.",
-            requires_kvkk_consent=False,
-            disclaimer="TÜBİTAK TEYDEB güncel çağrı ve hakem değerlendirme sürecine tabidir.",
-        ),
-        SupportItem(
-            id="supp_teknokent_relief",
-            name="Teknokent / Ar-Ge SGK ve Vergi İstisnası",
-            type="tax_relief",
-            category_group="tax_incentive",
-            provider="Sanayi ve Teknoloji Bakanlığı",
-            estimated_amount=95000.0,
-            amount_label="Bordro İstisnası",
-            timeline="Kabul sonrası ilk bordro",
-            urgency_fit="Yasal Teşvik",
-            fit_badge_color="emerald",
-            description="4691 sayılı kanun kapsamında Ar-Ge personeli SGK işveren payı ve gelir vergisi stopaj istisnası.",
-            tradeoff_cost="Kira ve teknokent yönetim gideri karşılığı kalıcı aylık bordro tasarrufu.",
-            tradeoff_requirement="Teknokent proje kabulü ve yönetici şirket onayı gerekir.",
-            requires_kvkk_consent=False,
-            disclaimer="4691 sayılı kanun ve mali müşavir değerlendirmesine tabidir.",
-        ),
-    ]
+    supports = _load_verified_supports(runway_months)
+    if not supports:
+        supports = [
+            SupportItem(
+                id="supp_bank_bridge",
+                name="Girişimci Bankacılığı Köprü Kredisi",
+                type="credit",
+                category_group="external_finance",
+                provider="Girişimci Bankacılığı Ekipleri",
+                estimated_amount=500000.0,
+                amount_label="500.000 TL'ye kadar",
+                timeline="~2–4 hafta (tahmini)",
+                urgency_fit="Kısa Vadeli Seçenek",
+                fit_badge_color="emerald",
+                description="Düzenli operasyonel nakit döngüsüne sahip şirketlerin değerlendirebileceği kısa vadeli kredi seçeneği.",
+                tradeoff_cost="Faiz, BSMV ve dosya masrafı içerir (sulandırmasız).",
+                tradeoff_requirement="Banka kredi skoru, teminat/kefalet ve resmi mizan incelemesi gerekir.",
+                requires_kvkk_consent=True,
+                disclaimer="Hazırlık formatıdır; BDDK/SPK kapsamında kredi aracılığı, tavsiye veya kesin onay taahhüdü değildir.",
+            ),
+            SupportItem(
+                id="supp_internal_levers",
+                name="İç Nakit Kaldıraçları (Tahsilat & Gider Dengeleme)",
+                type="internal",
+                category_group="internal_lever",
+                provider="Şirket İçi Operasyon",
+                estimated_amount=0.0,
+                amount_label="Borçsuz / %0 Faiz",
+                timeline="1–2 hafta",
+                urgency_fit="Düşük Maliyetli Alternatif",
+                fit_badge_color="emerald",
+                description="Mevcut müşterilerden erken tahsilat/yıllık peşin anlaşma ve gereksiz SaaS/bulut harcamalarının optimizasyonu.",
+                tradeoff_cost="Faiz ve hisse sulandırması yoktur; erken ödeme indirimi gerektirebilir.",
+                tradeoff_requirement="Mevcut müşteri anlaşmaları ve gider kalemlerinin kurucu tarafından gözden geçirilmesi.",
+                requires_kvkk_consent=False,
+                disclaimer="Karar destek amaçlı iç operasyonel seçenektir; mali müşavirinizle birlikte değerlendiriniz.",
+            ),
+            SupportItem(
+                id="supp_kosgeb_adv",
+                name="KOSGEB Girişimci Destek Programı – İş Geliştirme Desteği",
+                type="geri_odemeli_destek",
+                category_group="public_grant",
+                provider="KOSGEB",
+                estimated_amount=2250000.0,
+                amount_label="2.250.000 TL'ye kadar, %80 oranında, faizsiz geri ödemeli",
+                timeline="Yaklaşık 3–4 ay (tahmini)",
+                urgency_fit="Orta Vadeli Destek",
+                fit_badge_color="amber",
+                description="Bilgisayar programlama, veri işleme ve Ar-Ge işletmeleri için faizsiz geri ödemeli destek.",
+                tradeoff_cost="Faizsiz geri ödemeli; başvuru ve raporlama eforu gerektirir.",
+                tradeoff_requirement="KOSGEB uygunluk kriterleri, iş geliştirme planı ve kurul değerlendirmesi.",
+                requires_kvkk_consent=False,
+                disclaimer="Program başvuru koşulları ve güncel çağrı bütçe kriterlerine tabidir.",
+            ),
+            SupportItem(
+                id="supp_tubitak_1507",
+                name="TÜBİTAK 1507 – KOBİ Ar-Ge Başlangıç Destek Programı",
+                type="grant",
+                category_group="public_grant",
+                provider="TÜBİTAK TEYDEB",
+                estimated_amount=0.0,
+                amount_label="Ar-Ge proje giderlerine %75 hibe (çağrı üst sınırına göre)",
+                timeline="Yaklaşık 6–7 ay (tahmini)",
+                urgency_fit="Açık sonrası için — orta vadeli",
+                fit_badge_color="blue",
+                description="Personel ve Ar-Ge proje giderleri için geri ödemesiz hibe seçeneği.",
+                tradeoff_cost="Hisse sulandırması ve faiz yok; harcama sonrası dönemsel ödeme yapılır.",
+                tradeoff_requirement="Ar-Ge özgünlük kriterleri, hakem değerlendirmesi ve YMM raporu.",
+                requires_kvkk_consent=False,
+                disclaimer="TÜBİTAK TEYDEB güncel çağrı ve hakem değerlendirme sürecine tabidir.",
+            ),
+            SupportItem(
+                id="supp_teknokent_relief",
+                name="Teknopark Ar-Ge Personeli Vergi ve SGK Teşviki (4691 Sayılı Kanun)",
+                type="tax_relief",
+                category_group="tax_incentive",
+                provider="Teknoloji Geliştirme Bölgeleri (4691 Sayılı Kanun)",
+                estimated_amount=0.0,
+                amount_label="Gelir vergisi stopajı ve SGK işveren hissesi teşviki",
+                timeline="1–2 ay (başvuru sonrası sürekli)",
+                urgency_fit="Yasal Teşvik",
+                fit_badge_color="emerald",
+                description="4691 sayılı kanun kapsamında Ar-Ge personeli SGK işveren payı ve gelir vergisi stopaj istisnası.",
+                tradeoff_cost="Kira ve teknokent yönetim gideri karşılığı kalıcı aylık bordro tasarrufu.",
+                tradeoff_requirement="Teknokent proje kabulü ve yönetici şirket onayı gerekir.",
+                requires_kvkk_consent=False,
+                disclaimer="4691 sayılı kanun ve mali müşavir değerlendirmesine tabidir.",
+            ),
+        ]
 
     # Sağ Kolon: Gerçek Kurumlar (Kaynak Şeffaflığı + Prototip Uyarısı)
     corporates = [

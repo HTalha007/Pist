@@ -231,6 +231,7 @@ export const App: React.FC = () => {
         item={selectedSupport}
         productDescription={productDescription}
         metrics={analysisResult ? analysisResult.metrics : null}
+        regularSgkTax={analysisResult ? analysisResult.corporate_showcase.regular_sgk_tax : undefined}
         onClose={() => setSelectedSupport(null)}
       />
 

@@ -43,7 +43,13 @@ async def main():
 
         # 3. POST /api/analyze (Şirket Kimliği + Log Sızıntı Testi için hassas satır)
         sensitive_marker = "GIZLI_BORDRO_AHMET_YILMAZ_999111"
-        csv_with_sensitive = demo_data["csv_text"] + f"\ntxn_99,2025-11-27,{sensitive_marker},-1000,552500"
+        header = demo_data["csv_text"].splitlines()[0].lower()
+        extra_row = (
+            f"\ntxn_99,2026-11-29,{sensitive_marker},-1000,463250"
+            if header.startswith("id,")
+            else f"\n2026-11-29,{sensitive_marker},-1000,463250"
+        )
+        csv_with_sensitive = demo_data["csv_text"] + extra_row
         req_body = {
             "csv_text": csv_with_sensitive,
             "product_description": demo_data["product_description"],

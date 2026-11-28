@@ -62,7 +62,7 @@ export interface ProjectionPoint {
 export interface SupportItem {
   id: string;
   name: string;
-  type: 'credit' | 'grant' | 'tax_relief' | 'internal';
+  type: 'credit' | 'grant' | 'geri_odemeli_destek' | 'tax_relief' | 'internal';
   category_group: 'external_finance' | 'public_grant' | 'tax_incentive' | 'internal_lever';
   provider: string;
   estimated_amount: number;
@@ -73,6 +73,7 @@ export interface SupportItem {
   description: string;
   tradeoff_cost: string;
   tradeoff_requirement: string;
+  source_url?: string | null;
   requires_kvkk_consent: boolean;
   disclaimer: string;
 }
