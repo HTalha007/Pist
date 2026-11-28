@@ -1,13 +1,14 @@
 # 001: Deterministik Finans Motoru ve Senaryo Hesaplayıcı
-- **Dilim:** D1
-- **Otonomi Vitesi:** Vites 2 (Standart TDD)
-- **Amaç:** Banka ekstresi hareketlerinden kasa, net burn, runway, 180 günlük günlük nakit simülasyonu ve aciliyet sıralı Para Haritasını sıfır AI ile hesaplamak.
-- **Karşılanan AC'ler:** AC-01, AC-02, AC-03, AC-04, AC-07
-- **Okunacak Dokümanlar:** `docs/requirements.md`, `docs/decisions.md` (DEC-02, DEC-03, DEC-04)
+- **Dilim:** D1 (+ D5 Sertleştirme v2 güncellemesi)
+- **Durum:** Tamamlandı `[x]`
+- **Otonomi Vitesi:** Vites 2 (Standart TDD) / D5: Vites 3
+- **Amaç:** Banka ekstresi hareketlerinden kasa, net burn, runway, 180 günlük nakit simülasyonu, 5'li çoklu stres testi, aciliyet sıralı Para Haritası (`grants.json` + `supp_internal_levers`) ve HMAC-SHA256 imzalı Kurumsal Vitrin paketini sıfır AI ile hesaplamak.
+- **Karşılanan AC'ler:** AC-01, AC-02, AC-03, AC-04, AC-07, AC-08
+- **Okunacak Dokümanlar:** `docs/requirements.md`, `docs/decisions.md` (DEC-02, DEC-03, DEC-04, DEC-09)
 - **UI Referansı:** Yok (Backend / Saf Python)
 - **Bağımlılık:** Yok
 - **Veri / Şema / Migrasyon:** `backend/schemas.py` modelleri
 - **Kapsam İçi:** `backend/engine.py`, `backend/test_engine.py`
 - **Kapsam Dışı:** Veritabanı işlemleri, LLM çağrıları, harici ağ istekleri
-- **Test & Doğrulama Beklentisi:** `python backend/test_engine.py` 4 testin tümünden başarıyla geçmeli
-- **Kritik Alan mı:** Evet (Finans matematiği)
+- **Test & Doğrulama Beklentisi:** `python backend/test_engine.py` (`test_engine_final` içindeki tüm deterministik, çoklu senaryo, pozitif nakit, geç SGK düşürme ve HMAC imza kontrolleri) başarıyla geçmeli
+- **Kritik Alan mı:** Evet (Finans matematiği ve kriptografik imza)

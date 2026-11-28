@@ -1,13 +1,14 @@
-# 004: 2 Kolonlu Para Haritası, Aksiyon Çekmeceleri ve Yatırımcı Modalı
-- **Dilim:** D4
+# 004: Aciliyet Sıralı Para Haritası, Aksiyon Çekmeceleri, HMAC Doğrulayıcı ve Yatırımcı Özeti
+- **Dilim:** D4 (+ D5 HMAC doğrulayıcı, D6 Trueform UI & D7 `grants.json` uyarlaması)
+- **Durum:** Tamamlandı `[x]`
 - **Otonomi Vitesi:** Vites 1 (Otopilot)
-- **Amaç:** Runway'e göre sıralı 2 kolonlu Para Haritasını, KVKK korumalı destek çekmecesini, açık veri sinyalli satış mesajı çekmecesini ve arka kapı yatırımcı özetini hayata geçirmek.
-- **Karşılanan AC'ler:** AC-04, AC-05, AC-06, AC-07
-- **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/decisions.md` (DEC-04, DEC-05, DEC-06)
-- **UI Referansı:** `ui-design/DESIGN.md`
+- **Amaç:** Runway'e göre öncelikli 2 sekmeli kompakt Para Haritasını, canlı metrikli ve KVKK korumalı destek çekmecesini, açık veri sinyalli satış mesajı çekmecesini, `#showcase`/`.pist.json` Kurumsal Değerlendirme ekranını ve Yatırımcı Özetini hayata geçirmek.
+- **Karşılanan AC'ler:** AC-04, AC-05, AC-06, AC-07, AC-08
+- **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/decisions.md` (DEC-04, DEC-05, DEC-06, DEC-08, DEC-09, DEC-11)
+- **UI Referansı:** `ui-design/DESIGN.md` (Trueform açık nötr tema, SidebarLayout, ~40px genişletilebilir kompakt tablo)
 - **Bağımlılık:** `tasks/003-frontend-diagnosis-kpi.md`
 - **Veri / Şema / Migrasyon:** `frontend/src/types.ts`
-- **Kapsam İçi:** `frontend/src/components/MoneyMapSection.tsx`, `frontend/src/components/SupportActionDrawer.tsx`, `frontend/src/components/CorporateActionDrawer.tsx`, `frontend/src/components/InvestorSummaryModal.tsx`
+- **Kapsam İçi:** `frontend/src/components/MoneyMapSection.tsx`, `frontend/src/components/SupportActionDrawer.tsx`, `frontend/src/components/CorporateActionDrawer.tsx`, `frontend/src/components/CorporateEvaluatorModal.tsx`, `frontend/src/components/InvestorSummaryModal.tsx`, `frontend/src/components/ui/Sidebar.tsx`, `frontend/src/components/ui/Table.tsx`, `frontend/src/components/ui/Tabs.tsx`
 - **Kapsam Dışı:** Gerçek banka API entegrasyonu
-- **Test & Doğrulama Beklentisi:** KVKK onaysız buton kilit testi, `npm run build` temiz derleme
-- **Kritik Alan mı:** Evet (KVKK onay kilidi ve veri gizliliği)
+- **Test & Doğrulama Beklentisi:** KVKK onaysız buton kilit testi, `npm --prefix frontend run build` temiz derleme
+- **Kritik Alan mı:** Evet (KVKK onay kilidi, HMAC doğrulama ve veri gizliliği)

@@ -6,7 +6,7 @@ Bu dosya, bu projede görev alan tüm IDE ajanlarının (Antigravity, Cursor, Cl
 
 ## 1. Proje Özeti & Ortam
 - **Proje:** **Pist (Para Haritası)** — Erken aşama startup'ın banka ekstresinden nakit açığı tarihini deterministik hesaplayıp, açığı kapatacak destek ve kurumsal müşteri aksiyonlarını runway aciliyetine göre sıralayan karar platformu.
-- **Yığın:** Python 3.11+ / 3.13 + FastAPI + Pydantic v2 + React 19 + TypeScript + Vite + Tailwind CSS + Recharts.
+- **Yığın:** Python 3.11+ / 3.13 + FastAPI + Pydantic v2 + React 18 + TypeScript + Vite + Tailwind CSS + Recharts.
 - **Ortam:** Windows 11 + PowerShell.
 - **Tek Satırlık Doğrulama Kapısı (VERIFY):**
   ```powershell
@@ -17,8 +17,8 @@ Bu dosya, bu projede görev alan tüm IDE ajanlarının (Antigravity, Cursor, Cl
 
 ## 2. Ekip Rolleri ve Dosya Sahipliği Sınırları
 Proje 3 kişilik paralel ekiple yürütülmektedir; izin almadan başkasının alanına DOKUNMA:
-- **Kişi 1 (Ürün / Açık Veri Lideri):** `docs/` altındaki pazar araştırmaları ve `backend/data/corporates.json`.
-- **Kişi 2 (Backend AI Servisi Lideri):** `backend/ai_service.py` ve `backend/data/*`. (Dosyası yoksa veya hazır değilse güvenli mock fallback kullan; dosyasına doğrudan yazma).
+- **Kişi 1 (Ürün / Açık Veri Lideri):** `docs/` altındaki pazar araştırmaları ve `backend/data/corporates.json` (token verimliliği nedeniyle bilinçli olarak son aşamaya bırakıldı).
+- **Kişi 2 (Backend AI Servisi Lideri):** `backend/ai_service.py`, `backend/test_ai_service.py` ve `backend/data/{demo_ekstre.csv,grants.json,fallback_demo_response.json}` (repoya entegre edildi; izin almadan değiştirme).
 - **Kişi 3 (Core Backend, Deterministik Motor & Frontend Lideri - BİZ):** `backend/schemas.py`, `backend/engine.py`, `backend/main.py` ve `frontend/*`.
 
 ---

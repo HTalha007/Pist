@@ -8,11 +8,11 @@
 
 ---
 
-## SP-02: Yatırım/Sermaye Girişlerinin Aylık Müşteri Gelirinden İzolasyonu
+## SP-02: Yatırım/Sermaye Girişlerinin Aylık Müşteri Gelirinden İzolasyonu *(Tarihsel İlk Prototip Deneyi)*
 - **Varsayım:** Tek seferlik sermaye/yatırım transferleri (`category == "yatirim_fonlama"`), tekrarlayan aylık müşteri gelirine dahil edilirse runway yapay olarak şişer (10+ aya fırlar).
-- **Deney:** 650.000 TL yatırım girişi bulunan ekstrede, `monthly_revenue` filtresine yalnızca `category == "musteri_geliri"` eklendi.
-- **Başarı Ölçütü:** Kasa başlangıç bakiyesi 553.500 TL kalırken, aylık müşteri geliri 99.112 TL, net burn 136.538 TL ve runway gerçekçi 4,1 ay çıkmalıdır.
-- **Sonuç:** **GEÇTİ.** `backend/engine.py` içinde filtre katılaştırıldı ve testler yeşil oldu.
+- **Deney:** İlk prototip ekstre verisinde (tek seferlik yatırım girişli set), `monthly_revenue` filtresine yalnızca `category == "musteri_geliri"` eklendi.
+- **Başarı Ölçütü (İlk Prototip Seti):** Kasa başlangıç bakiyesi 553.500 TL kalırken, aylık müşteri geliri 99.112 TL, net burn 136.538 TL ve runway gerçekçi 4,1 ay çıkmalıdır. *(Güncel 51 satırlık `backend/data/demo_ekstre.csv` setinde 400.000 TL yatırım izole edilir; kasa 464.250 TL, net burn 114.298 TL/ay, runway 4,1 ay hesaplanır.)*
+- **Sonuç:** **GEÇTİ.** `backend/engine.py` ve `backend/ai_service.py` içinde kelime bazlı yatırım izolasyonu katılaştırıldı; `test_engine.py` ve `test_ai_service.py` yeşil.
 
 ---
 

@@ -4,16 +4,19 @@
 
 | ID | Bağlı MVP | Given / When / Then | Test Yöntemi | Kritik Alan mı? |
 |---|---|---|---|---|
-| **AC-01** | M-01, M-02 | **Given** 23 satırlık kalibre edilmiş demo ekstre yüklendiğinde, **When** `/api/analyze` çağrıldığında, **Then** `runway_months` 4,0–4,3 ay arasında çıkmalı, `cash_gap_date` ~2026-04-01 ve `cash_gap_amount` ~85.000–95.000 TL olmalıdır. | Birim Test (`test_engine.py`) | Evet |
-| **AC-02** | M-02 | **Given** ekstrede tek seferlik yatırım girişi (`yatirim_fonlama`) olduğunda, **When** aylık gelir hesaplandığında, **Then** bu tutar `monthly_revenue` toplamına dahil edilmemelidir. | Birim Test (`test_engine.py`) | Evet |
-| **AC-03** | M-03 | **Given** Kur Şoku Şalteri `usd_plus_25` seçildiğinde, **When** `/api/simulate` çağrıldığında, **Then** nakit açığı tarihi daha erkene çekilmeli ve net burn artmalıdır. | Entegrasyon Testi (`test_api_async.py`) | Hayır |
-| **AC-04** | M-04 | **Given** hesaplanan runway 5,5 aydan kısa olduğunda (`runway < 5.5`), **When** Para Haritası oluşturulduğunda, **Then** `priority_side = "supports"` olmalı ve gerekçe bandında kurumsal satışın 4-6 ay sürdüğü açıklanmalıdır. | Birim Test (`test_engine.py`) | Evet |
-| **AC-05** | M-04 | **Given** Destekler çekmecesinde Banka Köprü Kredisi seçildiğinde, **When** KVKK onay kutusu işaretlenmediğinde, **Then** Başvuru Kopyalama / İndirme butonları devre dışı (disabled) kalmalıdır. | E2E / UI Doğrulama | Evet |
-| **AC-06** | M-04 | **Given** Kurumsal Müşteri çekmecesi açıldığında, **When** müşteri kartı tıklandığında, **Then** açık veri sinyal kaynağı (KAP, iş ilanı vb.) ve hazır satış mesajı taslağı gösterilmelidir. | UI Doğrulama | Hayır |
-| **AC-07** | M-05 | **Given** Kurumsal Vitrin çıktısı incelendiğinde, **When** payload kontrol edildiğinde, **Then** kesin runway ayı ve nakit açığı tutarı gizlenmiş olmalı, yalnızca finansal hijyen rozeti sunulmalıdır. | Birim Test (`test_engine.py`) | Evet |
+| **AC-01** | M-01, M-02 | **Given** varsayılan 51 satırlık `backend/data/demo_ekstre.csv` yüklendiğinde (`GET /api/demo-csv`), **When** `/api/analyze` çağrıldığında, **Then** `runway_months` ~4,1 ay, `cash_gap_date` `2027-03-12` ve `cash_gap_amount` `89.199 TL` olmalıdır. *(Yedek 23 satırlık `BUILTIN_DEMO_CSV` motor birim testinde ~4,1 ay / `2026-04-01` / ~90k TL kalibrasyonunu korur.)* | Birim & Pipeline Testi (`test_engine.py`, `test_ai_service.py`) | Evet |
+| **AC-02** | M-02 | **Given** ekstrede tek seferlik yatırım girişi (`yatirim_fonlama`) olduğunda, **When** aylık gelir hesaplandığında, **Then** bu tutar `monthly_revenue` toplamına dahil edilmemelidir. | Birim Test (`test_engine.py`, `test_ai_service.py`) | Evet |
+| **AC-03** | M-03 | **Given** çoklu stres testinde `usd_plus_25` (veya `inflation`, `lose_top_customer`, `collection_delay_30d`) seçildiğinde, **When** `/api/simulate` çağrıldığında, **Then** nakit açığı tarihi daha erkene çekilmeli ve net burn artmalıdır. | Birim & Entegrasyon Testi (`test_engine.py`, `test_api_async.py`) | Hayır |
+| **AC-04** | M-04 | **Given** hesaplanan runway 5,5 aydan kısa olduğunda (`runway < 5.5`), **When** Para Haritası oluşturulduğunda, **Then** `priority_side = "supports"` olmalı, Destekler sekmesi önde açılmalı ve gerekçe bandında kurumsal satışın 4–6 ay sürdüğü açıklanmalıdır. | Birim Test (`test_engine.py`) | Evet |
+| **AC-05** | M-04 | **Given** Destekler çekmecesinde Banka Köprü Kredisi seçildiğinde, **When** KVKK onay kutusu işaretlenmediğinde, **Then** Başvuru Kopyalama / İndirme butonları devre dışı (disabled) kalmalıdır. | E2E / UI Doğrulama (`SupportActionDrawer.tsx`) | Evet |
+| **AC-06** | M-04 | **Given** Kurumsal Müşteri çekmecesi açıldığında, **When** müşteri satırı tıklandığında, **Then** açık veri sinyal kaynağı, prototip uyarı etiketi ve hazır satış mesajı taslağı gösterilmelidir. | API & UI Doğrulama (`test_api_async.py`, `CorporateActionDrawer.tsx`) | Hayır |
+| **AC-07** | M-05 | **Given** Kurumsal Vitrin çıktısı incelendiğinde, **When** payload kontrol edildiğinde, **Then** kesin runway ayı ve nakit açığı tutarı gizlenmiş olmalı, yalnızca iki eksenli finansal hijyen ve kaynak seviyesi sunulmalıdır. | Birim Test (`test_engine.py`) | Evet |
+| **AC-08** | M-05 | **Given** sunucu tarafından `HMAC-SHA256` imzalanmış bir Kurumsal Vitrin paketi değiştirildiğinde veya süresi (14 gün) dolduğunda, **When** `POST /api/showcase/verify` çağrıldığında, **Then** doğrulama reddedilmelidir (`valid: false`). | Birim & Entegrasyon Testi (`test_engine.py`, `test_api_async.py`) | Evet |
+| **AC-09** | NFR-01 | **Given** hassas bordro/satır içeriği taşıyan CSV işlendiğinde, **When** `/api/analyze` çalıştırıldığında veya hata oluştuğunda, **Then** ham CSV içeriği sunucu loglarına sızmamalıdır. | Entegrasyon Testi (`test_api_async.py`) | Evet |
+| **AC-10** | M-04 | **Given** LLM yanıtında motor dışı rakam, yasaklı banka/partner iddiası veya timeout oluştuğunda, **When** `ai_service.py` çalıştırıldığında, **Then** çıktı reddedilip 0 exception ile deterministik şablona düşmelidir. | Pipeline Testi (`test_ai_service.py`) | Evet |
 
 ## Definition of Done (Bitti Tanımı)
-- [x] Tüm AC'ler için otomatik testler (`test_engine.py` ve `test_api_async.py`) yeşil.
-- [x] Frontend derlemesi (`npm run build`) 0 hata ile `dist/` paketini üretiyor.
-- [x] Dev-workflow `verify.ps1` tek satırlık doğrulama komutu başarıyla tamamlanıyor.
-- [x] Kod tabanında hassas anahtar (secret) veya persist edilen veri bulunmuyor.
+- [x] Çekirdek doğrulama kapısı (`.\scripts\verify.ps1`: `test_engine.py`, `test_api_async.py`, `npm --prefix frontend run build`) yeşil.
+- [x] AI Pipeline doğrulama testleri (`python backend/test_ai_service.py`, normal ve `PIST_DISABLE_LLM=1` modlarında) yeşil.
+- [x] Frontend derlemesi (`npm --prefix frontend run build`) 0 hata ile `dist/` paketini üretiyor.
+- [x] Kod tabanında hassas anahtar (secret) veya diske/DB'ye yazılan kullanıcı verisi bulunmuyor.

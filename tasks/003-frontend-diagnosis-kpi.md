@@ -1,13 +1,14 @@
-# 003: Teşhis Bölümü, KPI Kartları ve 180 Günlük Projeksiyon Grafiği
-- **Dilim:** D3
+# 003: Teşhis Bölümü (Kokpit), KPI Kartları ve 180 Günlük Projeksiyon Grafiği
+- **Dilim:** D3 (+ D6 Trueform UI Yeniden Tasarımı)
+- **Durum:** Tamamlandı `[x]`
 - **Otonomi Vitesi:** Vites 1 (Otopilot)
-- **Amaç:** Kullanıcının CSV yükleyeceği dropzone'u, 4 KPI kartını, tıklanabilir Audit Trail çekmecesini ve Recharts 180 günlük dinamik nakit grafiğini kurmak.
+- **Amaç:** Kullanıcının CSV yükleyeceği veya demo veriyi çağıracağı Kokpit ekranını, 4 KPI kartını, tıklanabilir Audit Trail çekmecesini, işlem kategorisi düzenlemeyi, 5'li çoklu stres testi şalterlerini ve Recharts 180 günlük dinamik nakit grafiğini kurmak.
 - **Karşılanan AC'ler:** AC-01, AC-03
 - **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/acceptance.md`
-- **UI Referansı:** `ui-design/DESIGN.md` (Fintech koyu tema, 0 TL kırmızı eşik çizgisi)
+- **UI Referansı:** `ui-design/DESIGN.md` (Açık nötr Trueform tema, `tokens.css`, ince siyah çizgi ve 0 TL referans eşiği)
 - **Bağımlılık:** `tasks/002-fastapi-backend.md`
 - **Veri / Şema / Migrasyon:** `frontend/src/types.ts`
-- **Kapsam İçi:** `frontend/src/components/DiagnosisSection.tsx`, `frontend/src/components/AuditTrailDrawer.tsx`
+- **Kapsam İçi:** `frontend/src/components/DiagnosisSection.tsx`, `frontend/src/components/AuditTrailDrawer.tsx`, `frontend/src/components/ui/*`, `frontend/src/styles/tokens.css`
 - **Kapsam Dışı:** Giriş formu veya çok adımlı anket
-- **Test & Doğrulama Beklentisi:** TypeScript derlemesi (`npm run build`) hatasız tamamlanmalı
+- **Test & Doğrulama Beklentisi:** TypeScript derlemesi (`npm --prefix frontend run build`) hatasız tamamlanmalı
 - **Kritik Alan mı:** Hayır

@@ -5,28 +5,35 @@
 | Dilim | Başlık | Kullanıcı Değeri | Kapsanan M | Karşılanan AC | Vites | Durum |
 |---|---|---|---|---|---|---|
 | **D0** | Walking Skeleton & VERIFY Kapısı | Temiz proje iskeleti, bağımlılıklar ve tek satırlık doğrulama komutu | - | - | Vites 1 | **Tamamlandı** |
-| **D1** | Deterministik Finans Motoru | Kasa, net burn, runway, açık tespiti ve kur şoku simülasyonu | M-01, M-02, M-03 | AC-01, AC-02, AC-03 | Vites 2 | **Tamamlandı** |
+| **D1** | Deterministik Finans Motoru | Kasa, net burn, runway, açık tespiti ve stres testi simülasyonu | M-01, M-02, M-03 | AC-01, AC-02, AC-03 | Vites 2 | **Tamamlandı** |
 | **D2** | FastAPI Backend & Mock Fallback | REST API uç noktaları, CORS ve Kişi 2 modül köprüsü | M-01, M-04, M-05 | AC-01, AC-04, AC-07 | Vites 2 | **Tamamlandı** |
 | **D3** | Teşhis & 180 Günlük Projeksiyon | CSV dropzone, 4 KPI kartı, audit trail ve Recharts grafiği | M-01, M-02, M-03 | AC-01, AC-03 | Vites 1 | **Tamamlandı** |
-| **D4** | Para Haritası, Çekmeceler & Yatırımcı Modalı | 2 kolonlu harita, KVKK kilitli başvuru, satış mesajı ve VC özeti | M-04, M-05 | AC-04, AC-05, AC-06, AC-07 | Vites 1 | **Tamamlandı** |
+| **D4** | Para Haritası, Çekmeceler & Yatırımcı Modalı | Öncelikli harita, KVKK kilitli başvuru, satış mesajı ve VC özeti | M-04, M-05 | AC-04, AC-05, AC-06, AC-07 | Vites 1 | **Tamamlandı** |
+| **D5** | Sertleştirme Planı v2 | 5'li çoklu senaryo, HMAC-SHA256 vitrin imzalama & `/api/showcase/verify`, 2 eksenli doğrulama, KVKK log koruması, `supp_internal_levers` | M-02, M-03, M-04, M-05 | AC-03, AC-07, AC-08, AC-09 | Vites 3 | **Tamamlandı** |
+| **D6** | Trueform UI Yeniden Tasarımı | Açık nötr tasarım sistemi (`DESIGN.md` / `tokens.css`), Sidebar 4 görünüm, 2 sekmeli kompakt tablo | M-01..M-05 | AC-01..AC-08 | Vites 1 | **Tamamlandı** |
+| **D7** | Kişi 2 AI Pipeline Entegrasyonu | `ai_service.py` (5 sn timeout, çıktı denetimi, fallback), `grants.json` (6 doğrulanmış destek), 51 satırlık `demo_ekstre.csv` | M-01, M-04 | AC-01, AC-02, AC-06, AC-10 | Vites 2 | **Tamamlandı** |
+| **D8** | Kişi 1 Açık Veri `corporates.json` | Genişletilmiş doğrulanmış kurumsal müşteri veri setinin bağlanması *(token verimliliği için bilinçli olarak en sona bırakıldı)* | M-04 | AC-06 | Vites 2 | **Bekliyor (Bilinçli Erteleme)** |
 
 ---
 
 ## 3 Adımlık Demo Senaryosu (Hackathon Sunumu)
-1. **Adım 1:** Navbar'dan "Örnek Ekstreyle Dene" butonuna tıkla. Anında 4,1 ay runway, 1 Nisan'da 90.317 TL nakit açığı ve 180 günlük kırmızı eşikli nakit grafiğini gör. Herhangi bir KPI kartına tıklayarak matematiksel formül dökümünü (Audit Trail) aç.
-2. **Adım 2:** Kur Şoku Şalterini `usd_plus_25` yap; açık tarihinin 17 Mart'a kayışını canlı izle. Para Haritasında 4 ay ömrü kalan girişim için sol kolondaki desteklerin ("Öncelik 1: Açığa Yetişen Kaynaklar") üstte olduğunu doğrula.
-3. **Adım 3:** Banka Köprü Kredisi çekmecesini aç, KVKK açık rıza onay kutusunu işaretleyip başvuru paketini kopyala. Sağ kolondan Turkcell kurumsal müşteri çekmecesini açıp açık veri sinyalli e-posta taslağını incele. Navbar'dan "Yatırımcı Özeti" butonuna basıp VC sorularını ve tam metrikleri yazdırılabilir modalda göster.
+1. **Adım 1 (Kokpit):** Sol sidebar'dan veya Kokpit ekranından *"Örnek ekstreyle dene"* butonuna tıkla (`backend/data/demo_ekstre.csv`, 51 satır). Anında **4,1 ay runway**, **464.250 TL kasa**, **114.298 TL/ay net burn**, **`12 Mart 2027`'de 89.199 TL nakit açığı** ve 180 günlük 0 TL eşikli nakit grafiğini gör. Herhangi bir KPI kartına tıklayarak matematiksel formül dökümünü (Audit Trail) aç.
+2. **Adım 2 (Stres Testi & Para Haritası):** Stres testi şalterlerinden `USD +%25` (ve isteğe bağlı `Ana müşteri kaybı` / `Tahsilat +30 gün`) seç; runway'in **~3,0 aya** ve açık tarihinin **`12 Şubat 2027`** tarihine kayışını canlı izle. Sol menüden **Para haritası** görünümüne geç; 4,1 ay ömür nedeniyle **Destekler ve finansman** sekmesinin (7 seçenek: iç kaldıraçlar + doğrulanmış `grants.json` programları) önde açıldığını doğrula.
+3. **Adım 3 (Aksiyon, HMAC Doğrulama & Yatırımcı Özeti):** Banka Köprü Kredisi satırından çekmeceyi aç, KVKK açık rıza onay kutusunu işaretleyip başvuru paketini kopyala. **Kurumsal müşteriler** sekmesinden `Turkcell` satırını açıp açık veri sinyalli e-posta taslağını ve Kurumsal Vitrin paylaşımını (`#showcase` / `.pist.json`) incele. Sol menüden **Kurumsal değerlendirme** ile HMAC imzasını doğrula ve **Yatırımcı özeti** ekranında VC sorularını + tam metrikleri göster.
 
 ---
 
 ## AC Kapsam ve İzlenebilirlik Matrisi
 
-| Kabul Kriteri (AC) | İlgili Dilim | Test Dosyası / Doğrulama Yöntemi |
+| Kabul Kriteri (AC) | İlgili Dilim | Gerçek Test Dosyası / Doğrulama Yöntemi |
 |---|---|---|
-| **AC-01** (Demo ekstre 4,1 ay runway, 90k açık) | D1, D2, D3 | `backend/test_engine.py::test_demo_csv_calibration` |
-| **AC-02** (Yatırım girişlerinin izolasyonu) | D1 | `backend/test_engine.py::test_investment_exclusion_from_revenue` |
-| **AC-03** (Kur şoku simülasyonu) | D1, D3 | `backend/test_engine.py::test_fx_scenarios` |
-| **AC-04** (Runway < 5.5 ay için sol kolon Destekler) | D1, D4 | `backend/test_engine.py::test_money_map_ranking` |
-| **AC-05** (Banka kredisinde zorunlu KVKK onayı) | D4 | `frontend/src/components/SupportActionDrawer.tsx` |
-| **AC-06** (Açık veri sinyalli satış mesajı) | D2, D4 | `backend/test_api_async.py::test_sales_message_endpoint` |
-| **AC-07** (Kurumsal vitrinde gizlilik kalkanı) | D1, D4 | `backend/test_engine.py::test_corporate_showcase_privacy` |
+| **AC-01** (51 satırlık canlı demo 4,1 ay / `2027-03-12` / 89.199 TL + 23 satırlık yedek kalibrasyon) | D1, D2, D3, D7 | `backend/test_engine.py::test_engine_final`, `backend/test_ai_service.py::test_classify_and_engine_calibration` |
+| **AC-02** (Yatırım girişlerinin izolasyonu ve yanlış-pozitif koruması) | D1, D7 | `backend/test_engine.py::test_engine_final`, `backend/test_ai_service.py::test_investment_false_positives` |
+| **AC-03** (5'li çoklu stres testi simülasyonu) | D1, D3, D5 | `backend/test_engine.py::test_engine_final`, `backend/test_api_async.py::main` |
+| **AC-04** (Runway < 5,5 ay için Destekler önceliği ve gerekçe bandı) | D1, D4, D6 | `backend/test_engine.py::test_engine_final`, `frontend/src/components/MoneyMapSection.tsx` |
+| **AC-05** (Banka kredisinde zorunlu KVKK onay kilidi) | D4 | `frontend/src/components/SupportActionDrawer.tsx`, `backend/test_api_async.py::main` |
+| **AC-06** (Açık veri sinyalli satış mesajı & prototip etiketi) | D2, D4, D7 | `backend/test_api_async.py::main`, `backend/test_ai_service.py::test_generate_sales_message` |
+| **AC-07** (Kurumsal vitrinde gizlilik kalkanı & 2 eksenli hijyen) | D1, D4, D5 | `backend/test_engine.py::test_engine_final` |
+| **AC-08** (HMAC-SHA256 imza doğrulama & 14 gün geçerlilik) | D5 | `backend/test_engine.py::test_engine_final`, `backend/test_api_async.py::main` |
+| **AC-09** (KVKK log sızıntı koruması) | D5 | `backend/test_api_async.py::main` |
+| **AC-10** (LLM 5 sn timeout, çıktı denetimi & deterministik fallback) | D7 | `backend/test_ai_service.py::test_llm_guards` |

@@ -11,7 +11,7 @@ Erken aşama teknoloji ve yapay zekâ girişimlerinin en büyük ölüm sebebi, 
 
 ## 3. Hedef Kitle ve Kullanım Senaryosu
 - **Hedef Kitle:** Türkiye'deki tohum öncesi (pre-seed) ve tohum (seed) aşamasındaki teknoloji ve AI girişimcileri (özellikle TL gelir elde edip USD bazlı GPU/bulut/API gideri olanlar).
-- **Gerçek Senaryo:** Kurucu Burak, banka ekstresi CSV dosyasını sürükleyip bırakır. Tek satırda "B2B AI Doküman Analizi yapıyoruz" yazar. Sistem anında 4,1 ay runway'i olduğunu, 1 Nisan'da SGK ve bulut faturası çakışmasıyla 90.317 TL nakit açığı çıkacağını gösterir. Para Haritası sol kolonda 2 haftada sonuçlanan banka köprü kredisi ve KOSGEB desteğini öncelikli gösterirken, sağ kolonda açık veri sinyalleriyle eşleşen 4 kurumsal müşteriyi ve hazır satış mesajlarını sunar.
+- **Gerçek Senaryo:** Kurucu Burak, banka ekstresi CSV dosyasını sürükleyip bırakır (veya 51 satırlık örnek ekstreyi tek tıkla yükler) ve ürününü tek satırda tanımlar. Sistem anında 4,1 ay runway'i olduğunu, `12 Mart 2027` tarihinde 89.199 TL nakit açığı çıkacağını gösterir (`USD +%25` şokunda ~3,0 aya / `12 Şubat 2027`'ye çekilir). Para Haritası aciliyet gerekçesiyle Destekler & Finansman sekmesini öne alıp iç operasyonel kaldıraçları, 2 haftalık banka köprü kredisini ve doğrulanmış KOSGEB/TÜBİTAK 1507/Teknopark programlarını listelerken; Kurumsal Müşteriler sekmesinde açık veri sinyalleriyle eşleşen 4 kurumsal müşteri adayını ve hazır satış mesajlarını sunar.
 
 ## 4. Kısıtlar ve Mimari Kırmızı Çizgiler
 1. **Sıfır Veritabanı, Sıfır Auth:** Tüm analiz tarayıcı ve bellek içi (in-memory) gerçekleşir. Kullanıcının finansal verisi diske kaydedilmez.

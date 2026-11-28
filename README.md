@@ -1,38 +1,41 @@
 # Pist (Para Haritası) 🚀
 
 > **"Hangi kaynağa önce gideceğiniz, paranızın ne zaman bittiğine bağlıdır."**  
-> Fountain Hackathon 2026 (Growth Teması) MVP Teslimi.
+> Fountain Hackathon 2026 (Growth Teması) — v1.1 Teslimi.
 
-Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kadar ihtiyacı olduğunu banka hesap ekstresinden saniyeler içinde deterministik olarak hesaplar; ardından o açığı kapatacak hibe/destekleri ve kurumsal müşterileri startup'ın kalan runway süresine göre sıralayıp aksiyona hazır hâle getirir.
+Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kadar ihtiyacı olduğunu banka hesap ekstresinden saniyeler içinde deterministik olarak hesaplar; ardından o açığı kapatacak doğrulanmış hibe/destekleri, iç operasyonel kaldıraçları ve açık veri sinyalli kurumsal müşterileri startup'ın kalan runway süresine göre sıralayıp aksiyona hazır hâle getirir.
 
 ---
 
-## 🌟 Öne Çıkan Özellikler
+## 🌟 Öne Çıkan Özellikler (Trueform Sidebar Çalışma Alanı)
 
-1. **Adım 1 — Teşhis (Kasa Röntgeni):**
-   - Banka ekstresi CSV sürükle-bırak veya tek tıkla *"Örnek Ekstreyle Dene"*.
-   - Kesin runway (ay), nakit açığı tarihi ve tutarı (Örn: *4,1 ay ömür, 1 Nisan'da 90.317 TL açık*).
-   - Her kritik rakamda tıklanabilir **Hesaplama İzi (Audit Trail)** çekmecesi.
-   - **Kur Şoku Şalteri:** `Normal`, `Enflasyonist` (+%15 gider, %20 gecikme) ve `USD +%25` senaryolarıyla anında kayan 180 günlük dinamik nakit grafiği (0 TL kırmızı eşik çizgisi).
+1. **Kokpit — Teşhis ve Kasa Röntgeni:**
+   - Banka ekstresi CSV sürükle-bırak veya tek tıkla *"Örnek ekstreyle dene"* (`backend/data/demo_ekstre.csv`, 51 satır).
+   - Kesin kasa bakiyesi, aylık net yakma hızı (net burn), runway (ay) ve nakit açığı tarihi/tutarı (örnek ekstrede: *464.250 TL kasa, 114.298 TL/ay net burn, 4,1 ay ömür, 12 Mart 2027'de 89.199 TL açık*).
+   - Her kritik rakamda tıklanabilir **Hesaplama İzi (Audit Trail)** çekmecesi, kategori düzenleme ve veri kalitesi uyarıları.
+   - **Çoklu Stres Testi (5 Senaryo):** `Normal`, `Enflasyonist` (+%15 gider, %20 tahsilat gecikmesi), `USD +%25` (örnekte runway'i ~3,0 aya / `12 Şubat 2027`'ye çeker), `Ana müşteri kaybı` (`lose_top_customer`) ve `Tahsilat +30 gün` (`collection_delay_30d`) kombinasyonlarıyla canlı güncellenen 180 günlük nakit grafiği (0 TL eşik çizgisi).
 
-2. **Adım 2 — Para Haritası (2 Kolon, Runway'e Göre Sıralı):**
-   - **Deterministik Gerekçe Bandı:** *~4,1 ayın var. Kurumsal satış 4–6 ay sürer, tek başına açığa yetişmez. Önce köprü kredisi ve desteklere başvur; kurumsal satışı paralel başlat.*
-   - **Sol Kolon — Destekler:** Banka Köprü Kredisi (~2 hafta), KOSGEB (~2-3 ay), TÜBİTAK BİGG (~3-4 ay) ön uygunluk ve süre etiketleriyle.
-   - **Sağ Kolon — Müşteriler (Radar):** Açık veri sinyallerine (iş ilanı, faaliyet raporu, KAP) dayalı kurumsal eşleşmeler (Garanti BBVA, Turkcell, Hepsiburada, Trendyol).
+2. **Para Haritası — Aciliyete Göre Sıralı 2 Sekmeli Kompakt Tablo:**
+   - **Deterministik Gerekçe Bandı:** Runway < 5,5 ay iken destek/finansman sekmesini önceliklendirir; kurumsal satışın 4–6 ay sürdüğünü ve açığa yetişmesi için kısa vadeli kaynakların öne alınması gerektiğini açıklar.
+   - **Destekler ve Finansman Sekmesi (7 Seçenek):** İç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları, maliyet/şart takasları ve ön uygunluk rozetleriyle.
+   - **Kurumsal Müşteriler Sekmesi (Radar):** Açık veri sinyallerine dayalı kurumsal eşleşmeler (`Garanti BBVA`, `Turkcell`, `Hepsiburada`, `Trendyol` — yarışma prototip etiketli 4 kayıt; Kişi 1'in genişletilmiş `backend/data/corporates.json` veri seti bilinçli olarak son entegrasyon aşamasına bırakılmıştır).
 
-3. **Adım 3 — Aksiyona Geç (Akıllı Çekmeceler):**
-   - **Banka Köprü Kredisi:** KVKK açık rıza onay kutusu işaretlenmeden kopyalanamayan güvenli başvuru paketi.
-   - **Kurumsal Satış:** Açık veri sinyalli düzenlenebilir e-posta taslağı ve güvenli **Kurumsal Vitrin** (runway ve açık tutarı gizli, finansal hijyen rozetli).
+3. **Aksiyona Geç Çekmeceleri:**
+   - **Destek / Başvuru Paketi Çekmecesi:** Canlı finansal özetle doldurulan başvuru paketi; Banka Köprü Kredisi için KVKK açık rıza onay kutusu işaretlenmeden kopyalanamaz/indirilemez.
+   - **Kurumsal Satış Çekmecesi:** Açık veri sinyalli, düzenlenebilir e-posta taslağı ve kurucunun ham runway/açık bilgisini gizleyen **Kurumsal Vitrin** paketi (`#showcase` taşıyıcı linki + `.pist.json` indirme).
 
-4. **Arka Kapı Silahı — Yatırımcı Özeti (Investor Profile):**
-   - Tam finansal metrikler, net burn, kur kırılganlığı ve 3 VC çetin sorusu & kurucu cevap taslakları (tek tıkla PDF çıktı).
+4. **Kurumsal Değerlendirme (HMAC Doğrulayıcı):**
+   - Paylaşılan `#showcase` bağlantısını veya `.pist.json` dosyasını `POST /api/showcase/verify` üzerinden doğrular; iki eksenli değerlendirme (**Veri Yeterliliği: Seviye A/B/C** ve **Kaynak Doğrulama: Seviye 1 Kurucu Beyanı CSV**) ile 14 günlük geçerlilik kontrolü sunar.
+
+5. **Yatırımcı Özeti & Kurumsal Görünüm:**
+   - Tam finansal metrikler, net burn, kur kırılganlığı ve 3 VC çetin sorusu & kurucu cevap taslakları (yazdırılabilir / PDF çıktıya hazır) ile sekmeli Kurumsal Vitrin önizlemesi.
 
 ---
 
 ## 🔒 Güvenlik, Doğrulama ve Mimari İlkeler
-- **Sıfır Veritabanı, Sıfır Auth:** Tüm analiz bellek içi (RAM) gerçekleşir. Ham CSV içeriği diske, veritabanına veya sunucu loglarına yazılmaz.
-- **Sıfır-AI Finans Matematiği:** Finansal hesaplamalar saf Python deterministik motoru ile yapılır; LLM halüsinasyonuna izin verilmez.
-- **HMAC-SHA256 İmzalı Kurumsal Vitrin:** Paylaşılan vitrin paketleri sunucuda kanonik JSON üzerinden `HMAC-SHA256` ile imzalanır (`PIST_SHOWCASE_SIGNING_KEY`) ve 14 günlük geçerlilik taşır. Sunucuda kayıt tutulmaz (`#showcase` taşıyıcı linki + `.pist.json` yedek dosyası).
+- **Sıfır Veritabanı, Sıfır Auth:** Tüm analiz bellek içi (RAM) gerçekleşir. Ham CSV/bordro içeriği diske, veritabanına veya sunucu hata loglarına yazılmaz (`safe_exception_handler`).
+- **Sıfır-AI Finans Matematiği:** Finansal hesaplamalar saf Python deterministik motoru (`backend/engine.py`) ile yapılır. `backend/ai_service.py` yalnızca sınıflandırma ve metin taslağı üretir; 5 sn zaman aşımı, çıktı denetimi ve `PIST_DISABLE_LLM=1` deterministik fallback korumasıyla çalışır.
+- **HMAC-SHA256 İmzalı Kurumsal Vitrin:** Paylaşılan vitrin paketleri sunucuda kanonik JSON üzerinden `HMAC-SHA256` ile imzalanır (`PIST_SHOWCASE_SIGNING_KEY`, `PIST_ENV=production` iken fail-fast zorunludur) ve 14 günlük geçerlilik taşır.
 - **Karar Desteği Sınırı:** Pist bir karar destek ve hazırlık prototipidir; BDDK/SPK kapsamında finansal aracılık, kredi tavsiyesi veya likidite/iflas etmeme garantisi sunmaz. KVKK aydınlatma metni taslağı canlı kullanım öncesi hukuk incelemesine tabidir.
 
 ---
@@ -43,7 +46,12 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
 - Python 3.11+ veya 3.13
 - Node.js 18+ ve npm
 
-### 2. Backend Başlatma
+### 2. Ortam Değişkenleri (Opsiyonel)
+`.env.example` dosyasını referans alarak isteğe bağlı ortam değişkenlerini `.env` içine ekleyebilirsiniz:
+- **AI Pipeline (opsiyonel — anahtar yoksa deterministik fallback otomatik çalışır):** `GEMINI_API_KEY`, `GEMINI_MODEL` (varsayılan `gemini-2.0-flash`), `OPENAI_API_KEY`, `OPENAI_MODEL` (varsayılan `gpt-4o-mini`), `PIST_DISABLE_LLM=1`
+- **Kurumsal Vitrin İmzalama:** `PIST_ENV` (`development` | `production`), `PIST_SHOWCASE_SIGNING_KEY` (`production` ortamında zorunlu)
+
+### 3. Backend Başlatma
 ```powershell
 # Python bağımlılıklarını kur (gerekirse)
 pip install -r backend/requirements.txt
@@ -52,7 +60,7 @@ pip install -r backend/requirements.txt
 python -m uvicorn main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 3. Frontend Başlatma
+### 4. Frontend Başlatma
 ```powershell
 # Frontend bağımlılıklarını kur
 npm --prefix frontend install
@@ -67,10 +75,14 @@ Tarayıcınızda açın: `http://localhost:5173`
 
 ## ✅ Tek Satırlık Doğrulama Kapısı (VERIFY)
 
-`dev-workflow` anayasasına uygun olarak tüm katmanları tek seferde doğrulamak için:
+Tüm çekirdek katmanları (deterministik motor, asenkron API endpoint'leri ve frontend derlemesi) tek seferde doğrulamak için:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
-Bu komut motor testlerini, asenkron API endpoint testlerini ve Vite TypeScript üretim derlemesini uçtan uca doğrular.
+Kişi 2 AI Pipeline doğrulama paketini (LLM güvenlik duvarları, 5 sn timeout ve deterministik fallback dahil) ayrıca çalıştırmak için:
+
+```powershell
+python backend/test_ai_service.py
+```

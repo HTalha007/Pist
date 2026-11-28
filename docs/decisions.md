@@ -31,12 +31,13 @@
 
 ---
 
-### DEC-04: 2 Kolonlu Aciliyet Sıralı Para Haritası
+### DEC-04: 2 Gruplu Aciliyet Sıralı Para Haritası (Trueform 2 Sekmeli Tablo)
 - **Tarih:** 2026-11-28
-- **Karar:** Eylem planı 3 ayrı kolon (Kes/Fon Bul/Müşteri) yerine, "Destekler" ve "Kurumsal Müşteriler" olmak üzere 2 ana kolonda toplanacak; runway < 5,5 ay ise Destekler sol kolonda öncelikli gösterilecektir.
+- **Karar:** Eylem planı 3 ayrı kolon (Kes/Fon Bul/Müşteri) yerine, "Destekler ve finansman" (iç kaldıraçlar + hibe/kredi/teşvik) ve "Kurumsal müşteriler" olmak üzere 2 ana grupta toplanacak; runway < 5,5 ay ise `priority_side = "supports"` ile Destekler grubu öncelikli gösterilecektir.
+- **UI Revizyonu (Trueform):** İlk prototipteki yan yana 2 kolonlu yerleşim yerine, okunabilirlik ve veri yoğunluğu için öncelikli grubu varsayılan ilk sekmede açan **2 sekmeli kompakt genişletilebilir tablo** (`MoneyMapSection.tsx`) uygulanmıştır.
 - **Neden:** Kurumsal satış 4-6 ay sürdüğü için 4 ay ömrü kalan bir girişime önce hızlı destek/köprü kredisi açılmalıdır.
 - **Reddedilen Alternatifler:** Eşit öncelikli liste veya rastgele öneri akışı.
-- **Yeniden Değerlendirme Koşulu:** Runway 6 aydan uzun olduğunda Kurumsal Müşteriler sol kolonda büyüme odağı olarak öne geçer.
+- **Yeniden Değerlendirme Koşulu:** Runway 5,5 aydan uzun olduğunda Kurumsal Müşteriler büyüme odağı olarak öncelikli sekme hâline gelir.
 
 ---
 
