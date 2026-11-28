@@ -442,8 +442,8 @@ async def get_application_package(req: ApplicationPackageRequest):
         summary_bullets=meta["bullets"],
         financial_snapshot={
             "runway_months": "4,1 Ay",
-            "cash_gap_date": "17 Mart 2026",
-            "cash_gap_amount": "85.000 TL",
+            "cash_gap_date": "2026-04-01",
+            "cash_gap_amount": "90.317 TL",
             "hygiene_badge": "Finansal Hijyen Doğrulandı (Tier 1)",
             "regular_sgk_tax": "Doğrulandı (Son 3 ay kesintisiz)",
         },

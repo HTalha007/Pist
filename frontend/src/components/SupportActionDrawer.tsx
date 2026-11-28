@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { SupportItem, ApplicationPackageResponse } from '../types';
+import { SupportItem, ApplicationPackageResponse, FinancialMetrics } from '../types';
 import { fetchApplicationPackage } from '../api';
 import { X, Landmark, ShieldCheck, Check, Copy, AlertCircle } from 'lucide-react';
 
 interface SupportActionDrawerProps {
   item: SupportItem | null;
   productDescription: string;
+  metrics?: FinancialMetrics | null;
   onClose: () => void;
 }
 
 export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
   item,
   productDescription,
+  metrics,
   onClose,
 }) => {
   const [loading, setLoading] = useState(false);
@@ -33,9 +35,13 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
 
   if (!item) return null;
 
+  const displayRunway = metrics ? `${metrics.runway_months} Ay` : (packageData?.financial_snapshot.runway_months || '4.1 Ay');
+  const displayCashGapDate = metrics ? (metrics.cash_gap_date || '180+ gün güvenli') : (packageData?.financial_snapshot.cash_gap_date || '2026-04-01');
+  const displayCashGapAmount = metrics ? `${Math.abs(metrics.cash_gap_amount || 0).toLocaleString('tr-TR')} TL` : (packageData?.financial_snapshot.cash_gap_amount || '90.317 TL');
+
   const handleCopy = () => {
     if (!packageData) return;
-    const textToCopy = `=== ${packageData.title} ===\nProgram: ${packageData.program_name}\n\nÖzet:\n${packageData.summary_bullets.map((b) => '• ' + b).join('\n')}\n\nGerekli Evraklar:\n${packageData.checklist.map((c) => '[ ] ' + c).join('\n')}\n\nNot: ${packageData.disclaimer}`;
+    const textToCopy = `=== ${packageData.title} ===\nProgram: ${packageData.program_name}\n\nFinansal Durum Özeti:\n• Mevcut Runway: ${displayRunway}\n• Beklenen Nakit Açığı: ${displayCashGapDate} (${displayCashGapAmount})\n• Hijyen Rozeti: ${packageData.financial_snapshot.hygiene_badge}\n\nÖzet:\n${packageData.summary_bullets.map((b) => '• ' + b).join('\n')}\n\nGerekli Evraklar:\n${packageData.checklist.map((c) => '[ ] ' + c).join('\n')}\n\nNot: ${packageData.disclaimer}`;
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -95,15 +101,15 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
                     <span className="text-[10px] text-slate-400">Mevcut Runway</span>
-                    <p className="font-bold text-white mt-0.5">{packageData.financial_snapshot.runway_months}</p>
+                    <p className="font-bold text-white mt-0.5">{displayRunway}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
                     <span className="text-[10px] text-slate-400">Nakit Açığı Tarihi</span>
-                    <p className="font-bold text-rose-400 mt-0.5">{packageData.financial_snapshot.cash_gap_date}</p>
+                    <p className="font-bold text-rose-400 mt-0.5">{displayCashGapDate}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
                     <span className="text-[10px] text-slate-400">Tepe Açık Tutarı</span>
-                    <p className="font-bold text-white mt-0.5">{packageData.financial_snapshot.cash_gap_amount}</p>
+                    <p className="font-bold text-white mt-0.5">{displayCashGapAmount}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
                     <span className="text-[10px] text-slate-400">SGK / Vergi Durumu</span>

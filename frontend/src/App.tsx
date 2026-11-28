@@ -172,6 +172,7 @@ export const App: React.FC = () => {
       <SupportActionDrawer
         item={selectedSupport}
         productDescription={productDescription}
+        metrics={analysisResult ? analysisResult.metrics : null}
         onClose={() => setSelectedSupport(null)}
       />
 
