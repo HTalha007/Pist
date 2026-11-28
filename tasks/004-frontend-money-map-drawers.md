@@ -1,0 +1,13 @@
+# 004: 2 Kolonlu Para Haritası, Aksiyon Çekmeceleri ve Yatırımcı Modalı
+- **Dilim:** D4
+- **Otonomi Vitesi:** Vites 1 (Otopilot)
+- **Amaç:** Runway'e göre sıralı 2 kolonlu Para Haritasını, KVKK korumalı destek çekmecesini, açık veri sinyalli satış mesajı çekmecesini ve arka kapı yatırımcı özetini hayata geçirmek.
+- **Karşılanan AC'ler:** AC-04, AC-05, AC-06, AC-07
+- **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/decisions.md` (DEC-04, DEC-05, DEC-06)
+- **UI Referansı:** `ui-design/DESIGN.md`
+- **Bağımlılık:** `tasks/003-frontend-diagnosis-kpi.md`
+- **Veri / Şema / Migrasyon:** `frontend/src/types.ts`
+- **Kapsam İçi:** `frontend/src/components/MoneyMapSection.tsx`, `frontend/src/components/SupportActionDrawer.tsx`, `frontend/src/components/CorporateActionDrawer.tsx`, `frontend/src/components/InvestorSummaryModal.tsx`
+- **Kapsam Dışı:** Gerçek banka API entegrasyonu
+- **Test & Doğrulama Beklentisi:** KVKK onaysız buton kilit testi, `npm run build` temiz derleme
+- **Kritik Alan mı:** Evet (KVKK onay kilidi ve veri gizliliği)

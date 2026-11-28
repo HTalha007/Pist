@@ -1,0 +1,13 @@
+# 001: Deterministik Finans Motoru ve Senaryo Hesaplayıcı
+- **Dilim:** D1
+- **Otonomi Vitesi:** Vites 2 (Standart TDD)
+- **Amaç:** Banka ekstresi hareketlerinden kasa, net burn, runway, 180 günlük günlük nakit simülasyonu ve aciliyet sıralı Para Haritasını sıfır AI ile hesaplamak.
+- **Karşılanan AC'ler:** AC-01, AC-02, AC-03, AC-04, AC-07
+- **Okunacak Dokümanlar:** `docs/requirements.md`, `docs/decisions.md` (DEC-02, DEC-03, DEC-04)
+- **UI Referansı:** Yok (Backend / Saf Python)
+- **Bağımlılık:** Yok
+- **Veri / Şema / Migrasyon:** `backend/schemas.py` modelleri
+- **Kapsam İçi:** `backend/engine.py`, `backend/test_engine.py`
+- **Kapsam Dışı:** Veritabanı işlemleri, LLM çağrıları, harici ağ istekleri
+- **Test & Doğrulama Beklentisi:** `python backend/test_engine.py` 4 testin tümünden başarıyla geçmeli
+- **Kritik Alan mı:** Evet (Finans matematiği)

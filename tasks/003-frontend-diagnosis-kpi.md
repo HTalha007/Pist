@@ -1,0 +1,13 @@
+# 003: Teşhis Bölümü, KPI Kartları ve 180 Günlük Projeksiyon Grafiği
+- **Dilim:** D3
+- **Otonomi Vitesi:** Vites 1 (Otopilot)
+- **Amaç:** Kullanıcının CSV yükleyeceği dropzone'u, 4 KPI kartını, tıklanabilir Audit Trail çekmecesini ve Recharts 180 günlük dinamik nakit grafiğini kurmak.
+- **Karşılanan AC'ler:** AC-01, AC-03
+- **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/acceptance.md`
+- **UI Referansı:** `ui-design/DESIGN.md` (Fintech koyu tema, 0 TL kırmızı eşik çizgisi)
+- **Bağımlılık:** `tasks/002-fastapi-backend.md`
+- **Veri / Şema / Migrasyon:** `frontend/src/types.ts`
+- **Kapsam İçi:** `frontend/src/components/DiagnosisSection.tsx`, `frontend/src/components/AuditTrailDrawer.tsx`
+- **Kapsam Dışı:** Giriş formu veya çok adımlı anket
+- **Test & Doğrulama Beklentisi:** TypeScript derlemesi (`npm run build`) hatasız tamamlanmalı
+- **Kritik Alan mı:** Hayır

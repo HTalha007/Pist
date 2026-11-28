@@ -1,0 +1,13 @@
+# 002: FastAPI Backend Uç Noktaları ve Mock Fallback Köprüsü
+- **Dilim:** D2
+- **Otonomi Vitesi:** Vites 2 (Standart)
+- **Amaç:** `/api/demo-csv`, `/api/analyze`, `/api/simulate` ve aksiyon uç noktalarını CORS destekli FastAPI servisi olarak ayağa kaldırmak; Kişi 2 modülü yoksa mock fallback ile çalışmak.
+- **Karşılanan AC'ler:** AC-01, AC-03, AC-06
+- **Okunacak Dokümanlar:** `docs/architecture.md`, `docs/tech-stack.md`
+- **UI Referansı:** Yok (REST API)
+- **Bağımlılık:** `tasks/001-deterministic-engine.md`
+- **Veri / Şema / Migrasyon:** `backend/schemas.py` (Pydantic v2)
+- **Kapsam İçi:** `backend/main.py`, `backend/test_api_async.py`
+- **Kapsam Dışı:** `backend/ai_service.py` ve `backend/data/` (Kişi 2'nin alanı)
+- **Test & Doğrulama Beklentisi:** `python backend/test_api_async.py` asenkron endpoint testlerinin geçmesi
+- **Kritik Alan mı:** Hayır
