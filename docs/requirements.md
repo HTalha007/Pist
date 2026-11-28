@@ -9,7 +9,7 @@ Erken aşama kurucular muhasebe yazılımlarındaki karmaşık tablolardan nakit
 - **Hedef:** Finansal verilerini hiçbir sunucuya kaydettirmeden net runway'ini görmek, audit trail ile emin olmak ve açığı kapatacak iç kaldıraç, destek ve kurumsal müşteri aksiyonlarını hemen başlatmak.
 
 ## 3. Fonksiyonel Gereksinimler (Functional Requirements)
-- **FR-01 (Yüksek):** CSV Ekstre İçe Aktarımı ve Ayrıştırma. Kullanıcı Türkiye banka standartlarındaki CSV ekstresini yükleyebilmeli veya tek tıkla "Örnek ekstreyle dene" (`backend/data/demo_ekstre.csv`) çalıştırabilmelidir.
+- **FR-01 (Yüksek):** CSV Ekstre İçe Aktarımı ve Ayrıştırma. Kullanıcı Türkiye banka standartlarındaki CSV ekstresini yükleyebilmeli veya tek tıkla "Örnek veriyi yükle" (`backend/data/demo_ekstre.csv`) çalıştırabilmelidir.
 - **FR-02 (Yüksek):** Deterministik Finansal Metrikler. Kasa bakiyesinden aylık müşteri geliri, aylık gider ve net burn hesaplanarak runway (ay), iyimser/kötümser bant ve kesin nakit açığı tarihi/tutarı çıkarılmalıdır.
 - **FR-03 (Yüksek):** Yatırım/Sermaye Girişi İzolasyonu. Tek seferlik yatırım veya sermaye girişleri (`category == "yatirim_fonlama"`), tekrarlayan aylık müşteri gelirine asla dahil edilmemelidir.
 - **FR-04 (Yüksek):** Çoklu Canlı Stres Testi. `normal`, `inflation` (+%15 gider, %20 tahsilat gecikmesi), `usd_plus_25` (+%25 USD/bulut gideri), `lose_top_customer` (ana müşteri kaybı) ve `collection_delay_30d` (tahsilat +30 gün gecikmesi) senaryoları tekli veya kombinasyonel simüle edilebilmelidir.

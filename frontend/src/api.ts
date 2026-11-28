@@ -8,7 +8,9 @@ import {
   ShowcaseVerifyResponse,
 } from './types';
 
-const API_BASE = 'http://127.0.0.1:8000';
+// Göreli yol: istekler Vite sunucusuna gider, Vite `/api`'yi yerel backend'e (127.0.0.1:8000) proxy'ler.
+// Böylece uygulama ağdaki başka bir cihazdan açıldığında da API çağrıları çalışır; backend yalnızca localhost'ta kalır.
+const API_BASE = '';
 
 export async function fetchDemoCsv(): Promise<DemoCsvResponse> {
   const res = await fetch(`${API_BASE}/api/demo-csv`);

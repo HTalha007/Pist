@@ -29,6 +29,8 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
   useEffect(() => {
     if (lead) {
       setLoading(true);
+      setSubject('');
+      setMessage('');
       setCopied(false);
       setLinkCopied(false);
       setVerifyResult(null);
@@ -432,7 +434,8 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90"
+              disabled={loading || !message}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
               style={{
                 backgroundColor: 'var(--btn-primary-bg)',
                 color: 'var(--btn-primary-text)',

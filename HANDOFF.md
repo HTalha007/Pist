@@ -3,7 +3,7 @@
 - **Devreden Rol / Ortam:** Kişi 3 (Core Backend, Deterministik Motor & Frontend) — Antigravity IDE
 - **Devralan Rol:** Kişi 1 (`backend/data/corporates.json` final teslimi) veya Kişi 3 (son yayın hazırlığı)
 - **Aktif Aşama / Durum:** Sertleştirme Planı v2 + Trueform UI Yeniden Tasarımı + Kişi 2 AI Pipeline Entegrasyonu (Tamamlandı)
-- **Branch & Commit Durumu:** `main` | `fb2882a` (`v1.1`) — Çalışan Sidebar tabanlı Para Haritası, HMAC doğrulayıcı ve Kişi 2 AI Pipeline entegrasyonu
+- **Branch & Commit Durumu:** `main` | `v1.3` — QA denetimi düzeltmeleri (2026-11-29) — Çalışan Sidebar tabanlı Para Haritası, HMAC doğrulayıcı ve Kişi 2 AI Pipeline entegrasyonu
 - **Mevcut VERIFY Durumu:** **YEŞİL** (`.\scripts\verify.ps1` + `python backend/test_ai_service.py` hatasız geçiyor).
 
 ---

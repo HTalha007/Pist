@@ -27,6 +27,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
   useEffect(() => {
     if (item) {
       setLoading(true);
+      setPackageData(null);
       setKvkkConsented(false);
       setCopied(false);
       const metricsPayload = metrics
@@ -56,13 +57,13 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
     ? metrics.runway_months !== null
       ? `${metrics.runway_months.toFixed(1)} ay`
       : 'Nakit pozitif'
-    : (packageData?.financial_snapshot.runway_months || '4.1 ay');
+    : (packageData?.financial_snapshot.runway_months || '—');
   const displayCashGapDate = metrics
     ? metrics.cash_gap_date || '180+ gün pozitif'
-    : (packageData?.financial_snapshot.cash_gap_date || '2026-04-01');
+    : (packageData?.financial_snapshot.cash_gap_date || '—');
   const displayCashGapAmount = metrics
     ? `${Math.abs(metrics.cash_gap_amount || 0).toLocaleString('tr-TR')} TL`
-    : (packageData?.financial_snapshot.cash_gap_amount || '90.317 TL');
+    : (packageData?.financial_snapshot.cash_gap_amount || '—');
 
   const handleCopy = () => {
     if (!packageData) return;
@@ -306,7 +307,11 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
           <button
             type="button"
             onClick={handleCopy}
-            disabled={packageData?.requires_kvkk_consent && !kvkkConsented}
+            disabled={
+              loading ||
+              !packageData ||
+              ((item.requires_kvkk_consent || packageData.requires_kvkk_consent) && !kvkkConsented)
+            }
             className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
             style={{
               backgroundColor: 'var(--btn-primary-bg)',

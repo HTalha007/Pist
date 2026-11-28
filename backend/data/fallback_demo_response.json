@@ -1162,7 +1162,7 @@
         "description": "Bilgisayar programlama, veri işleme ve Ar-Ge alanındaki işletmelerin personel, yazılım ve hizmet alımı giderlerine yönelik faizsiz, geri ödemeli destek. Proje süresi 24 ay, ardından 12 ay ödemesiz dönem ve 4 eşit taksit.",
         "tradeoff_cost": "Faizsiz geri ödemeli destek (24 ay proje + 12 ay ödemesiz dönem + 4 taksit); başvuru ve raporlama eforu gerektirir.",
         "tradeoff_requirement": "Faaliyet alanının bilgisayar programlama, veri işleme veya Ar-Ge kapsamında olması; İleri girişimcilik eğitiminin tamamlanmış olması",
-        "source_url": "https://mukellef.co/blog/?p=12493",
+        "source_url": "https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9293/kosgeb-is-gelistirme-destegi-ile-girisimcilere-buyumenin-anahtari-veriliyor",
         "requires_kvkk_consent": false,
         "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
       },
@@ -1198,7 +1198,7 @@
         "description": "Teknoloji geliştirme bölgesinde Ar-Ge projesinde çalışan personelin gelir vergisi stopajı, damga vergisi ve SGK işveren hissesinde maliyet avantajı. Ekstrede teknopark kirası görünüyorsa bu teşvikten zaten yararlanıyor olabilirsiniz; mali müşavirinizle kontrol edin.",
         "tradeoff_cost": "Kira ve teknokent yönetim gideri karşılığı kalıcı aylık bordro ve stopaj tasarrufu.",
         "tradeoff_requirement": "Teknoloji Geliştirme Bölgesi yönetici şirketi proje kabulü; Bordrolu yazılım ve Ar-Ge personelinin projeye atanması",
-        "source_url": "https://www.teknoparkistanbul.com.tr/uploads/4691-sayil-kanun-ve-5746-sayili-kanun-karsilastirilmasi.pdf",
+        "source_url": "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.4691.pdf",
         "requires_kvkk_consent": false,
         "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
       },
@@ -1234,7 +1234,7 @@
         "description": "Teminat eksikliği yaşayan ancak düzenli B2B fatura akışına sahip erken aşama teknoloji girişimleri için kefalet destekli işletme sermayesi finansmanı seçeneğidir.",
         "tradeoff_cost": "Faiz, kefalet komisyonu ve dosya masrafı içerir (sulandırmasız).",
         "tradeoff_requirement": "Düzenli kurumsal veya B2B tahsilat geçmişi; Güncel vergi ve SGK yükümlülüklerinin düzenli ödenmesi",
-        "source_url": null,
+        "source_url": "https://www.kgf.com.tr/",
         "requires_kvkk_consent": true,
         "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir."
       }
@@ -1447,7 +1447,7 @@
         "SGK ve Vergi Borcu Yoktur Belgesi"
       ],
       "disclaimer": "Program kriterlerine göre ön uygunluk eşleşmesidir; kesin onay veya kurum partnerliği taahhüdü değildir.",
-      "source_url": "https://mukellef.co/blog/?p=12493",
+      "source_url": "https://www.kosgeb.gov.tr/site/tr/genel/destekdetay/9293/kosgeb-is-gelistirme-destegi-ile-girisimcilere-buyumenin-anahtari-veriliyor",
       "last_checked": "2026-11-28",
       "fit_reason": "Yaklaşık 3–4 ay (sonraki çağrı Ocak 2027 öngörülüyor, tahmini) değerlendirme süresi 4,1 aylık nakit ömrüne sınırda yetişir; hızlı köprü finansmanıyla eş zamanlı başlatılması önerilir.",
       "urgency_fit": "Sınırda yetişir — paralel başlat",

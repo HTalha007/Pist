@@ -52,7 +52,7 @@
 
 ### DEC-06: Banka Köprü Kredisi İçin Zorunlu KVKK Onay Kilidi
 - **Tarih:** 2026-11-28
-- **Karar:** Destekler çekmecesindeki banka köprü kredisi başvuru paketi, kullanıcı açık rıza onay kutusunu işaretlemeden kopyalanamaz veya indirilemez.
+- **Karar:** Destekler çekmecesindeki banka köprü kredisi başvuru paketi, kullanıcı açık rıza onay kutusunu işaretlemeden kopyalanamaz.
 - **Neden:** Girişimcinin finansal verilerini üçüncü taraflarla paylaşma niyetini yasal olarak beyan etmesini sağlamak.
 - **Reddedilen Alternatifler:** Doğrudan açık buton sunmak.
 - **Yeniden Değerlendirme Koşulu:** Hukuki düzenlemeler değişmediği sürece geçerlidir.

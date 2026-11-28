@@ -10,18 +10,18 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
 ## 🌟 Öne Çıkan Özellikler (Trueform Sidebar Çalışma Alanı)
 
 1. **Kokpit — Teşhis ve Kasa Röntgeni:**
-   - Banka ekstresi CSV sürükle-bırak veya tek tıkla *"Örnek ekstreyle dene"* (`backend/data/demo_ekstre.csv`, 51 satır).
+   - Banka ekstresi CSV sürükle-bırak veya tek tıkla *"Örnek veriyi yükle"* (sidebar: *"Örnek ekstre"*) (`backend/data/demo_ekstre.csv`, 51 satır).
    - Kesin kasa bakiyesi, aylık net yakma hızı (net burn), runway (ay) ve nakit açığı tarihi/tutarı (örnek ekstrede: *464.250 TL kasa, 114.298 TL/ay net burn, 4,1 ay ömür, 12 Mart 2027'de 89.199 TL açık*).
    - Her kritik rakamda tıklanabilir **Hesaplama İzi (Audit Trail)** çekmecesi, kategori düzenleme ve veri kalitesi uyarıları.
    - **Çoklu Stres Testi (5 Senaryo):** `Normal`, `Enflasyonist` (+%15 gider, %20 tahsilat gecikmesi), `USD +%25` (örnekte runway'i ~3,0 aya / `12 Şubat 2027`'ye çeker), `Ana müşteri kaybı` (`lose_top_customer`) ve `Tahsilat +30 gün` (`collection_delay_30d`) kombinasyonlarıyla canlı güncellenen 180 günlük nakit grafiği (0 TL eşik çizgisi).
 
 2. **Para Haritası — Aciliyete Göre Sıralı 2 Sekmeli Kompakt Tablo:**
    - **Deterministik Gerekçe Bandı:** Runway < 5,5 ay iken destek/finansman sekmesini önceliklendirir; kurumsal satışın 4–6 ay sürdüğünü ve açığa yetişmesi için kısa vadeli kaynakların öne alınması gerektiğini açıklar.
-   - **Destekler ve Finansman Sekmesi (7 Seçenek):** İç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları, maliyet/şart takasları ve ön uygunluk rozetleriyle.
+   - **Destekler ve Finansman Sekmesi (7 Seçenek):** İç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları (kosgeb.gov.tr, tubitak.gov.tr, mevzuat.gov.tr, ticaret.gov.tr, kgf.com.tr; belirli bir banka adı verilmemesi için Banka Köprü Kredisi'nde bilinçli olarak bağlantı yoktur), maliyet/şart takasları ve ön uygunluk rozetleriyle.
    - **Kurumsal Müşteriler Sekmesi (Radar):** Açık veri sinyallerine dayalı kurumsal eşleşmeler (`Garanti BBVA`, `Turkcell`, `Hepsiburada`, `Trendyol` — yarışma prototip etiketli 4 kayıt; Kişi 1'in genişletilmiş `backend/data/corporates.json` veri seti bilinçli olarak son entegrasyon aşamasına bırakılmıştır).
 
 3. **Aksiyona Geç Çekmeceleri:**
-   - **Destek / Başvuru Paketi Çekmecesi:** Canlı finansal özetle doldurulan başvuru paketi; Banka Köprü Kredisi için KVKK açık rıza onay kutusu işaretlenmeden kopyalanamaz/indirilemez.
+   - **Destek / Başvuru Paketi Çekmecesi:** Canlı finansal özetle doldurulan başvuru paketi; Banka Köprü Kredisi için KVKK açık rıza onay kutusu işaretlenmeden kopyalanamaz (paket yüklenirken de kopyalama kilitlidir).
    - **Kurumsal Satış Çekmecesi:** Açık veri sinyalli, düzenlenebilir e-posta taslağı ve kurucunun ham runway/açık bilgisini gizleyen **Kurumsal Vitrin** paketi (`#showcase` taşıyıcı linki + `.pist.json` indirme).
 
 4. **Kurumsal Değerlendirme (HMAC Doğrulayıcı):**
@@ -70,6 +70,8 @@ npm --prefix frontend run dev
 ```
 
 Tarayıcınızda açın: `http://localhost:5173`
+
+> Frontend, `/api` isteklerini Vite proxy'si ile `127.0.0.1:8000`'e iletir. Backend yalnızca localhost'ta dinlediği halde, aynı ağdaki başka bir cihazdan (telefon, jüri bilgisayarı) Vite'ın yazdırdığı `Network` adresi (`http://<ip>:5173`) ile açıldığında da uygulama çalışır. Üretim derlemesini önizlemek için `npm --prefix frontend run preview` (port 4173, aynı proxy).
 
 ---
 

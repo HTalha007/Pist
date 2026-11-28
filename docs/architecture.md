@@ -59,7 +59,7 @@ sequenceDiagram
     participant AIService as AI Pipeline (ai_service.py)
     participant Engine as Deterministik Motor (engine.py)
 
-    Founder->>UI: CSV yükler veya "Örnek ekstreyle dene" tıklar
+    Founder->>UI: CSV yükler veya "Örnek veriyi yükle" tıklar
     UI->>API: POST /api/analyze (csv_text, product_description, ...)
     API->>AIService: classify_transactions(csv_text)
     Note over AIService: Kural tabanlı / opsiyonel LLM (5 sn timeout) + yatırım izolasyonu
