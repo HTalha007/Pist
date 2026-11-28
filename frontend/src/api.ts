@@ -4,6 +4,8 @@ import {
   DemoCsvResponse,
   SalesMessageResponse,
   ApplicationPackageResponse,
+  CorporateShowcase,
+  ShowcaseVerifyResponse,
 } from './types';
 
 const API_BASE = 'http://127.0.0.1:8000';
@@ -22,6 +24,9 @@ export async function analyzeStatement(params: {
   expected_receivable_amount: number;
   expected_receivable_date: string | null;
   extra_cash: number;
+  company_title?: string | null;
+  tax_id_vkn?: string | null;
+  include_runway_band?: boolean;
 }): Promise<AnalyzeResponse> {
   const res = await fetch(`${API_BASE}/api/analyze`, {
     method: 'POST',
@@ -44,6 +49,19 @@ export async function simulateScenario(params: SimulateRequest): Promise<Analyze
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Simülasyon hatası' }));
     throw new Error(err.detail || 'Simülasyon hesaplanamadı');
+  }
+  return res.json();
+}
+
+export async function verifyShowcase(showcase: CorporateShowcase): Promise<ShowcaseVerifyResponse> {
+  const res = await fetch(`${API_BASE}/api/showcase/verify`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ showcase }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Doğrulama hatası' }));
+    throw new Error(err.detail || 'Vitrin imzası doğrulanamadı');
   }
   return res.json();
 }

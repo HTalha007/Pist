@@ -1,8 +1,10 @@
 from typing import List, Optional, Literal, Dict, Any
 
 try:
-    from pydantic import BaseModel, Field
+    from pydantic import BaseModel, Field, field_validator, model_validator
+    PYDANTIC_V2 = True
 except ImportError:
+    PYDANTIC_V2 = False
     class BaseModel:
         def __init__(self, **kwargs):
             for k, v in kwargs.items():
@@ -25,6 +27,26 @@ except ImportError:
             return default_factory()
         return default
 
+    def field_validator(*args, **kwargs):
+        def decorator(fn):
+            return fn
+        return decorator
+
+    def model_validator(*args, **kwargs):
+        def decorator(fn):
+            return fn
+        return decorator
+
+
+ScenarioType = Literal[
+    "normal",
+    "inflation",
+    "usd_plus_25",
+    "lose_top_customer",
+    "collection_delay_30d",
+]
+
+
 # -------------------------------------------------------------
 # 1. TEMEL İŞLEM MODELİ (TRANSACTION)
 # -------------------------------------------------------------
@@ -36,21 +58,21 @@ class Transaction(BaseModel):
     balance: Optional[float] = Field(default=None, description="İşlem sonrası bakiye")
     direction: Literal["in", "out"] = Field(..., description="Nakit yönü: 'in' (gelir) | 'out' (gider)")
     category: Literal[
-        "maas", 
-        "sgk_vergi", 
-        "bulut_ai", 
-        "abonelik", 
-        "kira_ofis", 
-        "musteri_geliri", 
+        "maas",
+        "sgk_vergi",
+        "bulut_ai",
+        "abonelik",
+        "kira_ofis",
+        "musteri_geliri",
         "yatirim_fonlama",
         "diger"
     ] = Field(..., description="Sınıflandırılmış harcama/gelir kategorisi")
     currency_exposure: Literal["TRY", "USD"] = Field(
-        default="TRY", 
+        default="TRY",
         description="Kur kırılganlığı: 'TRY' | 'USD'"
     )
     is_recurring: bool = Field(default=False, description="Düzenli tekrarlayan ödeme mi?")
-    vendor_group: Optional[str] = Field(default=None, description="Tedarikçi/Müşteri grup adı (örn: AWS, OpenAI, Trendyol)")
+    vendor_group: Optional[str] = Field(default=None, description="Tedarikçi/Müşteri grup adı")
 
 
 # -------------------------------------------------------------
@@ -80,11 +102,17 @@ class FinancialMetrics(BaseModel):
     monthly_burn: float = Field(..., description="Aylık ortalama operasyonel gider (TL)")
     net_monthly_burn: float = Field(..., description="Net aylık nakit yakımı (Gider - Müşteri Geliri) (TL)")
     usd_expense_ratio: float = Field(..., description="Toplam gider içindeki USD payı (0.0 - 1.0)")
-    runway_months: float = Field(..., description="Kalan nakit ömrü (ay)")
-    cash_gap_date: Optional[str] = Field(default=None, description="Kasanın ilk kez 0'ın altına düştüğü kesin tarih (YYYY-AA-GG)")
+    runway_months: Optional[float] = Field(default=None, description="Baz nakit ömrü (ay); nakit-pozitif şirkette None (sonsuz), kasa <= 0 ise 0.0")
+    is_cash_positive: bool = Field(default=False, description="Aylık müşteri geliri gideri karşılıyor mu?")
+    runway_pessimistic: Optional[float] = Field(default=None, description="Kötümser senaryo runway tahmini (ay)")
+    runway_optimistic: Optional[float] = Field(default=None, description="İyimser senaryo runway tahmini (ay)")
+    cash_gap_date: Optional[str] = Field(default=None, description="Kasanın ilk kez 0'ın altına düştüğü tarih (YYYY-AA-GG)")
     cash_gap_amount: float = Field(default=0.0, description="Nakit açığının oluştuğu ayki tepe açık tutarı (TL)")
     top_customer_name: Optional[str] = Field(default=None, description="En büyük müşteri/gelir kaynağı")
     top_customer_share: float = Field(default=0.0, description="En büyük müşterinin toplam müşteri gelirindeki payı (0.0 - 1.0)")
+    data_period_days: int = Field(default=0, description="Ekstredeki kapsanan toplam gün sayısı")
+    data_warnings: List[str] = Field(default_factory=list, description="Veri yeterliliği ve uç durum uyarıları")
+    assumptions: List[str] = Field(default_factory=list, description="Hesaplamada kullanılan açık model varsayımları")
 
 
 # -------------------------------------------------------------
@@ -103,16 +131,24 @@ class ProjectionPoint(BaseModel):
 class SupportItem(BaseModel):
     id: str
     name: str
-    type: Literal["credit", "grant", "tax_relief"] = Field(..., description="Destek tipi")
+    type: Literal["credit", "grant", "tax_relief", "internal"] = Field(..., description="Destek / seçenek tipi")
+    category_group: Literal["external_finance", "public_grant", "tax_incentive", "internal_lever"] = Field(
+        default="external_finance",
+        description="Tarafsız karşılaştırma kategorisi"
+    )
     provider: str
     estimated_amount: float
     amount_label: str = Field(..., description="Görsel tutar etiketi (örn: 500.000 TL'ye kadar)")
     timeline: str = Field(..., description="Tahmini sonuçlanma süresi (örn: ~2 hafta, ~2-3 ay)")
-    urgency_fit: str = Field(..., description="Açığa yetişme durumu (örn: Açığına yetişir)")
+    urgency_fit: str = Field(..., description="Açığa yetişme durumu etiketi")
     fit_badge_color: str = Field(default="emerald", description="emerald | amber | blue")
     description: str
+    tradeoff_cost: str = Field(default="", description="Maliyet / faiz / efor takası")
+    tradeoff_requirement: str = Field(default="", description="Teminat, evrak veya uygunluk şartı")
     requires_kvkk_consent: bool = Field(default=False, description="Banka köprü kredisi gibi zorunlu KVKK gerektirir mi?")
-    disclaimer: str = Field(default="Program kriterlerine göre ön uygunluk eşleşmesidir; banka veya kurum partnerliği taahhüdü değildir.")
+    disclaimer: str = Field(
+        default="Karar destek amaçlı ön uygunluk bilgisidir; finansal tavsiye, kredi aracılığı veya kurum partnerliği taahhüdü değildir."
+    )
 
 
 class CorporateLead(BaseModel):
@@ -120,45 +156,103 @@ class CorporateLead(BaseModel):
     company_name: str
     industry: str
     signal_type: str = Field(..., description="İş İlanı Sinyali | Faaliyet Raporu | KAP")
-    signal_summary: str = Field(..., description="Açık veriden tespit edilen somut ihtiyaç sinyali")
+    signal_summary: str = Field(..., description="Açık veriden tespit edilen ihtiyaç sinyali")
     sales_cycle_estimate: str = Field(default="~4-6 ay", description="Tahmini satış döngüsü süresi")
-    match_reason: str = Field(..., description="Girişimin ürünüyle neden tam örtüştüğünün gerekçesi")
-    source: str = Field(default="Açık Veri / Şeffaf Derleme")
-    contact_role_target: str = Field(default="Dijital Dönüşüm / Operasyon Direktörü")
+    match_reason: str = Field(..., description="Girişimin ürünüyle örtüşme gerekçesi")
+    source: str = Field(default="Örnek Sinyal (Prototip)")
+    source_document: Optional[str] = Field(default=None, description="Rapor/ilan kaynak adı")
+    source_year: Optional[str] = Field(default=None, description="Kaynak yılı")
+    source_section: Optional[str] = Field(default=None, description="Sayfa / bölüm bilgisi")
+    accessed_at: Optional[str] = Field(default=None, description="Erişim tarihi (YYYY-AA-GG)")
+    is_verified_source: bool = Field(default=False, description="Doğrulanmış somut kamuya açık kaynak mı?")
+    prototype_notice: str = Field(
+        default="Prototip: gerçek bir satın alma niyeti göstermez.",
+        description="Yarışma prototipi şeffaflık uyarısı"
+    )
+    contact_role_target: str = Field(default="Dijital Dönüşüm / Operasyon Direktörlüğü")
 
 
 class MoneyMap(BaseModel):
-    ranking_reason: str = Field(..., description="Runway süresine göre yapılan stratejik sıralama gerekçesi")
+    ranking_reason: str = Field(..., description="Runway süresine göre yapılan tarafsız karar destek açıklaması")
     priority_side: Literal["supports", "corporates"] = Field(
-        ..., 
-        description="Öncelikli odak kolonu: 'supports' (destekler) | 'corporates' (müşteriler)"
+        ...,
+        description="Öncelikli odak kolonu: 'supports' (destekler/iç kaldıraçlar) | 'corporates' (müşteriler)"
     )
-    supports: List[SupportItem] = Field(default_factory=list, description="Destekler ve köprü kredileri")
-    corporates: List[CorporateLead] = Field(default_factory=list, description="Açık veri radarı kurumsal potansiyel alıcılar")
+    supports: List[SupportItem] = Field(default_factory=list, description="Karşılaştırmalı finansman, hibe ve iç seçenekler")
+    corporates: List[CorporateLead] = Field(default_factory=list, description="Kamuya açık veri radarı potansiyel kurumsallar")
 
 
 # -------------------------------------------------------------
-# 6. KURUMSAL VİTRİN & YATIRIMCI ÖZETİ
+# 6. KURUMSAL VİTRİN (İMZALI & İKİ EKSENLİ) & YATIRIMCI ÖZETİ
 # -------------------------------------------------------------
 class CorporateShowcase(BaseModel):
-    hygiene_badge: str = Field(..., description="Finansal Hijyen Doğrulandı rozeti")
-    regular_sgk_tax: bool = Field(..., description="Düzenli SGK ve Vergi ödemesi doğrulandı mı?")
-    revenue_trend_label: str = Field(..., description="Müşteri tahsilat ve büyüme eğilimi özeti")
-    operational_continuity_note: str = Field(..., description="Operasyonel süreklilik ve disiplin notu")
-    hidden_sensitive_note: str = Field(
-        default="Ham nakit ömrü ve bakiye detayı kurumsal gizlilik gereği paylaşılmaz.",
-        description="Kurumsal tarafta gizlenen hassas veri güvencesi"
+    # Şirket Kimliği (Doğrulanmamış kurucu beyanı)
+    company_title: Optional[str] = Field(default=None, description="Şirket ünvanı (kurucu beyanı)")
+    tax_id_vkn: Optional[str] = Field(default=None, description="Vergi Kimlik Numarası (kurucu beyanı)")
+    identity_verification_note: str = Field(
+        default="Doğrulanmamış kurucu beyanı",
+        description="Şirket kimliğinin resmi sicilden teyit edilmediği uyarısı"
     )
-    # KESİNLİKLE runway_months ve cash_gap_amount İÇERMEZ!
+    # Eksen 1: Veri Yeterliliği & Operasyonel Hijyen
+    hygiene_tier: Literal["Seviye A", "Seviye B", "Seviye C"] = Field(
+        ..., description="Veri yeterliliği ve operasyonel ödeme düzeni seviyesi"
+    )
+    hygiene_badge: str = Field(..., description="Operasyonel Hijyen rozet etiketi")
+    tier_criteria: List[str] = Field(default_factory=list, description="Seviyenin dayandığı somut ölçütler")
+    late_sgk_payment_detected: bool = Field(default=False, description="SGK/vergi ödemesinde gecikme veya düzensizlik tespit edildi mi?")
+    distinct_sgk_months: int = Field(default=0, description="SGK/vergi ödemesi görülen farklı ay sayısı")
+    distinct_customer_count: int = Field(default=0, description="Farklı müşteri gelir kaynağı sayısı")
+    data_period_days: int = Field(default=0, description="Analiz edilen ekstre gün aralığı")
+    regular_sgk_tax: bool = Field(..., description="En az 2 farklı ayda düzenli SGK/Vergi ödemesi var mı?")
+    revenue_trend_label: str = Field(..., description="Müşteri tahsilat düzeni özeti")
+    operational_continuity_note: str = Field(..., description="Operasyonel ödeme disiplini özeti")
+    # Eksen 2: Kaynak Doğrulama Seviyesi
+    verification_level: Literal[
+        "Seviye 1: Kurucu Beyanı (CSV)",
+        "Seviye 2: Resmi Belge",
+        "Seviye 3: Açık Bankacılık",
+    ] = Field(default="Seviye 1: Kurucu Beyanı (CSV)", description="Veri kaynağının doğrulama düzeyi")
+    # Opsiyonel Baz Runway Bandı (Varsayılan: Gizli / None)
+    optional_runway_band: Optional[str] = Field(default=None, description="Kurucu isterse paylaşabileceği baz runway aralığı")
+    optional_runway_band_basis: str = Field(
+        default="Paylaşım açıksa yalnızca baz senaryo runway tahmininden türetilir; kötümser/iyimser aralık ve nakit açığı tutarı hariçtir."
+    )
+    # Kriptografik Bütünlük & Geçerlilik (Sunucu HMAC-SHA256)
+    schema_version: str = Field(default="2.0")
+    generated_at: str = Field(..., description="Rapor üretim zamanı (UTC ISO-8601)")
+    expires_at: str = Field(..., description="14 günlük geçerlilik bitiş zamanı (UTC ISO-8601)")
+    signature_alg: Literal["HMAC-SHA256"] = Field(default="HMAC-SHA256")
+    signature: str = Field(..., description="Sunucu tarafında üretilen HMAC-SHA256 imzası")
+    # Yasal & Gizlilik Uyarıları
+    solvency_disclaimer: str = Field(
+        default="Bu rapor yalnızca yüklenen ekstredeki operasyonel ödeme düzenini özetler; likidite, kredi veya iflas etmeme garantisi değildir."
+    )
+    hidden_sensitive_note: str = Field(
+        default="Kesin nakit ömrü (runway_months) ve nakit açığı tutarı (cash_gap_amount) kurumsal gizlilik gereği rapora dahil edilmez."
+    )
+    # KIRMIZI ÇİZGİ: runway_months ve cash_gap_amount KESİNLİKLE EKLENMEZ!
+
+
+class ShowcaseVerifyRequest(BaseModel):
+    showcase: CorporateShowcase
+
+
+class ShowcaseVerifyResponse(BaseModel):
+    is_valid: bool
+    is_expired: bool
+    schema_valid: bool = True
+    status_label: str
+    verified_at: str
 
 
 class HardQuestion(BaseModel):
     question: str
     draft_answer: str
+    source_metric_note: str = Field(default="", description="Cevabın dayandığı finansal metrik kaynağı")
 
 
 class InvestorSummary(BaseModel):
-    runway_months: float
+    runway_months: Optional[float] = None
     cash_gap_date: Optional[str] = None
     cash_gap_amount: float = 0.0
     net_monthly_burn: float
@@ -183,7 +277,7 @@ class SalesMessageResponse(BaseModel):
     signal_used: str
     target_role: str
     cta_note: str
-    disclaimer: str = "Pist mesajı siz onaylamadan otomatik göndermez."
+    disclaimer: str = "Pist mesajı siz onaylamadan otomatik göndermez. Prototip taslağıdır; kişi adı içermez."
 
 
 class ApplicationPackageRequest(BaseModel):
@@ -198,6 +292,15 @@ class ApplicationPackageResponse(BaseModel):
     financial_snapshot: Dict[str, Any]
     checklist: List[str]
     requires_kvkk_consent: bool = False
+    kvkk_notice: str = Field(
+        default=(
+            "KVKK Aydınlatma Özeti (Taslak — Hukuk İncelemesine Tabidir): Yüklenen banka ekstresi ve içindeki "
+            "üçüncü kişi verileri (müşteri adları, çalışan bordro satırları) yalnızca analiz anında bellek içinde "
+            "(RAM) işlenir, sunucu diskine/veritabanına kaydedilmez ve uygulama loglarına yazılmaz. Pist hiçbir banka "
+            "veya kuruma otomatik veri aktarımı yapmaz; kopyalanan veya indirilen özetin paylaşımında veri sorumlusu "
+            "kullanıcının kendisidir."
+        )
+    )
     disclaimer: str
 
 
@@ -210,6 +313,9 @@ class AnalyzeRequest(BaseModel):
     expected_receivable_amount: float = 0.0
     expected_receivable_date: Optional[str] = None
     extra_cash: float = 0.0
+    company_title: Optional[str] = None
+    tax_id_vkn: Optional[str] = None
+    include_runway_band: bool = False
 
 
 class SimulateRequest(BaseModel):
@@ -218,7 +324,28 @@ class SimulateRequest(BaseModel):
     expected_receivable_amount: float = 0.0
     expected_receivable_date: Optional[str] = None
     extra_cash: float = 0.0
-    fx_scenario: Literal["normal", "inflation", "usd_plus_25"] = "normal"
+    scenario: List[ScenarioType] = Field(default_factory=lambda: ["normal"])
+    company_title: Optional[str] = None
+    tax_id_vkn: Optional[str] = None
+    include_runway_band: bool = False
+
+    if PYDANTIC_V2:
+        @model_validator(mode="before")
+        @classmethod
+        def accept_legacy_fx_scenario(cls, data: Any) -> Any:
+            if isinstance(data, dict) and "scenario" not in data and "fx_scenario" in data:
+                data = dict(data)
+                data["scenario"] = data["fx_scenario"]
+            return data
+
+        @field_validator("scenario", mode="before")
+        @classmethod
+        def coerce_scenario_to_list(cls, v: Any) -> Any:
+            if v is None:
+                return ["normal"]
+            if isinstance(v, str):
+                return [v]
+            return v
 
 
 class AnalyzeResponse(BaseModel):

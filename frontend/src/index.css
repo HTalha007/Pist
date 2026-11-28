@@ -1,50 +1,55 @@
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-page);
 }
 
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+}
+
+/* Sayılarda yalnızca tabular hizalama — monospace YOK */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-  font-family: 'JetBrains Mono', monospace;
 }
 
-/* Custom scrollbar */
+/* Nötr ince scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: var(--bg-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 3px;
+  background: var(--border-strong);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: var(--text-muted);
 }
 
-/* Print styles for clean one-page PDF output */
+/* Temiz tek sayfalık PDF çıktısı */
 @media print {
   body {
-    background-color: white !important;
-    color: black !important;
+    background-color: #FFFFFF !important;
+    color: #111111 !important;
   }
   .no-print {
     display: none !important;
   }
   .print-only {
     display: block !important;
-  }
-  .bg-slate-900, .bg-slate-950, .bg-slate-800 {
-    background: transparent !important;
-    color: black !important;
-    border-color: #cbd5e1 !important;
-  }
-  .text-white, .text-slate-100, .text-slate-200, .text-slate-300 {
-    color: #0f172a !important;
   }
 }

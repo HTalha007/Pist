@@ -1,10 +1,11 @@
 import React from 'react';
-import { ShieldCheck, Sparkles, TrendingDown, Briefcase } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface NavbarProps {
   onLoadDemo: () => void;
   isLoadingDemo: boolean;
   onOpenInvestorSummary: () => void;
+  onOpenCorporateEvaluator: () => void;
   hasAnalyzed: boolean;
 }
 
@@ -12,56 +13,55 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLoadDemo,
   isLoadingDemo,
   onOpenInvestorSummary,
+  onOpenCorporateEvaluator,
   hasAnalyzed,
 }) => {
   return (
-    <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Logo & Slogan */}
-        <div className="flex items-center space-x-3">
-          <div className="h-9 w-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black tracking-wider">
-            <TrendingDown className="h-5 w-5 transform rotate-45" />
+    <header className="sticky top-4 z-40 px-4 sm:px-6 lg:px-8 no-print">
+      <div className="max-w-6xl mx-auto bg-surface rounded-full shadow-float px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+        {/* Marka */}
+        <div className="flex items-center space-x-2.5 min-w-0">
+          <div className="h-8 w-8 rounded-full bg-ink flex items-center justify-center flex-shrink-0">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent" />
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="text-xl font-extrabold tracking-tight text-white">PİST</span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Para Haritası
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 hidden sm:block">Startup'a para getiren platform</p>
+          <div className="flex items-center space-x-2 min-w-0">
+            <span className="text-base font-bold tracking-tight text-ink">Pist</span>
+            <span className="hidden md:inline-block text-xs text-ink-muted">·</span>
+            <span className="hidden md:inline-block text-xs text-ink-secondary truncate">
+              Bellek içi analiz, veri kaydedilmez
+            </span>
           </div>
         </div>
 
-        {/* Butonlar & Güven Rozeti */}
-        <div className="flex items-center space-x-3">
-          <div className="hidden md:flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            <span>Bellek içi analiz · Veri kaydedilmez</span>
-          </div>
-
-          {/* İkincil Buton: Yatırımcı Özeti (Arka Kapı Silahı) */}
+        {/* Aksiyonlar (Mobil uyumlu hap butonlar) */}
+        <div className="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
           <button
-            onClick={onOpenInvestorSummary}
-            disabled={!hasAnalyzed}
-            className={`flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              hasAnalyzed
-                ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30 shadow-sm active:scale-95'
-                : 'bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed opacity-60'
-            }`}
+            type="button"
+            onClick={onOpenCorporateEvaluator}
+            className="px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium text-ink-secondary hover:text-ink hover:bg-subtle transition-colors whitespace-nowrap"
           >
-            <Briefcase className="h-3.5 w-3.5" />
-            <span>Yatırımcı Özeti</span>
+            <span className="hidden sm:inline">Kurumsal değerlendirme</span>
+            <span className="sm:hidden">Kurumsal</span>
           </button>
 
-          {/* Örnek Ekstre Demo Butonu */}
           <button
+            type="button"
+            onClick={onOpenInvestorSummary}
+            disabled={!hasAnalyzed}
+            className="px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium text-ink-secondary hover:text-ink hover:bg-subtle transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+          >
+            <span className="hidden sm:inline">Yatırımcı özeti</span>
+            <span className="sm:hidden">Yatırımcı</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onLoadDemo}
             disabled={isLoadingDemo}
-            className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all shadow-sm active:scale-95 disabled:opacity-50"
+            className="flex items-center space-x-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold bg-ink hover:bg-ink/85 text-white transition-all active:scale-[0.98] disabled:opacity-50 whitespace-nowrap"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{isLoadingDemo ? 'Yükleniyor...' : 'Örnek Startup Ekstresiyle Dene'}</span>
+            <span>{isLoadingDemo ? 'Yükleniyor...' : 'Örnek ekstre'}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
         </div>
       </div>

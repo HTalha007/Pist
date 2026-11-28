@@ -64,3 +64,31 @@
 - **Neden:** Tüketiciyi yanıltıcı tanıtım ve lisans ihlali risklerini önlemek.
 - **Reddedilen Alternatifler:** Agresif ortaklık iddiaları.
 - **Yeniden Değerlendirme Koşulu:** Gerçek bir kurumsal ortaklık anlaşması imzalanana kadar katı kuraldır.
+
+---
+
+### DEC-08: Taşıyıcı Belge (Bearer Artifact) Olarak `#showcase` Paylaşımı ve `.pist.json` Yedek Yolu
+- **Tarih:** 2026-11-28
+- **Karar:** Kurumsal Vitrin paylaşımı Sıfır-DB ilkesini korumak için sunucuya kaydedilmeyecek; tarayıcıda **URL Fragment (`#showcase=...`)** ve indirilebilir **`.pist.json`** dosyası olarak üretilecektir.
+- **Neden:** URL `#` bölümü HTTP sunucusuna hiç gönderilmediğinden sıfır sunucu saklaması korunur. Uzun URL'ler bazı e-posta/mesajlaşma istemcilerinde kesilebileceği için `.pist.json` dosyası birinci sınıf yedek paylaşım yolu olarak sunulur.
+- **Açık Sınırlar:** `#showcase` linki bir **taşıyıcı belgedir (bearer artifact)**; iptal (revocation) ve erişim logu yoktur. Kalıcı izleme veya otomatik bildirim yapılmaz; bunun yerine **14 günlük geçerlilik süresi (`expires_at`)** ve **"güncel rapor üret"** akışı uygulanır.
+- **Reddedilen Alternatifler:** Sunucuda geçici TTL önbelleği veya veritabanı saklaması (Sıfır-DB anayasasıyla çelişir).
+- **Yeniden Değerlendirme Koşulu:** Üretim aşamasında kurumsal erişim logu veya link iptali yasal zorunluluk olursa.
+
+---
+
+### DEC-09: Sunucu Tarafı HMAC-SHA256 Kanonik JSON İmzalama ve İki Eksenli Doğrulama
+- **Tarih:** 2026-11-28
+- **Karar:** Vitrin paketleri anahtarsız SHA-256 yerine sunucuda ortam değişkeninden (`PIST_SHOWCASE_SIGNING_KEY`) okunan gizli anahtarla **HMAC-SHA256** olarak kanonik JSON (sıralı anahtar, NFC Unicode, sabit float) üzerinden imzalanır. Arayüzde **Veri Yeterliliği (Seviye A/B/C — ay bazlı ve geç ödeme düşürmeli)** ile **Kaynak Doğrulama Seviyesi (Seviye 1: Kurucu Beyanı CSV)** iki ayrı eksen olarak gösterilir.
+- **Neden:** Anahtarsız hash kurcalamayı engellemez. İki ayrı eksen, kurucunun CSV beyanının resmi belge veya Açık Bankacılık doğrulaması yerine geçmediğini şeffafça ortaya koyar.
+- **Reddedilen Alternatifler:** İstemci taraflı hash veya tek eksenli "doğrulandı" rozeti.
+- **Yeniden Değerlendirme Koşulu:** Çoklu doğrulayıcı gerekirse asimetrik Ed25519 anahtar çiftine geçilebilir.
+
+---
+
+### DEC-10: Tarafsız Karar Desteği, Hukuk İncelemesi ve Gerçek Kurum Prototip Etiketleri
+- **Tarih:** 2026-11-28
+- **Karar:** Para Haritası tek bir finansman ürününe yönlendirmek yerine iç operasyonel kaldıraçlar, hibeler, teşvikler ve kısa vadeli finansmanı maliyet/şart takaslarıyla birlikte sunar. KVKK Aydınlatma Metni (3. kişi/bordro minimizasyonu dahil) ve BDDK/SPK çekinceleri canlı kullanım öncesi hukuk danışmanı incelemesine tabidir. Yarışma prototipinde gerçek kurum adları (`Garanti BBVA`, `Turkcell`, `Hepsiburada`, `Trendyol`) korunur ancak her kartta kaynak şeffaflığı ve *"Prototip: gerçek bir satın alma niyeti göstermez"* uyarısı yer alır.
+- **Neden:** Finansal aracılık/tavsiye algısını ve yanıltıcı vaat riskini önlemek.
+- **Reddedilen Alternatifler:** Garanti ifadeleri veya tek ürün odaklı yönlendirme.
+- **Yeniden Değerlendirme Koşulu:** Canlı ticari yayına geçildiğinde hukuk danışmanı onayıyla nihai metinler güncellenir.

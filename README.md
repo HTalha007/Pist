@@ -29,10 +29,11 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
 
 ---
 
-## 🔒 Güvenlik ve Mimari İlkeler
-- **Sıfır Veritabanı, Sıfır Auth:** Tüm analiz bellek içi (in-memory) gerçekleşir. Kullanıcının finansal verisi sunucuda saklanmaz.
-- **Sıfır-AI Finans Matematiği:** Finansal hesaplamalar saf Python matematik motoru ile yapılır; LLM halüsinasyonuna izin verilmez.
-- **Hukuki Sınırlar:** Banka ortaklığı iddiası yapılmaz; kurumsal dilde açık uygunluk kriterleri kullanılır.
+## 🔒 Güvenlik, Doğrulama ve Mimari İlkeler
+- **Sıfır Veritabanı, Sıfır Auth:** Tüm analiz bellek içi (RAM) gerçekleşir. Ham CSV içeriği diske, veritabanına veya sunucu loglarına yazılmaz.
+- **Sıfır-AI Finans Matematiği:** Finansal hesaplamalar saf Python deterministik motoru ile yapılır; LLM halüsinasyonuna izin verilmez.
+- **HMAC-SHA256 İmzalı Kurumsal Vitrin:** Paylaşılan vitrin paketleri sunucuda kanonik JSON üzerinden `HMAC-SHA256` ile imzalanır (`PIST_SHOWCASE_SIGNING_KEY`) ve 14 günlük geçerlilik taşır. Sunucuda kayıt tutulmaz (`#showcase` taşıyıcı linki + `.pist.json` yedek dosyası).
+- **Karar Desteği Sınırı:** Pist bir karar destek ve hazırlık prototipidir; BDDK/SPK kapsamında finansal aracılık, kredi tavsiyesi veya likidite/iflas etmeme garantisi sunmaz. KVKK aydınlatma metni taslağı canlı kullanım öncesi hukuk incelemesine tabidir.
 
 ---
 

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { SupportItem, ApplicationPackageResponse, FinancialMetrics } from '../types';
 import { fetchApplicationPackage } from '../api';
-import { X, Landmark, ShieldCheck, Check, Copy, AlertCircle } from 'lucide-react';
+import { X, Check, Copy } from 'lucide-react';
+import { Pill } from './ui';
 
 interface SupportActionDrawerProps {
   item: SupportItem | null;
@@ -35,9 +36,17 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
 
   if (!item) return null;
 
-  const displayRunway = metrics ? `${metrics.runway_months} Ay` : (packageData?.financial_snapshot.runway_months || '4.1 Ay');
-  const displayCashGapDate = metrics ? (metrics.cash_gap_date || '180+ gün güvenli') : (packageData?.financial_snapshot.cash_gap_date || '2026-04-01');
-  const displayCashGapAmount = metrics ? `${Math.abs(metrics.cash_gap_amount || 0).toLocaleString('tr-TR')} TL` : (packageData?.financial_snapshot.cash_gap_amount || '90.317 TL');
+  const displayRunway = metrics
+    ? metrics.runway_months !== null
+      ? `${metrics.runway_months.toFixed(1)} ay`
+      : 'Nakit pozitif'
+    : (packageData?.financial_snapshot.runway_months || '4.1 ay');
+  const displayCashGapDate = metrics
+    ? metrics.cash_gap_date || '180+ gün pozitif'
+    : (packageData?.financial_snapshot.cash_gap_date || '2026-04-01');
+  const displayCashGapAmount = metrics
+    ? `${Math.abs(metrics.cash_gap_amount || 0).toLocaleString('tr-TR')} TL`
+    : (packageData?.financial_snapshot.cash_gap_amount || '90.317 TL');
 
   const handleCopy = () => {
     if (!packageData) return;
@@ -48,110 +57,203 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
-      <div className="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full p-6 flex flex-col shadow-2xl relative">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Landmark className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">{item.name}</h3>
-              <p className="text-xs text-slate-400">Başvuru Hazırlık Dosyası</p>
-            </div>
+    <div
+      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
+      style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.name}
+        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderLeft: '1px solid var(--border-default)',
+          boxShadow: 'var(--shadow-modal)',
+        }}
+      >
+        {/* Başlık */}
+        <div
+          className="flex items-start justify-between pb-4"
+          style={{ borderBottom: '1px solid var(--border-default)' }}
+        >
+          <div>
+            <h3 className="text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {item.name}
+            </h3>
+            <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              Başvuru hazırlık dosyası
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-md transition-colors hover:bg-hoverbg"
+            style={{ color: 'var(--text-secondary)' }}
+            aria-label="Kapat"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto py-5 space-y-5">
+        {/* İçerik */}
+        <div className="flex-1 overflow-y-auto py-4 space-y-4">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 space-y-3">
-              <div className="h-8 w-8 rounded-full border-2 border-emerald-500 border-t-transparent animate-spin" />
-              <p className="text-xs text-slate-400">Ekstre verilerinden başvuru dosyası derleniyor...</p>
+            <div className="py-12 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
+              Ekstre verilerinden hazırlık dosyası derleniyor...
             </div>
           ) : packageData ? (
             <>
-              {/* Program ve Ön Değerlendirme Özeti */}
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                  Ön Değerlendirme ve Dosya Özeti
-                </span>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+              {/* Ön Değerlendirme Özeti */}
+              <div
+                className="p-3.5 space-y-2"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <div className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  Ön değerlendirme ve dosya özeti
+                </div>
+                <ul className="list-disc list-inside space-y-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                   {packageData.summary_bullets.map((bullet, idx) => (
-                    <li key={idx} className="flex items-start space-x-2">
-                      <Check className="h-3.5 w-3.5 text-emerald-400 flex-shrink-0 mt-0.5" />
-                      <span>{bullet}</span>
-                    </li>
+                    <li key={idx}>{bullet}</li>
                   ))}
                 </ul>
               </div>
 
-              {/* Finansal Özet Tablosu */}
-              <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Otomatik Doldurulmuş Finansal Röntgen
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] text-slate-400">Mevcut Runway</span>
-                    <p className="font-bold text-white mt-0.5">{displayRunway}</p>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] text-slate-400">Nakit Açığı Tarihi</span>
-                    <p className="font-bold text-rose-400 mt-0.5">{displayCashGapDate}</p>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] text-slate-400">Tepe Açık Tutarı</span>
-                    <p className="font-bold text-white mt-0.5">{displayCashGapAmount}</p>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] text-slate-400">SGK / Vergi Durumu</span>
-                    <p className="font-bold text-emerald-400 mt-0.5">{packageData.financial_snapshot.hygiene_badge}</p>
-                  </div>
+              {/* Otomatik Doldurulmuş Finansal Özet */}
+              <div className="grid grid-cols-2 gap-2.5 text-[12px]">
+                <div
+                  className="p-3"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    Mevcut runway
+                  </span>
+                  <span className="text-[14px] font-semibold tabular-nums mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
+                    {displayRunway}
+                  </span>
+                </div>
+                <div
+                  className="p-3"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    Nakit açığı tarihi
+                  </span>
+                  <span className="text-[14px] font-semibold tabular-nums mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
+                    {displayCashGapDate}
+                  </span>
+                </div>
+                <div
+                  className="p-3"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    İlk açık tutarı
+                  </span>
+                  <span className="text-[14px] font-semibold tabular-nums mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
+                    {displayCashGapAmount}
+                  </span>
+                </div>
+                <div
+                  className="p-3"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    Operasyonel durum
+                  </span>
+                  <span className="text-[12px] font-medium mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
+                    {packageData.financial_snapshot.hygiene_badge}
+                  </span>
                 </div>
               </div>
 
-              {/* Gerekli Evraklar Kontrol Listesi */}
-              <div className="space-y-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Başvuru İçin Gerekli Evraklar
-                </span>
-                <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2 text-xs text-slate-300">
+              {/* Evrak Kontrol Listesi */}
+              <div className="space-y-1.5">
+                <div className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  Başvuru için gerekli evraklar
+                </div>
+                <div
+                  className="p-3.5 space-y-2 text-[12px]"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
                   {packageData.checklist.map((doc, idx) => (
-                    <div key={idx} className="flex items-center space-x-2">
-                      <input
-                        type="checkbox"
-                        defaultChecked
-                        className="rounded border-slate-700 text-emerald-500 focus:ring-emerald-500 h-3.5 w-3.5 bg-slate-900"
-                      />
+                    <label
+                      key={idx}
+                      className="flex items-start gap-2 cursor-pointer"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      <input type="checkbox" defaultChecked className="mt-0.5 h-3.5 w-3.5" />
                       <span>{doc}</span>
-                    </div>
+                    </label>
                   ))}
                 </div>
               </div>
 
-              {/* Zorunlu KVKK Açık Rıza Kutusu (Banka Kredisi İse) */}
-              {packageData.requires_kvkk_consent && (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-                  <div className="flex items-center space-x-2 text-xs font-bold text-amber-300">
-                    <ShieldCheck className="h-4 w-4 text-amber-400" />
-                    <span>Zorunlu KVKK Açık Rıza Onayı</span>
+              {/* KVKK Aydınlatma Özeti */}
+              {packageData.kvkk_notice && (
+                <div
+                  className="p-3.5 space-y-1 text-[12px] leading-relaxed"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      KVKK aydınlatma ve veri minimizasyonu
+                    </span>
+                    <Pill variant="neutral">Taslak</Pill>
                   </div>
-                  <label className="flex items-start space-x-2.5 cursor-pointer">
+                  <p style={{ color: 'var(--text-secondary)' }}>{packageData.kvkk_notice}</p>
+                </div>
+              )}
+
+              {/* Zorunlu KVKK Açık Rıza Onayı */}
+              {packageData.requires_kvkk_consent && (
+                <div
+                  className="p-3.5 space-y-2 text-[12px]"
+                  style={{
+                    backgroundColor: 'var(--pill-warning-bg)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <div className="font-semibold" style={{ color: 'var(--pill-warning-text)' }}>
+                    Zorunlu KVKK açık rıza onayı
+                  </div>
+                  <label className="flex items-start gap-2 cursor-pointer" style={{ color: 'var(--text-primary)' }}>
                     <input
                       type="checkbox"
                       checked={kvkkConsented}
                       onChange={(e) => setKvkkConsented(e.target.checked)}
-                      className="mt-0.5 rounded border-amber-500/50 text-amber-500 focus:ring-amber-500 h-4 w-4 bg-slate-900"
+                      className="mt-0.5 h-4 w-4"
                     />
-                    <span className="text-xs text-slate-300 leading-snug">
+                    <span className="leading-snug">
                       Finansal özet dosyamın yalnızca açık onayımla girişimci bankacılığı ekibine iletilmesini kabul ediyorum.
                     </span>
                   </label>
@@ -159,30 +261,45 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
               )}
 
               {/* Hukuki Uyarı */}
-              <div className="p-3 rounded-lg bg-slate-950 border border-slate-800/80 text-[11px] text-slate-400 flex items-start space-x-2">
-                <AlertCircle className="h-4 w-4 text-slate-500 flex-shrink-0 mt-0.5" />
-                <span>{packageData.disclaimer}</span>
-              </div>
+              <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                {packageData.disclaimer}
+              </p>
             </>
           ) : null}
         </div>
 
-        {/* Footer Butonları */}
-        <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
+        {/* Footer */}
+        <div
+          className="pt-3 flex items-center justify-between gap-2"
+          style={{ borderTop: '1px solid var(--border-default)' }}
+        >
           <button
+            type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            className="px-3.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-hoverbg"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-secondary)',
+              border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-control)',
+            }}
           >
             Kapat
           </button>
 
           <button
+            type="button"
             onClick={handleCopy}
             disabled={packageData?.requires_kvkk_consent && !kvkkConsented}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-md active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed"
+            style={{
+              backgroundColor: 'var(--btn-primary-bg)',
+              color: 'var(--btn-primary-text)',
+              borderRadius: 'var(--radius-control)',
+            }}
           >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span>{copied ? 'Dosya Kopyalandı!' : 'Onayla ve Başvuru Dosyasını Kopyala'}</span>
+            {copied ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />}
+            <span>{copied ? 'Dosya kopyalandı' : 'Onayla ve dosyayı kopyala'}</span>
           </button>
         </div>
       </div>

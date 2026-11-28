@@ -1,70 +1,49 @@
-# DESIGN.md (Tasarım Çıpası — Pist / Para Haritası)
+# DESIGN.md (Tasarım Çıpası — Pist / Trueform Ürün Arayüzü)
 
-Bu doküman, Pist uygulamasının tüm arayüz bileşenleri için görsel tasarım dili, renk token'ları, tipografi ve durum standartlarını belirleyen tek gerçek tasarım kaynağıdır.
-
----
-
-## 1. Renk Paleti (Modern Fintech Koyu Tema)
-
-| Token Adı | HEX / Tailwind Değeri | Kullanım Alanı |
-|---|---|---|
-| **Background Dark** | `#0b0f17` (`slate-950`) | Ana uygulama arka planı |
-| **Surface Dark** | `#111827` (`slate-900`) | Kartlar, paneller ve çekmece gövdeleri |
-| **Surface Elevated** | `#1e293b` (`slate-800`) | Vurgulu kartlar, input alanları, açılır menüler |
-| **Border Subtle** | `#334155` (`slate-700/60`) | Bölücü çizgiler ve kart kenarlıkları |
-| **Primary Brand** | `#3b82f6` (`blue-500`) | Logo, birincil aksiyonlar, aktif sekmeler |
-| **Accent Glow** | `#60a5fa` (`blue-400`) | Vurgu efektleri ve grafik çizgi gradyanı |
-| **Success / Safe** | `#10b981` (`emerald-500`) | Pozitif nakit, güvenli runway rozeti, SGK düzenliliği |
-| **Warning / Caution** | `#f59e0b` (`amber-500`) | Yaklaşan nakit açığı uyarısı, kur şoku göstergesi |
-| **Danger / Critical** | `#ef4444` (`red-500`) | Kesin nakit açığı, negatif nakit bölgesi eşiği |
+Bu doküman, Pist arayüzünün tek gerçek tasarım kaynağıdır. **Sakin, nötr, yoğun ama nefes alan** gerçek bir B2B ürün arayüzü (Trueform referans dili) tanımlar; landing page veya pazarlama estetiği değil, veri odaklı çalışma alanıdır. Çalışma zamanı karşılığı [frontend/src/styles/tokens.css](file:///c:/Users/htgzl/PC/OneDrive/Masaüstü/Pist/frontend/src/styles/tokens.css) dosyasıdır.
 
 ---
 
-## 2. Tipografi ve Rakam Standartları
+## 1. Renk Sistemi (Nötr Ürün Paleti — WCAG AA ≥ 4.5:1)
 
-- **Font Ailesi:** `Inter`, `ui-sans-serif`, `system-ui`, `-apple-system`, `sans-serif`
-- **Finansal Rakamlar:** Tüm parasal değerler, tarihler ve runway süreleri `tabular-nums tracking-tight` ile hizalanmalıdır.
-- **Başlık Hiyerarşisi:**
-  - `H1 (Hero):` `text-2xl font-bold tracking-tight text-white`
-  - `H2 (Bölüm):` `text-lg font-semibold text-slate-100`
-  - `H3 (Kart):` `text-sm font-medium text-slate-300`
-  - `Body:` `text-sm text-slate-300 leading-relaxed`
-  - `Caption / Badge:` `text-xs font-medium text-slate-400`
+Tüm renkler yalnızca `tokens.css` CSS değişkenlerinden okunur; bileşenlerde sabit hex renk veya eski koyu tema sınıfları (`slate-*`, koyu zemin olmadan `text-white`) kullanılamaz.
 
----
-
-## 3. Boşluk ve Düzen (Spacing & Layout)
-
-- **8-Nokta Izgara:** Padding ve margin değerleri 4px, 8px, 12px, 16px, 24px, 32px adımlarıyla ilerler.
-- **Konteyner:** Tek ekran deneyimi için `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6`.
-- **Köşe Yuvarlatma (Border Radius):**
-  - Kartlar & Çekmeceler: `rounded-xl` (12px)
-  - Butonlar & Inputlar: `rounded-lg` (8px)
-  - Rozetler & Haplar (Pills): `rounded-full` (9999px)
+| Token | CSS Değişkeni | Değer | Kullanım Alanı |
+|---|---|---|---|
+| **Sayfa Zemini** | `--bg-page` | `#FAFAFA` | Ana çalışma alanı ve sidebar zemini |
+| **Kart Yüzeyi** | `--bg-surface` | `#FFFFFF` | Kartlar, tablolar, aktif sidebar öğesi, breadcrumb barı |
+| **İkincil Yüzey** | `--bg-subtle` | `#F4F4F5` | Hover zemini, sayaç rozetleri, input zeminleri |
+| **Kenarlık** | `--border-default` | `#E8E8E8` | 1px kart ve tablo yatay hairline çizgileri |
+| **Güçlü Kenarlık** | `--border-strong` | `#D4D4D8` | Focus ve ikincil buton kenarlıkları |
+| **Birincil Metin** | `--text-primary` | `#111111` | Başlıklar, sayılar, ana satır metinleri (kontrast ~18:1) |
+| **İkincil Metin** | `--text-secondary` | `#52525B` | Etiketler, açıklamalar, tablo alt bilgileri (kontrast ~7.5:1) |
+| **Soluk Metin** | `--text-muted` | `#71717A` | Grup başlıkları, eksen yazıları, yasal notlar (kontrast ~4.8:1) |
+| **Birincil Buton** | `--btn-primary-bg` / `--btn-primary-text` | `#111111` / `#FFFFFF` | Birincil eylem butonları |
+| **Pozitif Durum Pill** | `--pill-positive-bg` / `--pill-positive-text` | `#ECFDF3` / `#166534` | Güvenli / sağlıklı / doğrulandı pill |
+| **Negatif Durum Pill** | `--pill-negative-bg` / `--pill-negative-text` | `#FEF2F2` / `#991B1B` | Nakit açığı / kritik risk / gecikme pill |
+| **Uyarı Durum Pill** | `--pill-warning-bg` / `--pill-warning-text` | `#FFFBEB` / `#92400E` | Orta risk / kısmi veri / dikkat pill |
+| **Nötr Durum Pill** | `--pill-neutral-bg` / `--pill-neutral-text` | `#F4F4F5` / `#3F3F46` | Tür, süre, sayaç rozeti |
 
 ---
 
-## 4. Temel Bileşen Standartları
+## 2. Tipografi ve Ölçek (Disiplinli Ürün Ölçeği)
 
-### 4.1 Butonlar
-- **Primary:** `bg-blue-600 hover:bg-blue-500 text-white font-medium shadow-md shadow-blue-900/30 transition-all`
-- **Secondary / Ghost:** `bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700`
-- **Danger / Critical:** `bg-red-950/60 hover:bg-red-900 text-red-200 border border-red-800/80`
-- **Disabled:** `opacity-50 cursor-not-allowed pointer-events-none`
-
-### 4.2 Kartlar ve Teşhis Alanları
-- Arka plan `bg-slate-900/80 border border-slate-800 rounded-xl p-5 backdrop-blur-sm`.
-- Kritik metriklerde hafif neon ışıma: kırmızı durumlar için `border-red-500/30 bg-red-950/10`.
-
-### 4.3 Çekmeceler (Slide-over Drawers)
-- Sağdan kayan modal: `fixed inset-y-0 right-0 max-w-lg w-full bg-slate-900 border-l border-slate-800 shadow-2xl z-50`.
-- Karartma katmanı (Backdrop): `fixed inset-0 bg-black/60 backdrop-blur-sm z-40`.
+- **Ana Font:** `Inter`, `system-ui`, `-apple-system`, `sans-serif`
+- **Monospace Kuralı:** `JetBrains Mono` **yalnızca** işlem ID, VKN, HMAC imzası ve formül kodu için. Finansal sayılarda asla monospace kullanılmaz; yalnızca `font-variant-numeric: tabular-nums` uygulanır.
+- **Boyut Ölçeği:**
+  - Grup başlığı / küçük etiket: `11px–12px` (`text-[11px]` / `text-xs`, orta gri, sentence case)
+  - Gövde & tablo hücresi: `13px` (`text-[13px]`)
+  - Bölüm başlığı: `16px–18px` (`text-base` / `text-lg`, `font-semibold`, `#111111`)
+  - Sağ KPI sayısı: `20px–22px` (`font-semibold`, `tabular-nums`)
+  - Ana Kokpit sayısı (Net runway): `28px–32px` (`font-semibold`, `tabular-nums`)
 
 ---
 
-## 5. Durum Standartları (State Guidelines)
+## 3. Düzen, Şekil Dili ve Boşluk
 
-- **Yükleniyor (Loading):** Pulse animasyonlu `animate-pulse bg-slate-800 rounded-md` skeleton kartları.
-- **Boş Veri (Empty State):** CSV henüz yüklenmemişken temiz sürükle-bırak dropzone alanı ve tek tıkla "Örnek Ekstreyle Dene" çağrısı.
-- **Hata Bildirimi (Error State):** `border-red-500/40 bg-red-950/20 text-red-300 p-4 rounded-lg` uyarı bandı.
-- **Yasal & Güvenlik Kilidi:** Banka kredisinde açık rıza checkbox'ı işaretlenmeden kopyalama/indirme yapılamaz (yasal koruma tasarımı).
+- **Yerleşim:** Solda `232px` sabit dar sidebar (`#FAFAFA`, sağda `1px #E8E8E8`), üstte `52px` sticky breadcrumb barı (`#FFFFFF`, altta `1px #E8E8E8`, içerikle çakışmaz). Mobilde (`<1024px`) sidebar kayan çekmeceye dönüşür.
+- **Köşe Yuvarlaklığı:** Kartlar `10px` (`--radius-card`), küçük butonlar/inputlar `8px` (`--radius-control`), durum pill'leri tam yuvarlak (`9999px`).
+- **Gölgeler:** Yalnızca çok hafif `--shadow-xs` (`0 1px 2px rgba(0,0,0,0.04)`). Neon, glow ve gradyan kesinlikle yasaktır.
+- **Kart Aralığı:** `12px–16px` (`gap-3` / `gap-4`).
+- **Grafik:** İnce siyah (`#111111`) çizgi, veri noktalarında küçük dolu siyah daireler, çok hafif gri alan dolgusu (`rgba(17,17,17,0.05)`), kesikli gri (`#E5E7EB`) yatay kılavuzlar, küçük gri eksen etiketleri.
+- **Tablo:** Beyaz kart içinde ~`40px` kompakt satırlar, yatay `1px #E8E8E8` hairline, dikey çizgi yok, uzun içerikler satır genişletilince açılır.

@@ -28,3 +28,12 @@ Erken aşama kurucular muhasebe yazılımlarındaki karmaşık tablolardan nakit
 - Örnek ekstrenin yüklenip teşhisin görülmesi: < 3 saniye.
 - Rakamlara tıklandığında Hesaplama İzi (Audit Trail) çekmecesinin açılması: %100 çalışır.
 - Banka köprü kredisi onay kutusu işaretlenmeden kopyalama/indirme yapılamaması: %100 engel.
+
+---
+
+## 6. Bilinen Sınırlamalar (Prototip Kapsamı Dışı)
+Aşağıdaki konular yarışma prototipi kapsamında bilinçli olarak dışarıda bırakılmıştır ve kullanıcıya açıkça beyan edilir:
+1. **Banka CSV Biçimi Çeşitliliği:** Türkiye'deki farklı bankaların dışa aktardığı farklı sütun adları, ayraçlar (`;`, `,`) ve karakter kodlamaları (Windows-1254 / UTF-8) için kapsamlı banka bazlı dönüştürücü matrisi prototip kapsamı dışındadır.
+2. **Çoklu Hesap, Kredi Kartı ve POS Blokajı:** Mevcut motor tek bir banka hesabı ekstresini analiz eder; birden fazla banka hesabının, şirket kredi kartlarının ve POS blokajlarının konsolidasyonu kapsam dışıdır.
+3. **Sürekli İzleme ve Otomatik Bildirim:** Sıfır-DB mimarisi gereği geçmiş dönem karşılaştırması veya SGK gecikmesi başladığında kurumsala otomatik uyarı gönderilmesi yoktur; yerine 14 günlük geçerlilik süresi ve *"güncel rapor üret"* akışı kullanılır.
+4. **Hukuk İncelemesi:** KVKK Aydınlatma Metni taslağı ve BDDK/SPK finansal aracılık sınırına ilişkin çekinceler canlı kullanım öncesinde hukuk danışmanı incelemesine tabidir.

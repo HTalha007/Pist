@@ -1,33 +1,31 @@
 import React, { useState } from 'react';
 import {
-  UploadCloud,
-  PlusCircle,
+  Upload,
   ChevronDown,
   ChevronUp,
+  Info,
   ArrowRight,
-  Clock,
-  AlertTriangle,
-  TrendingDown,
-  DollarSign,
-  FileCode2,
-  Sliders,
+  FileSpreadsheet,
 } from 'lucide-react';
-import {
-  FinancialMetrics,
-  AuditTrails,
-  ProjectionPoint,
-  AuditTrail,
-} from '../types';
 import {
   AreaChart,
   Area,
   XAxis,
   YAxis,
+  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
   ReferenceLine,
-  ReferenceDot,
 } from 'recharts';
+import {
+  FinancialMetrics,
+  AuditTrails,
+  ProjectionPoint,
+  AuditTrail,
+  ScenarioType,
+  Transaction,
+} from '../types';
+import { Card, KpiCard, Pill, Segmented, SegmentedOption } from './ui';
 
 interface DiagnosisSectionProps {
   csvText: string;
@@ -40,18 +38,37 @@ interface DiagnosisSectionProps {
   setExpectedReceivableDate: (d: string) => void;
   extraCash: number;
   setExtraCash: (amt: number) => void;
+  companyTitle: string;
+  setCompanyTitle: (t: string) => void;
+  taxIdVkn: string;
+  setTaxIdVkn: (v: string) => void;
+  includeRunwayBand: boolean;
+  setIncludeRunwayBand: (v: boolean) => void;
   onAnalyze: () => void;
   isAnalyzing: boolean;
   onLoadDemo: () => void;
-  // Teşhis ve Stres Testi durumları
+  transactions: Transaction[];
+  onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
   metrics: FinancialMetrics | null;
   auditTrails: AuditTrails | null;
   projectionSeries: ProjectionPoint[];
-  fxScenario: 'normal' | 'inflation' | 'usd_plus_25';
-  onFxChange: (scenario: 'normal' | 'inflation' | 'usd_plus_25') => void;
+  activeScenarios: ScenarioType[];
+  onToggleScenario: (scenario: ScenarioType) => void;
   isSimulating: boolean;
   onOpenAuditTrail: (trail: AuditTrail) => void;
+  onGoToMoneyMap?: () => void;
 }
+
+const PRIMARY_SCENARIOS: SegmentedOption<ScenarioType>[] = [
+  { id: 'normal', label: 'Normal' },
+  { id: 'inflation', label: 'Enflasyonist' },
+  { id: 'usd_plus_25', label: 'USD +%25' },
+];
+
+const EXTRA_SCENARIOS: SegmentedOption<ScenarioType>[] = [
+  { id: 'lose_top_customer', label: 'Ana müşteri kaybı' },
+  { id: 'collection_delay_30d', label: 'Tahsilat +30 gün' },
+];
 
 export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
   csvText,
@@ -64,18 +81,29 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
   setExpectedReceivableDate,
   extraCash,
   setExtraCash,
+  companyTitle,
+  setCompanyTitle,
+  taxIdVkn,
+  setTaxIdVkn,
+  includeRunwayBand,
+  setIncludeRunwayBand,
   onAnalyze,
   isAnalyzing,
   onLoadDemo,
+  transactions,
+  onUpdateTransaction,
   metrics,
   auditTrails,
   projectionSeries,
-  fxScenario,
-  onFxChange,
+  activeScenarios,
+  onToggleScenario,
   isSimulating,
   onOpenAuditTrail,
+  onGoToMoneyMap,
 }) => {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [showAssumptions, setShowAssumptions] = useState(false);
+  const [showTxnEditor, setShowTxnEditor] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,392 +133,190 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
 
   const formatTR = (val: number) => `${Math.round(val).toLocaleString('tr-TR')} TL`;
 
-  const runwayBadgeColor =
-    metrics && metrics.runway_months < 3.0
-      ? 'text-rose-400 bg-rose-500/10 border-rose-500/30'
-      : metrics && metrics.runway_months < 5.5
-      ? 'text-amber-400 bg-amber-500/10 border-amber-500/30'
-      : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30';
+  const runwayPillVariant =
+    !metrics || metrics.runway_months === null
+      ? 'positive'
+      : metrics.runway_months < 3.0
+      ? 'negative'
+      : metrics.runway_months < 5.5
+      ? 'warning'
+      : 'positive';
 
-  const gapPoint = metrics && metrics.cash_gap_date
-    ? projectionSeries.find((p) => p.is_gap_point || p.date === metrics.cash_gap_date)
-    : null;
+  const runwayRangeText =
+    metrics &&
+    metrics.runway_months !== null &&
+    metrics.runway_pessimistic !== undefined &&
+    metrics.runway_optimistic !== undefined
+      ? `${metrics.runway_pessimistic !== null ? metrics.runway_pessimistic.toFixed(1) : '∞'} – ${
+          metrics.runway_optimistic !== null ? `${metrics.runway_optimistic.toFixed(1)} ay` : '∞'
+        }`
+      : null;
+
+  const csvLineCount = csvText.trim() ? csvText.trim().split('\n').length : 0;
 
   return (
-    <section className="space-y-6">
-      {/* 1. GİRİŞ KARTI */}
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-2">
-            <span className="flex items-center justify-center h-6 w-6 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs border border-emerald-500/30">
-              1
-            </span>
-            <h2 className="text-base font-bold text-white tracking-wide">
-              TEŞHİS — Ekstre Yükle & Kasa Röntgeni
-            </h2>
-          </div>
-          <span className="text-xs text-slate-400">Sıfır form · Kayıt yok · Anonim</span>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* CSV Drop Alanı */}
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={handleDrop}
-            className="lg:col-span-7 border-2 border-dashed border-slate-700 hover:border-emerald-500/50 rounded-xl p-5 bg-slate-950/40 flex flex-col items-center justify-center text-center transition-colors cursor-pointer relative group"
-          >
-            <input
-              type="file"
-              accept=".csv,.txt"
-              onChange={handleFileUpload}
-              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-            />
-            <UploadCloud className="h-9 w-9 text-slate-400 group-hover:text-emerald-400 transition-colors mb-2" />
-            <p className="text-sm font-medium text-slate-200">
-              {fileName ? (
-                <span className="text-emerald-400 font-semibold">{fileName}</span>
-              ) : csvText ? (
-                <span className="text-emerald-400 font-semibold">
-                  CSV Ekstresi Hazır ({csvText.split('\n').length} satır)
-                </span>
-              ) : (
-                'Banka ekstresi CSV dosyasını sürükleyin veya seçin'
-              )}
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Tüm standart banka ekstre CSV'leri ve anonimleştirilmiş CSV ile uyumludur
-            </p>
-          </div>
-
-          {/* Girişim Tanımı & Opsiyoneller */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                Ne yapıyorsunuz? <span className="text-slate-500 font-normal">(Destek & Müşteri Eşleşmesi İçin)</span>
-              </label>
-              <textarea
-                rows={3}
-                value={productDescription}
-                onChange={(e) => setProductDescription(e.target.value)}
-                placeholder="Örn: B2B müşteri hizmetleri için yapay zeka sesli/yazılı asistanı geliştiriyoruz..."
-                className="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors resize-none"
-              />
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAdvanced(!showAdvanced)}
-                className="text-xs font-medium text-slate-400 hover:text-emerald-400 flex items-center space-x-1 transition-colors"
-              >
-                <PlusCircle className="h-3.5 w-3.5" />
-                <span>Beklenen Tahsilat / Ek Nakit</span>
-                {showAdvanced ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={onLoadDemo}
-                className="text-xs text-emerald-400/80 hover:text-emerald-400 underline transition-colors"
-              >
-                Örnek veriyi yükle
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Genişletilebilir Opsiyonel Satır */}
-        {showAdvanced && (
-          <div className="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-950/60 p-3.5 rounded-xl">
-            <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Beklenen Tahsilat Tutarı (TL)</label>
-              <input
-                type="number"
-                value={expectedReceivableAmount || ''}
-                onChange={(e) => setExpectedReceivableAmount(Number(e.target.value))}
-                placeholder="Örn: 125000"
-                className="w-full text-xs tabular-nums bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Beklenen Tahsilat Tarihi</label>
-              <input
-                type="date"
-                value={expectedReceivableDate}
-                onChange={(e) => setExpectedReceivableDate(e.target.value)}
-                className="w-full text-xs bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-slate-400 mb-1">Kasaya Ek Nakit / Sermaye (TL)</label>
-              <input
-                type="number"
-                value={extraCash || ''}
-                onChange={(e) => setExtraCash(Number(e.target.value))}
-                placeholder="Örn: 50000"
-                className="w-full text-xs tabular-nums bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Analiz Et Butonu */}
-        <div className="mt-5 flex justify-end">
-          <button
-            onClick={onAnalyze}
-            disabled={isAnalyzing || !csvText.trim()}
-            className="flex items-center space-x-2 px-6 py-2.5 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-lg shadow-emerald-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isAnalyzing ? (
-              <span>Para Haritası Hesaplanıyor...</span>
-            ) : (
-              <>
-                <span>Para Haritasını Çıkar</span>
-                <ArrowRight className="h-4 w-4" />
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* 2. TEŞHİS SONUCU & BÜTÜNLEŞİK STRES TESTİ */}
+    <div className="space-y-4">
+      {/* 1. ANA KOKPİT GRID: SOLDA GENİŞ GRAFİK KARTI + SAĞDA 4 YIĞILMIŞ EŞİT KPI KARTI */}
       {metrics && auditTrails && (
-        <div className="space-y-4 animate-in fade-in duration-300">
-          {/* Büyük Teşhis Cümlesi */}
-          <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800/80 border border-slate-700/80 rounded-2xl p-6 shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 h-40 w-40 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-snug">
-              {metrics.cash_gap_date ? (
-                <>
-                  <span className="text-amber-400 font-mono">{metrics.runway_months.toFixed(1)} ay</span> ömrün var.{' '}
-                  <span className="text-rose-400">{metrics.cash_gap_date}</span> tarihinde{' '}
-                  <span className="text-rose-400 font-mono underline decoration-rose-500/50">
-                    {formatTR(metrics.cash_gap_amount)}
-                  </span>{' '}
-                  nakit açığın çıkacak.
-                </>
-              ) : (
-                <>
-                  Kasa <span className="text-emerald-400 font-mono">180+ gün</span> pozitif seyrediyor.{' '}
-                  <span className="text-slate-300">Net nakit ömrün {metrics.runway_months.toFixed(1)} ay.</span>
-                </>
-              )}
-            </h1>
-            <p className="text-xs text-slate-400 mt-2">
-              Banka ekstresi, SGK/Vergi ve bulut giderlerinin takvim çakışmalarıyla deterministik olarak hesaplanmıştır.
-            </p>
-          </div>
-
-          {/* 4 KPI Kartı */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Kart 1: Runway */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 relative group hover:border-slate-700 transition-all shadow-md">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-400 flex items-center space-x-1.5">
-                  <Clock className="h-3.5 w-3.5 text-slate-400" />
-                  <span>Nakit Ömrü (Runway)</span>
-                </span>
-                <button
-                  onClick={() => onOpenAuditTrail(auditTrails.runway)}
-                  title="Hesaplama İzini Gör"
-                  className="p-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-400 transition-colors flex items-center space-x-1 text-[11px]"
-                >
-                  <FileCode2 className="h-3 w-3" />
-                  <span className="hidden group-hover:inline text-[10px]">İz</span>
-                </button>
-              </div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-3xl font-black text-white tabular-nums">{metrics.runway_months.toFixed(1)}</span>
-                <span className="text-sm font-semibold text-slate-400">Ay</span>
-              </div>
-              <div className="mt-2.5">
-                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold border ${runwayBadgeColor}`}>
-                  Kasa: {formatTR(metrics.current_balance)}
-                </span>
-              </div>
-            </div>
-
-            {/* Kart 2: Kesin Nakit Açığı */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 relative group hover:border-slate-700 transition-all shadow-md">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-400 flex items-center space-x-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5 text-rose-400" />
-                  <span>Kesin Nakit Açığı</span>
-                </span>
-                <button
-                  onClick={() => onOpenAuditTrail(auditTrails.cash_gap)}
-                  title="Hesaplama İzini Gör"
-                  className="p-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-400 transition-colors flex items-center space-x-1 text-[11px]"
-                >
-                  <FileCode2 className="h-3 w-3" />
-                  <span className="hidden group-hover:inline text-[10px]">İz</span>
-                </button>
-              </div>
-              <div className="flex items-baseline space-x-2">
-                <span className="text-2xl font-black text-white tabular-nums tracking-tight">
-                  {metrics.cash_gap_date || 'Güvenli (180+ gün)'}
-                </span>
-              </div>
-              <div className="mt-2.5">
-                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/30">
-                  {metrics.cash_gap_amount > 0 ? `Açık: -${formatTR(metrics.cash_gap_amount)}` : 'Sıfır Açık Riski'}
-                </span>
-              </div>
-            </div>
-
-            {/* Kart 3: Net Aylık Yakım */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 relative group hover:border-slate-700 transition-all shadow-md">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-400 flex items-center space-x-1.5">
-                  <TrendingDown className="h-3.5 w-3.5 text-slate-400" />
-                  <span>Net Aylık Yakım</span>
-                </span>
-                <button
-                  onClick={() => onOpenAuditTrail(auditTrails.monthly_burn)}
-                  title="Hesaplama İzini Gör"
-                  className="p-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-400 transition-colors flex items-center space-x-1 text-[11px]"
-                >
-                  <FileCode2 className="h-3 w-3" />
-                  <span className="hidden group-hover:inline text-[10px]">İz</span>
-                </button>
-              </div>
-              <div className="flex items-baseline space-x-1">
-                <span className="text-2xl font-black text-white tabular-nums">{formatTR(metrics.net_monthly_burn)}</span>
-                <span className="text-xs font-semibold text-slate-400">/ay</span>
-              </div>
-              <div className="mt-2.5 text-[11px] text-slate-400 truncate">
-                Müşteri: <span className="text-emerald-400 font-semibold">{formatTR(metrics.monthly_revenue)}</span> | Gider: {formatTR(metrics.monthly_burn)}
-              </div>
-            </div>
-
-            {/* Kart 4: Döviz Gider Oranı */}
-            <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 relative group hover:border-slate-700 transition-all shadow-md">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-400 flex items-center space-x-1.5">
-                  <DollarSign className="h-3.5 w-3.5 text-slate-400" />
-                  <span>Döviz Gider Oranı</span>
-                </span>
-                <button
-                  onClick={() => onOpenAuditTrail(auditTrails.usd_exposure)}
-                  title="Hesaplama İzini Gör"
-                  className="p-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-emerald-400 transition-colors flex items-center space-x-1 text-[11px]"
-                >
-                  <FileCode2 className="h-3 w-3" />
-                  <span className="hidden group-hover:inline text-[10px]">İz</span>
-                </button>
-              </div>
-              <div className="flex items-baseline space-x-1">
-                <span className="text-3xl font-black text-white tabular-nums">
-                  %{(metrics.usd_expense_ratio * 100).toFixed(1)}
-                </span>
-              </div>
-              <div className="mt-2.5 text-[11px] text-slate-400">
-                OpenAI, AWS & SaaS harcamaları
-              </div>
-            </div>
-          </div>
-
-          {/* BÜTÜNLEŞİK KUR ŞOKU ŞALTERİ & 180 GÜNLÜK PROJEKSİYON GRAFİĞİ */}
-          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-lg backdrop-blur-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-white tracking-wide flex items-center space-x-2">
-                  <span>180 Günlük Dinamik Nakit Projeksiyonu</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+          {/* Sol Geniş Ana Kart (8 kolon) */}
+          <Card padding="lg" className="lg:col-span-8 flex flex-col justify-between gap-4">
+            {/* Kart Üst Başlık & Senaryo Seçicileri */}
+            <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className="text-[12px] font-medium"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    180 günlük nakit projeksiyonu · Net runway
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuditTrail(auditTrails.runway)}
+                    title="Runway hesaplama izini görüntüle"
+                    aria-label="Runway hesaplama izini görüntüle"
+                    className="inline-flex items-center justify-center p-0.5 rounded-full hover:opacity-80"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    <Info className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </button>
                   {isSimulating && (
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                    <Pill variant="neutral">Hesaplanıyor...</Pill>
                   )}
-                </h3>
-                <p className="text-xs text-slate-400">Maaş, SGK/Vergi ve tahsilat takvimine göre canlı nakit eğrisi</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1
+                    className="text-[30px] font-semibold tracking-tight tabular-nums leading-none"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {metrics.runway_months !== null
+                      ? `${metrics.runway_months.toFixed(1)} ay`
+                      : 'Nakit pozitif'}
+                  </h1>
+                  {runwayRangeText && (
+                    <Pill variant={runwayPillVariant}>
+                      Aralık: {runwayRangeText}
+                    </Pill>
+                  )}
+                  {metrics.runway_months === null && (
+                    <Pill variant="positive">Gelir ≥ Gider</Pill>
+                  )}
+                </div>
+
+                <p className="text-[12px] pt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  {metrics.cash_gap_date
+                    ? `Takvim çakışmalarıyla ${metrics.cash_gap_date} tarihinde ${formatTR(metrics.cash_gap_amount)} nakit açığı öngörülüyor.`
+                    : '180 günlük simülasyonda kasa bakiyesi pozitif bölgede kalıyor.'}
+                </p>
               </div>
 
-              {/* Kur Şoku Şalteri (Yalnızca 3 Konum) */}
-              <div className="flex items-center space-x-2">
-                <span className="text-xs text-slate-400 font-semibold flex items-center space-x-1">
-                  <Sliders className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Kur Şoku:</span>
-                </span>
-                <div className="grid grid-cols-3 p-1 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => onFxChange('normal')}
-                    className={`py-1 px-2.5 rounded-lg transition-all text-center ${
-                      fxScenario === 'normal'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Normal
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onFxChange('inflation')}
-                    className={`py-1 px-2.5 rounded-lg transition-all text-center ${
-                      fxScenario === 'inflation'
-                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    Enflasyonist
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onFxChange('usd_plus_25')}
-                    className={`py-1 px-2.5 rounded-lg transition-all text-center ${
-                      fxScenario === 'usd_plus_25'
-                        ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40 shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    USD +%25
-                  </button>
+              {/* Senaryo Kontrolleri (Sağ Üst) */}
+              <div className="flex flex-col sm:items-end gap-1.5">
+                <Segmented
+                  options={PRIMARY_SCENARIOS}
+                  selected={activeScenarios}
+                  onToggle={onToggleScenario}
+                />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {EXTRA_SCENARIOS.map((opt) => {
+                    const isActive = activeScenarios.includes(opt.id);
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onToggleScenario(opt.id)}
+                        className="px-2.5 py-1 text-[11px] font-medium transition-colors"
+                        style={{
+                          backgroundColor: isActive
+                            ? 'var(--btn-primary-bg)'
+                            : 'var(--bg-surface)',
+                          color: isActive
+                            ? 'var(--btn-primary-text)'
+                            : 'var(--text-secondary)',
+                          border: isActive
+                            ? '1px solid var(--btn-primary-bg)'
+                            : '1px solid var(--border-default)',
+                          borderRadius: 'var(--radius-sm)',
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
 
-            {/* Recharts Area Grafiği */}
-            <div className="h-64 w-full pt-2">
+            {/* Trueform Siyah Çizgili Grafik (Dolu Siyah Noktalar, Kesikli Gri Yatay Kılavuzlar) */}
+            <div className="h-[250px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={projectionSeries} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                <AreaChart
+                  data={projectionSeries}
+                  margin={{ top: 10, right: 10, left: -12, bottom: 0 }}
+                >
                   <defs>
-                    <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                    <linearGradient id="trueformAreaFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#111111" stopOpacity={0.07} />
+                      <stop offset="100%" stopColor="#111111" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="var(--chart-grid)"
+                  />
                   <XAxis
                     dataKey="date"
-                    stroke="#64748b"
+                    stroke="var(--chart-axis)"
                     fontSize={11}
                     tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
                     tickFormatter={(d: string) => {
                       const parts = d.split('-');
                       return parts.length >= 3 ? `${parts[2]}/${parts[1]}` : d;
                     }}
                   />
                   <YAxis
-                    stroke="#64748b"
+                    stroke="var(--chart-axis)"
                     fontSize={11}
                     tickLine={false}
-                    tickFormatter={(v: number) => `${Math.round(v / 1000)}k`}
+                    axisLine={false}
+                    tickFormatter={(v: number) => `${Math.round(v / 1000)}K`}
                   />
                   <Tooltip
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
-                        const data = payload[0].payload as ProjectionPoint;
+                        const pt = payload[0].payload as ProjectionPoint;
                         return (
-                          <div className="bg-slate-950 border border-slate-700 p-2.5 rounded-lg shadow-xl text-xs space-y-1">
-                            <p className="font-bold text-slate-300">{data.date}</p>
-                            <p
-                              className={`font-mono font-black text-sm ${
-                                data.balance < 0 ? 'text-rose-400' : 'text-emerald-400'
-                              }`}
+                          <div
+                            className="px-3 py-2 text-[12px] space-y-0.5"
+                            style={{
+                              backgroundColor: 'var(--bg-surface)',
+                              color: 'var(--text-primary)',
+                              border: '1px solid var(--border-default)',
+                              borderRadius: 'var(--radius-control)',
+                              boxShadow: 'var(--shadow-sm)',
+                            }}
+                          >
+                            <div
+                              className="text-[11px] tabular-nums"
+                              style={{ color: 'var(--text-muted)' }}
                             >
-                              {formatTR(data.balance)}
-                            </p>
-                            {data.label && (
-                              <p className="text-[11px] text-amber-300 font-medium border-t border-slate-800 pt-1">
-                                📌 {data.label}
-                              </p>
+                              {pt.date}
+                            </div>
+                            <div className="font-semibold tabular-nums">
+                              {formatTR(pt.balance)}
+                            </div>
+                            {pt.label && (
+                              <div
+                                className="text-[11px]"
+                                style={{ color: 'var(--text-secondary)' }}
+                              >
+                                {pt.label}
+                              </div>
                             )}
                           </div>
                         );
@@ -498,43 +324,551 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                       return null;
                     }}
                   />
-                  <ReferenceLine y={0} stroke="#f43f5e" strokeDasharray="4 4" strokeWidth={1.5} />
-                  {gapPoint && (
-                    <ReferenceDot
-                      x={gapPoint.date}
-                      y={gapPoint.balance}
-                      r={6}
-                      fill="#f43f5e"
-                      stroke="#fff"
-                      strokeWidth={2}
-                    />
-                  )}
+                  <ReferenceLine
+                    y={0}
+                    stroke="var(--chart-zero-line)"
+                    strokeDasharray="4 4"
+                    strokeWidth={1}
+                  />
                   <Area
-                    type="monotone"
+                    type="linear"
                     dataKey="balance"
-                    stroke="#10b981"
-                    strokeWidth={2.5}
+                    stroke="var(--chart-line)"
+                    strokeWidth={1.6}
                     fillOpacity={1}
-                    fill="url(#balanceGradient)"
+                    fill="url(#trueformAreaFill)"
+                    dot={{ r: 2.5, fill: '#111111', strokeWidth: 0 }}
+                    activeDot={{ r: 4.5, fill: '#111111', stroke: '#FFFFFF', strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
 
-            {metrics.cash_gap_date && (
-              <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 flex items-center justify-between">
-                <span>
-                  ⚠️ <strong>{metrics.cash_gap_date}</strong> tarihinde kasanız sıfırın altına iniyor. Tepe açık:{' '}
-                  <strong className="font-mono">-{formatTR(metrics.cash_gap_amount)}</strong>.
-                </span>
-                <span className="text-[11px] bg-rose-500 text-white font-bold px-2 py-0.5 rounded">
-                  Kritik Açık
-                </span>
+            {/* Grafik Altı Tek Satır Uyarı & Para Haritası Geçişi */}
+            <div
+              className="pt-3 flex flex-wrap items-center justify-between gap-2"
+              style={{ borderTop: '1px solid var(--border-default)' }}
+            >
+              <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                {metrics.cash_gap_date ? (
+                  <>
+                    <Pill variant="negative">Nakit açığı</Pill>
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      <strong style={{ color: 'var(--text-primary)' }} className="tabular-nums">
+                        {metrics.cash_gap_date}
+                      </strong>{' '}
+                      tarihinde{' '}
+                      <strong style={{ color: 'var(--text-primary)' }} className="tabular-nums">
+                        -{formatTR(metrics.cash_gap_amount)}
+                      </strong>{' '}
+                      ilk açık öngörülüyor.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Pill variant="positive">180+ gün pozitif</Pill>
+                    <span style={{ color: 'var(--text-secondary)' }}>
+                      Seçili senaryoda nakit açığı tespit edilmedi.
+                    </span>
+                  </>
+                )}
               </div>
-            )}
+
+              {onGoToMoneyMap && (
+                <button
+                  type="button"
+                  onClick={onGoToMoneyMap}
+                  className="inline-flex items-center gap-1 text-[12px] font-medium hover:underline"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <span>Para haritasına geç</span>
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+          </Card>
+
+          {/* Sağ Yığılmış 4 Eşit Yükseklikli KPI Kartı (4 kolon) */}
+          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+            <KpiCard
+              label="Nakit açığı tarihi"
+              value={metrics.cash_gap_date || '180+ gün'}
+              subtext={
+                metrics.cash_gap_amount > 0
+                  ? `İlk açık: -${formatTR(metrics.cash_gap_amount)}`
+                  : '180 günde açık yok'
+              }
+              badgeText={metrics.cash_gap_amount > 0 ? 'Riskli' : 'Pozitif'}
+              badgeVariant={metrics.cash_gap_amount > 0 ? 'negative' : 'positive'}
+              onInfoClick={() => onOpenAuditTrail(auditTrails.cash_gap)}
+              infoTitle="Nakit açığı hesaplama izi"
+            />
+
+            <KpiCard
+              label="Net aylık yakım"
+              value={formatTR(metrics.net_monthly_burn)}
+              subtext={`Gelir ${formatTR(metrics.monthly_revenue)} · Gider ${formatTR(metrics.monthly_burn)}`}
+              onInfoClick={() => onOpenAuditTrail(auditTrails.monthly_burn)}
+              infoTitle="Net aylık yakım hesaplama izi"
+            />
+
+            <KpiCard
+              label="Döviz gider oranı"
+              value={`%${(metrics.usd_expense_ratio * 100).toFixed(1)}`}
+              subtext="Bulut, AI ve SaaS gider payı"
+              badgeText={metrics.usd_expense_ratio > 0.25 ? 'Yüksek' : 'Orta'}
+              badgeVariant={metrics.usd_expense_ratio > 0.25 ? 'warning' : 'neutral'}
+              onInfoClick={() => onOpenAuditTrail(auditTrails.usd_exposure)}
+              infoTitle="Döviz gider oranı hesaplama izi"
+            />
+
+            <KpiCard
+              label="Mevcut kasa"
+              value={formatTR(metrics.current_balance)}
+              subtext={`Kapsanan veri dönemi: ${metrics.data_period_days} gün`}
+              onInfoClick={() => onOpenAuditTrail(auditTrails.runway)}
+              infoTitle="Kasa ve runway hesaplama izi"
+            />
           </div>
         </div>
       )}
-    </section>
+
+      {/* 2. EKSTRE YÜKLEME & ÜRÜN TANIMI (2 KOMPAKT KART) */}
+      <div id="pist-upload-card" className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        {/* Ekstre Yükleme Kartı */}
+        <Card padding="md" className="lg:col-span-7 flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2
+              className="text-[14px] font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Banka ekstresi (CSV)
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onLoadDemo}
+                className="px-2.5 py-1 text-[12px] font-medium transition-colors hover:bg-hoverbg"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              >
+                Örnek veriyi yükle
+              </button>
+              <button
+                type="button"
+                onClick={onAnalyze}
+                disabled={isAnalyzing || !csvText.trim()}
+                className="px-3 py-1 text-[12px] font-medium transition-opacity hover:opacity-90 disabled:opacity-40"
+                style={{
+                  backgroundColor: 'var(--btn-primary-bg)',
+                  color: 'var(--btn-primary-text)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              >
+                {isAnalyzing ? 'Hesaplanıyor...' : 'Analiz et'}
+              </button>
+            </div>
+          </div>
+
+          <div
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDrop}
+            className="relative flex items-center justify-between gap-3 px-4 py-4 cursor-pointer transition-colors hover:bg-hoverbg"
+            style={{
+              backgroundColor: 'var(--bg-page)',
+              border: '1px dashed var(--border-strong)',
+              borderRadius: 'var(--radius-control)',
+            }}
+          >
+            <input
+              type="file"
+              accept=".csv,.txt"
+              onChange={handleFileUpload}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              title="Banka ekstresi CSV dosyası seç"
+            />
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="h-9 w-9 flex items-center justify-center flex-shrink-0"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-control)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <FileSpreadsheet className="h-4 w-4" strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0">
+                <p
+                  className="text-[13px] font-medium truncate"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {fileName
+                    ? `Yüklendi: ${fileName}`
+                    : csvLineCount > 0
+                    ? `Ekstre hazır (${csvLineCount} satır)`
+                    : 'Banka ekstresi CSV dosyasını sürükleyin veya seçin'}
+                </p>
+                <p className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
+                  Bellek içinde işlenir; diske veya veritabanına kaydedilmez.
+                </p>
+              </div>
+            </div>
+            <Upload
+              className="h-4 w-4 flex-shrink-0"
+              style={{ color: 'var(--text-muted)' }}
+              strokeWidth={1.75}
+            />
+          </div>
+        </Card>
+
+        {/* Ne Yapıyorsunuz? & Opsiyonel Alanlar Kartı */}
+        <Card padding="md" className="lg:col-span-5 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="pist-product-desc"
+              className="text-[14px] font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Ne yapıyorsunuz?
+            </label>
+            <button
+              type="button"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              className="inline-flex items-center gap-1 text-[12px] font-medium hover:underline"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <span>Tahsilat ve şirket bilgileri</span>
+              {showAdvanced ? (
+                <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
+            </button>
+          </div>
+
+          <textarea
+            id="pist-product-desc"
+            rows={2}
+            value={productDescription}
+            onChange={(e) => setProductDescription(e.target.value)}
+            placeholder="Örn: B2B müşteri hizmetleri için yapay zekâ asistanı geliştiriyoruz..."
+            className="w-full px-3 py-2 text-[12px] resize-none focus:outline-none"
+            style={{
+              backgroundColor: 'var(--bg-page)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-control)',
+            }}
+          />
+        </Card>
+      </div>
+
+      {/* Genişletilebilir Tahsilat, Ek Nakit & Kurucu Beyanı Kimlik Alanları */}
+      {showAdvanced && (
+        <Card padding="md">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="space-y-1">
+              <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Beklenen tahsilat tutarı (TL)
+              </label>
+              <input
+                type="number"
+                value={expectedReceivableAmount || ''}
+                onChange={(e) => setExpectedReceivableAmount(Number(e.target.value))}
+                placeholder="Örn: 125000"
+                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Beklenen tahsilat tarihi
+              </label>
+              <input
+                type="date"
+                value={expectedReceivableDate}
+                onChange={(e) => setExpectedReceivableDate(e.target.value)}
+                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Kasaya ek nakit / sermaye (TL)
+              </label>
+              <input
+                type="number"
+                value={extraCash || ''}
+                onChange={(e) => setExtraCash(Number(e.target.value))}
+                placeholder="Örn: 50000"
+                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                Şirket ünvanı (kurucu beyanı)
+              </label>
+              <input
+                type="text"
+                value={companyTitle}
+                onChange={(e) => setCompanyTitle(e.target.value)}
+                placeholder="Örn: Örnek Yapay Zeka A.Ş."
+                className="w-full px-3 py-1.5 text-[13px] focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                VKN (kurucu beyanı)
+              </label>
+              <input
+                type="text"
+                value={taxIdVkn}
+                onChange={(e) => setTaxIdVkn(e.target.value)}
+                placeholder="Örn: 1234567890"
+                className="w-full px-3 py-1.5 text-[13px] font-mono focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-sm)',
+                }}
+              />
+            </div>
+            <div className="flex items-end pb-1.5">
+              <label
+                className="flex items-start gap-2 cursor-pointer text-[12px]"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={includeRunwayBand}
+                  onChange={(e) => setIncludeRunwayBand(e.target.checked)}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span>Kurumsal vitrinde baz runway bandını paylaş (varsayılan gizli)</span>
+              </label>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {/* 3. MODEL VARSAYIMLARI & EKSTRE SATIRI İNCELEME/DÜZELTME */}
+      {metrics && (
+        <Card padding="none" className="overflow-hidden">
+          <div
+            className="px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+            style={{ backgroundColor: 'var(--bg-surface)' }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowAssumptions(!showAssumptions)}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium hover:underline"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              <span>
+                Model varsayımları ve veri uyarıları ({metrics.data_warnings.length + metrics.assumptions.length})
+              </span>
+              {showAssumptions ? (
+                <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowTxnEditor(!showTxnEditor)}
+              className="inline-flex items-center gap-1.5 text-[12px] font-medium hover:underline"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              <span>Ekstre satırlarını incele ve düzelt ({transactions.length} satır)</span>
+              {showTxnEditor ? (
+                <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
+            </button>
+          </div>
+
+          {showAssumptions && (
+            <div
+              className="px-4 py-3.5 space-y-2.5 text-[12px]"
+              style={{
+                borderTop: '1px solid var(--border-default)',
+                backgroundColor: 'var(--bg-page)',
+              }}
+            >
+              {metrics.data_warnings.length > 0 && (
+                <div className="space-y-1">
+                  <div className="font-semibold" style={{ color: 'var(--pill-negative-text)' }}>
+                    Veri uyarıları
+                  </div>
+                  <ul className="list-disc list-inside space-y-0.5" style={{ color: 'var(--text-secondary)' }}>
+                    {metrics.data_warnings.map((w, idx) => (
+                      <li key={idx}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="space-y-1">
+                <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  Açık model varsayımları
+                </div>
+                <ul className="list-disc list-inside space-y-0.5" style={{ color: 'var(--text-secondary)' }}>
+                  {metrics.assumptions.map((a, idx) => (
+                    <li key={idx}>{a}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {showTxnEditor && transactions.length > 0 && (
+            <div
+              className="overflow-x-auto max-h-72 overflow-y-auto"
+              style={{ borderTop: '1px solid var(--border-default)' }}
+            >
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr
+                    style={{
+                      backgroundColor: 'var(--bg-page)',
+                      borderBottom: '1px solid var(--border-default)',
+                    }}
+                  >
+                    <th className="h-9 px-4 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                      Tarih
+                    </th>
+                    <th className="h-9 px-4 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                      Açıklama
+                    </th>
+                    <th className="h-9 px-4 text-[12px] font-medium text-right" style={{ color: 'var(--text-muted)' }}>
+                      Tutar
+                    </th>
+                    <th className="h-9 px-4 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                      Kategori (düzeltilebilir)
+                    </th>
+                    <th className="h-9 px-4 text-[12px] font-medium" style={{ color: 'var(--text-muted)' }}>
+                      Kur
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transactions.map((txn) => (
+                    <tr
+                      key={txn.id}
+                      className="h-10 hover:bg-hoverbg transition-colors"
+                      style={{
+                        borderBottom: '1px solid var(--border-default)',
+                        backgroundColor: 'var(--bg-surface)',
+                      }}
+                    >
+                      <td
+                        className="px-4 text-[12px] tabular-nums whitespace-nowrap"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {txn.date}
+                      </td>
+                      <td
+                        className="px-4 text-[13px] max-w-xs truncate"
+                        style={{ color: 'var(--text-primary)' }}
+                      >
+                        {txn.description}
+                      </td>
+                      <td
+                        className="px-4 text-[13px] font-medium tabular-nums text-right whitespace-nowrap"
+                        style={{
+                          color:
+                            txn.direction === 'in'
+                              ? 'var(--pill-positive-text)'
+                              : 'var(--text-primary)',
+                        }}
+                      >
+                        {txn.direction === 'in' ? '+' : '-'}
+                        {formatTR(txn.amount)}
+                      </td>
+                      <td className="px-4">
+                        <select
+                          value={txn.category}
+                          onChange={(e) =>
+                            onUpdateTransaction(txn.id, {
+                              category: e.target.value as Transaction['category'],
+                            })
+                          }
+                          className="px-2 py-1 text-[12px] focus:outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-page)',
+                            color: 'var(--text-primary)',
+                            border: '1px solid var(--border-default)',
+                            borderRadius: 'var(--radius-sm)',
+                          }}
+                        >
+                          <option value="musteri_geliri">Müşteri geliri</option>
+                          <option value="yatirim_fonlama">Yatırım / fonlama</option>
+                          <option value="maas">Maaş</option>
+                          <option value="sgk_vergi">SGK ve vergi</option>
+                          <option value="bulut_ai">Bulut ve AI</option>
+                          <option value="abonelik">Abonelik</option>
+                          <option value="kira_ofis">Kira ve ofis</option>
+                          <option value="diger">Diğer</option>
+                        </select>
+                      </td>
+                      <td className="px-4">
+                        <select
+                          value={txn.currency_exposure}
+                          onChange={(e) =>
+                            onUpdateTransaction(txn.id, {
+                              currency_exposure: e.target.value as 'TRY' | 'USD',
+                            })
+                          }
+                          className="px-2 py-1 text-[12px] focus:outline-none"
+                          style={{
+                            backgroundColor: 'var(--bg-page)',
+                            color: 'var(--text-primary)',
+                            border: '1px solid var(--border-default)',
+                            borderRadius: 'var(--radius-sm)',
+                          }}
+                        >
+                          <option value="TRY">TRY</option>
+                          <option value="USD">USD</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+    </div>
   );
 };

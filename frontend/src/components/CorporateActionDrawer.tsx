@@ -1,17 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { CorporateLead, CorporateShowcase } from '../types';
-import { fetchSalesMessage } from '../api';
-import {
-  X,
-  Radar,
-  Copy,
-  Check,
-  ShieldCheck,
-  Lock,
-  MessageSquare,
-  Sparkles,
-  Info,
-} from 'lucide-react';
+import { CorporateLead, CorporateShowcase, ShowcaseVerifyResponse } from '../types';
+import { fetchSalesMessage, verifyShowcase } from '../api';
+import { X, Copy, Check, Download, Link2, Lock } from 'lucide-react';
+import { Pill, PillVariant, Tabs } from './ui';
 
 interface CorporateActionDrawerProps {
   lead: CorporateLead | null;
@@ -31,11 +22,16 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [verifyResult, setVerifyResult] = useState<ShowcaseVerifyResponse | null>(null);
+  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     if (lead) {
       setLoading(true);
       setCopied(false);
+      setLinkCopied(false);
+      setVerifyResult(null);
       setActiveTab('message');
       fetchSalesMessage(lead.id, productDescription)
         .then((res) => {
@@ -56,180 +52,397 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCopyShowcaseLink = () => {
+    const jsonStr = JSON.stringify(showcase);
+    const bytes = new TextEncoder().encode(jsonStr);
+    let binary = '';
+    bytes.forEach((b) => {
+      binary += String.fromCharCode(b);
+    });
+    const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const shareUrl = `${window.location.origin}${window.location.pathname}#showcase=${encoded}`;
+    navigator.clipboard.writeText(shareUrl);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2500);
+  };
+
+  const handleDownloadPistJson = () => {
+    const blob = new Blob([JSON.stringify(showcase, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pist-kurumsal-vitrin-${showcase.generated_at.slice(0, 10)}.pist.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleVerifyOnServer = async () => {
+    try {
+      setVerifying(true);
+      const res = await verifyShowcase(showcase);
+      setVerifyResult(res);
+    } catch (err) {
+      console.error('Doğrulama hatası:', err);
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const tierVariant: PillVariant =
+    showcase.hygiene_tier === 'Seviye A'
+      ? 'positive'
+      : showcase.hygiene_tier === 'Seviye B'
+      ? 'warning'
+      : 'negative';
+
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-sm flex justify-end animate-in fade-in duration-200">
-      <div className="w-full max-w-xl bg-slate-900 border-l border-slate-800 h-full p-6 flex flex-col shadow-2xl relative">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-              <Radar className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">{lead.company_name}</h3>
-              <p className="text-xs text-slate-400">Satış Mesajı & Kurumsal Vitrin</p>
-            </div>
+    <div
+      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
+      style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${lead.company_name} — Satış mesajı ve vitrin`}
+        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderLeft: '1px solid var(--border-default)',
+          boxShadow: 'var(--shadow-modal)',
+        }}
+      >
+        {/* Başlık */}
+        <div
+          className="flex items-start justify-between pb-4"
+          style={{ borderBottom: '1px solid var(--border-default)' }}
+        >
+          <div>
+            <h3 className="text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {lead.company_name}
+            </h3>
+            <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              Satış mesajı ve imzalı kurumsal vitrin
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-md transition-colors hover:bg-hoverbg"
+            style={{ color: 'var(--text-secondary)' }}
+            aria-label="Kapat"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Tab Butonları */}
-        <div className="flex space-x-2 border-b border-slate-800 py-3">
-          <button
-            onClick={() => setActiveTab('message')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-              activeTab === 'message'
-                ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-            }`}
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>Kişiselleştirilmiş Satış Mesajı</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('showcase')}
-            className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-              activeTab === 'showcase'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-            }`}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Kurumsal Vitrin Önizle</span>
-          </button>
+        {/* Sekmeler */}
+        <div className="py-3" style={{ borderBottom: '1px solid var(--border-default)' }}>
+          <Tabs
+            activeId={activeTab}
+            onChange={(id) => setActiveTab(id as 'message' | 'showcase')}
+            items={[
+              { id: 'message', label: 'Satış mesajı taslağı' },
+              { id: 'showcase', label: 'İmzalı kurumsal vitrin' },
+            ]}
+          />
         </div>
 
-        {/* Content */}
+        {/* İçerik */}
         <div className="flex-1 overflow-y-auto py-4 space-y-4">
           {activeTab === 'message' && (
             <>
               {loading ? (
-                <div className="flex flex-col items-center justify-center py-16 space-y-3">
-                  <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin" />
-                  <p className="text-xs text-slate-400">Kurumsal sinyale dayalı mesaj hazırlanıyor...</p>
+                <div className="py-12 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                  Taslak mesaj hazırlanıyor...
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {/* Sinyal Kutusu */}
-                  <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span className="font-bold text-blue-400 flex items-center space-x-1">
-                        <Sparkles className="h-3 w-3" />
-                        <span>Kullanılan Açık Veri Sinyali</span>
+                <div className="space-y-3.5">
+                  <div
+                    className="p-3.5 space-y-1.5 text-[12px]"
+                    style={{
+                      backgroundColor: 'var(--bg-page)',
+                      border: '1px solid var(--border-default)',
+                      borderRadius: 'var(--radius-control)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {lead.is_verified_source
+                          ? `Kamuya açık kaynaktan${lead.accessed_at ? `, ${lead.accessed_at}` : ''}`
+                          : 'Örnek sinyal (prototip)'}
                       </span>
-                      <span className="text-slate-500">{lead.signal_type}</span>
+                      <Pill variant="neutral">{lead.signal_type}</Pill>
                     </div>
-                    <p className="text-xs text-slate-300 font-medium">{lead.signal_summary}</p>
-                    <div className="pt-1 text-[11px] text-slate-400 flex items-center space-x-1">
-                      <span className="text-slate-500">Hedef Karar Verici:</span>
-                      <strong className="text-slate-300">{lead.contact_role_target}</strong>
-                    </div>
+                    <p style={{ color: 'var(--text-secondary)' }}>{lead.signal_summary}</p>
+                    <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {lead.prototype_notice} · Hedef birim: {lead.contact_role_target}
+                    </p>
                   </div>
 
-                  {/* Düzenlenebilir Konu Satırı */}
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      E-Posta / LinkedIn Başlığı
+                  <div className="space-y-1">
+                    <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                      E-posta veya LinkedIn başlığı
                     </label>
                     <input
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full text-xs font-semibold bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 text-[13px] font-medium focus:outline-none"
+                      style={{
+                        backgroundColor: 'var(--bg-page)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-sm)',
+                      }}
                     />
                   </div>
 
-                  {/* Düzenlenebilir Mesaj Gövdesi */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        Mesaj Taslağı (Düzenlenebilir)
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                        Mesaj taslağı
                       </label>
-                      <span className="text-[10px] text-slate-500">İstediğiniz gibi özelleştirin</span>
+                      <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                        Düzenlenebilir
+                      </span>
                     </div>
                     <textarea
                       rows={9}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="w-full text-xs bg-slate-950 border border-slate-700 rounded-lg p-3 text-slate-200 focus:outline-none focus:border-blue-500 leading-relaxed font-sans resize-none"
+                      className="w-full p-3 text-[12px] leading-relaxed resize-none focus:outline-none"
+                      style={{
+                        backgroundColor: 'var(--bg-page)',
+                        color: 'var(--text-primary)',
+                        border: '1px solid var(--border-default)',
+                        borderRadius: 'var(--radius-sm)',
+                      }}
                     />
                   </div>
 
-                  {/* Güven Notu */}
-                  <div className="p-2.5 rounded-lg bg-blue-500/5 border border-blue-500/20 text-[11px] text-blue-300 flex items-center space-x-2">
-                    <Info className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span>Pist mesajı siz onaylamadan otomatik göndermez. Kopyalayıp dilediğiniz kanaldan iletebilirsiniz.</span>
-                  </div>
+                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    Pist mesajı siz onaylamadan otomatik göndermez. Kişi adı içermez; prototip taslağıdır.
+                  </p>
                 </div>
               )}
             </>
           )}
 
           {activeTab === 'showcase' && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1.5">
-                    <ShieldCheck className="h-4 w-4" />
-                    <span>{showcase.hygiene_badge}</span>
+            <div className="space-y-3.5 text-[12px]">
+              {/* İki Ayrı Eksen */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div
+                  className="p-3 space-y-1.5"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    Eksen 1 · Veri yeterliliği
                   </span>
-                  <span className="text-xs text-slate-400 flex items-center space-x-1">
-                    <Lock className="h-3 w-3 text-slate-500" />
-                    <span>Hassas nakit ömrü gizlendi</span>
-                  </span>
+                  <Pill variant={tierVariant}>{showcase.hygiene_tier}</Pill>
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed pt-1">
-                  {showcase.operational_continuity_note}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">Yasal & Vergisel Disiplin</span>
-                    <p className="text-xs font-semibold text-emerald-400 mt-1 flex items-center space-x-1.5">
-                      <Check className="h-3.5 w-3.5" />
-                      <span>Düzenli SGK ve Vergi Ödemeleri</span>
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                    <span className="text-[10px] font-bold uppercase text-slate-400">Nakit Döngüsü</span>
-                    <p className="text-xs font-semibold text-slate-200 mt-1">
-                      {showcase.revenue_trend_label}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400">
-                  {showcase.hidden_sensitive_note}
+                <div
+                  className="p-3 space-y-1.5"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    Eksen 2 · Doğrulama düzeyi
+                  </span>
+                  <Pill variant="warning">{showcase.verification_level}</Pill>
                 </div>
               </div>
+
+              {/* Şirket Kimliği Beyanı */}
+              {(showcase.company_title || showcase.tax_id_vkn) && (
+                <div
+                  className="p-3 flex items-start justify-between gap-2"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <div>
+                    <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {showcase.company_title || 'Ünvan belirtilmedi'}
+                    </div>
+                    {showcase.tax_id_vkn && (
+                      <div className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                        VKN: {showcase.tax_id_vkn}
+                      </div>
+                    )}
+                  </div>
+                  <Pill variant="neutral">{showcase.identity_verification_note}</Pill>
+                </div>
+              )}
+
+              {/* Ölçütler */}
+              <div
+                className="p-3.5 space-y-1.5"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  Seviye ölçütleri
+                </div>
+                <ul className="list-disc list-inside space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                  {showcase.tier_criteria.map((c, idx) => (
+                    <li key={idx}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Opsiyonel Baz Runway Bandı */}
+              <div
+                className="p-3 flex items-center justify-between gap-2"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <div>
+                  <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
+                    Opsiyonel baz runway bandı
+                  </span>
+                  <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {showcase.optional_runway_band || 'Gizli (paylaşılmadı)'}
+                  </span>
+                </div>
+                <Pill variant="neutral">
+                  <Lock className="h-3 w-3" strokeWidth={1.75} />
+                  <span>Ham runway gizli</span>
+                </Pill>
+              </div>
+
+              {/* HMAC İmza & Sunucu Doğrulaması */}
+              <div
+                className="p-3.5 space-y-2"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span style={{ color: 'var(--text-muted)' }}>İmza ({showcase.signature_alg})</span>
+                  <span className="font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>
+                    {showcase.signature.slice(0, 20)}...
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span style={{ color: 'var(--text-muted)' }}>Geçerlilik (14 gün)</span>
+                  <span className="tabular-nums font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {showcase.expires_at.slice(0, 10)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleVerifyOnServer}
+                  disabled={verifying}
+                  className="w-full py-1.5 text-[12px] font-medium transition-colors hover:bg-hoverbg"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-sm)',
+                  }}
+                >
+                  {verifying ? 'Sunucuda doğrulanıyor...' : 'Sunucuda imzayı ve süreyi doğrula'}
+                </button>
+                {verifyResult && (
+                  <div className="pt-1">
+                    <Pill variant={verifyResult.is_valid ? 'positive' : 'negative'} className="whitespace-normal text-left py-1.5 px-2.5 rounded-md">
+                      {verifyResult.status_label}
+                    </Pill>
+                  </div>
+                )}
+              </div>
+
+              {/* Sıfır-DB Paylaşım Butonları */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyShowcaseLink}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-opacity hover:opacity-90"
+                  style={{
+                    backgroundColor: 'var(--btn-primary-bg)',
+                    color: 'var(--btn-primary-text)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  {linkCopied ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                  <span>{linkCopied ? 'Link kopyalandı' : '#showcase linki kopyala'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPistJson}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[12px] font-medium transition-colors hover:bg-hoverbg"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  <span>.pist.json indir (yedek)</span>
+                </button>
+              </div>
+
+              <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                Taşıyıcı belge (Sıfır-DB): Link sunucuya kaydedilmez, iptal ve erişim logu yoktur. {showcase.solvency_disclaimer}
+              </p>
             </div>
           )}
         </div>
 
-        {/* Footer Butonları */}
-        <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
+        {/* Footer */}
+        <div
+          className="pt-3 flex items-center justify-between gap-2"
+          style={{ borderTop: '1px solid var(--border-default)' }}
+        >
           <button
+            type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            className="px-3.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-hoverbg"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-secondary)',
+              border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-control)',
+            }}
           >
             Kapat
           </button>
 
-          <button
-            onClick={handleCopy}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-blue-500 hover:bg-blue-400 text-slate-950 transition-all shadow-md active:scale-95"
-          >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            <span>{copied ? 'Mesaj Kopyalandı!' : 'Mesajı Kopyala'}</span>
-          </button>
+          {activeTab === 'message' && (
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90"
+              style={{
+                backgroundColor: 'var(--btn-primary-bg)',
+                color: 'var(--btn-primary-text)',
+                borderRadius: 'var(--radius-control)',
+              }}
+            >
+              {copied ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />}
+              <span>{copied ? 'Mesaj kopyalandı' : 'Mesajı kopyala'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -7,17 +7,36 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f0fdf4',
-          500: '#10b981',
-          600: '#059669',
-          900: '#064e3b',
+        page: 'var(--bg-page)',
+        sidebar: 'var(--bg-sidebar)',
+        surface: 'var(--bg-surface)',
+        subtle: 'var(--bg-subtle)',
+        hoverbg: 'var(--bg-hover)',
+        line: {
+          DEFAULT: 'var(--border-default)',
+          strong: 'var(--border-strong)',
+        },
+        txt: {
+          primary: 'var(--text-primary)',
+          secondary: 'var(--text-secondary)',
+          muted: 'var(--text-muted)',
+          inverse: 'var(--text-inverse)',
         },
       },
       fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
+      borderRadius: {
+        card: 'var(--radius-card)',
+        control: 'var(--radius-control)',
+      },
+      boxShadow: {
+        xs: 'var(--shadow-xs)',
+        sm: 'var(--shadow-sm)',
+        modal: 'var(--shadow-modal)',
       },
     },
   },
   plugins: [],
-}
+};
