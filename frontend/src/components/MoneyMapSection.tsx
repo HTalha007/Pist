@@ -57,6 +57,13 @@ const splitNote = (text: string): [string, string | null] => {
 
 const shortName = (name: string) => name.split('(')[0].trim();
 
+/** Liste girişinde hafif sıralı (35ms) animasyon */
+const staggered = (i: number, node: React.ReactElement) => (
+  <div key={node.key ?? i} className="pist-stagger" style={{ ['--i' as string]: i } as React.CSSProperties}>
+    {node}
+  </div>
+);
+
 export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
   moneyMap,
   metrics,
@@ -239,7 +246,7 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
             >
               <span>{isOpen ? 'Şartları gizle' : 'Maliyet ve şartlar'}</span>
               <ChevronDown
-                className="h-3.5 w-3.5 transition-transform duration-150"
+                className="h-3.5 w-3.5 pist-chevron"
                 style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
                 strokeWidth={1.75}
               />
@@ -247,9 +254,10 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
           </div>
         </div>
 
-        {isOpen && (
+        <div className="pist-collapse" data-open={isOpen} aria-hidden={!isOpen}>
+          <div>
           <div
-            className="px-4 py-3.5 space-y-2.5 text-[12px] pist-fade-in"
+            className="px-4 py-3.5 space-y-2.5 text-[12px]"
             style={{ backgroundColor: 'var(--bg-page)', borderTop: '1px solid var(--border-default)' }}
           >
             <p style={{ color: 'var(--text-secondary)' }}>{item.description}</p>
@@ -280,7 +288,8 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
               )}
             </div>
           </div>
-        )}
+          </div>
+        </div>
       </Card>
     );
   };
@@ -333,16 +342,17 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
             >
               <span>{isOpen ? 'Gizle' : 'Neden eşleşti?'}</span>
               <ChevronDown
-                className="h-3.5 w-3.5 transition-transform duration-150"
+                className="h-3.5 w-3.5 pist-chevron"
                 style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
                 strokeWidth={1.75}
               />
             </button>
           </div>
         </div>
-        {isOpen && (
+        <div className="pist-collapse" data-open={isOpen} aria-hidden={!isOpen}>
+          <div>
           <div
-            className="px-4 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12px] pist-fade-in"
+            className="px-4 py-3.5 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12px]"
             style={{ backgroundColor: 'var(--bg-page)', borderTop: '1px solid var(--border-default)' }}
           >
             <div>
@@ -355,7 +365,8 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
               <p className="text-[11px] mt-1" style={{ color: 'var(--text-muted)' }}>Hedef birim: {lead.contact_role_target}</p>
             </div>
           </div>
-        )}
+          </div>
+        </div>
       </Card>
     );
   };
@@ -458,7 +469,7 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
       />
 
       {activeTab === 'supports' ? (
-        <div className="space-y-3">
+        <div key={`supports-${filter}`} className="space-y-3 pist-crossfade">
           {/* Filtre çipleri */}
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Seçenek türü filtresi">
             {FILTERS.map((f) => {
@@ -495,7 +506,7 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
               <h3 className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                 Önerilen — açığınıza yetişenler
               </h3>
-              <div className="space-y-2">{recommendedList.map((s) => renderSupportCard(s, true))}</div>
+              <div className="space-y-2">{recommendedList.map((s, i) => staggered(i, renderSupportCard(s, true)))}</div>
             </section>
           )}
 
@@ -506,7 +517,9 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
                   Diğer seçenekler
                 </h3>
               )}
-              <div className="space-y-2">{otherList.map((s) => renderSupportCard(s, false))}</div>
+              <div className="space-y-2">
+                {otherList.map((s, i) => staggered(recommendedList.length + i, renderSupportCard(s, false)))}
+              </div>
             </section>
           )}
 
@@ -517,11 +530,11 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
           )}
         </div>
       ) : (
-        <div className="space-y-2">
+        <div key="corporates" className="space-y-2 pist-crossfade">
           <p className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
             Kamuya açık ihtiyaç sinyallerine göre ürününüzle örtüşen kurumlar. Satış ortalama 4–6 ay sürdüğü için ilk temasları şimdiden başlatın.
           </p>
-          {moneyMap.corporates.map((lead, i) => renderCorporateCard(lead, i))}
+          {moneyMap.corporates.map((lead, i) => staggered(i, renderCorporateCard(lead, i)))}
         </div>
       )}
 

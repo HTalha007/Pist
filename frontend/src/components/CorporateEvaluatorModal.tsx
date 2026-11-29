@@ -181,7 +181,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
         return (
           <div className="flex items-center gap-2 min-w-[180px]">
             <ChevronDown
-              className="h-3.5 w-3.5 flex-shrink-0 transition-transform duration-150"
+              className="h-3.5 w-3.5 flex-shrink-0 pist-chevron"
               style={{ color: 'var(--text-muted)', transform: isOpen ? 'none' : 'rotate(-90deg)' }}
               strokeWidth={1.75}
             />

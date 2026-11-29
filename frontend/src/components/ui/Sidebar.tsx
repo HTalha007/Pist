@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   Map,
@@ -36,71 +36,53 @@ const VIEW_GROUP: Record<NavView, string> = {
   directory: 'Kurum olarak',
 };
 
-export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
-  activeView,
-  onSelectView,
-  hasAnalyzed,
-  children,
-}) => {
-  const [mobileOpen, setMobileOpen] = useState(false);
+const NAV_GROUPS: { title: string; sub: string; items: { id: NavView; label: string; icon: LucideIcon }[] }[] = [
+  {
+    title: 'Startup olarak',
+    sub: 'Nakit durumu ve kaynaklar',
+    items: [
+      { id: 'cockpit', label: 'Kokpit', icon: LayoutDashboard },
+      { id: 'money-map', label: 'Para haritası', icon: Map },
+      { id: 'investor', label: 'Yatırımcı özeti', icon: FileText },
+    ],
+  },
+  {
+    title: 'Kurum olarak',
+    sub: 'Rapor doğrulama ve keşif',
+    items: [
+      { id: 'corporate-eval', label: 'Kurumsal değerlendirme', icon: ShieldCheck },
+      { id: 'directory', label: 'Startup dizini', icon: Compass },
+    ],
+  },
+];
 
-  const handleNavClick = (view: NavView) => {
-    onSelectView(view);
-    setMobileOpen(false);
-  };
+interface NavPanelProps {
+  activeView: NavView;
+  hasAnalyzed: boolean;
+  onNavigate: (view: NavView) => void;
+}
 
-  const renderNavItem = (
-    id: NavView,
-    label: string,
-    Icon: LucideIcon,
-    badge?: number | string,
-    disabled?: boolean
-  ) => {
-    const isActive = activeView === id;
-    return (
-      <button
-        key={id}
-        type="button"
-        disabled={disabled}
-        onClick={() => handleNavClick(id)}
-        aria-current={isActive ? 'page' : undefined}
-        title={disabled ? 'Önce Kokpit’te bir ekstre analiz edin' : undefined}
-        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] transition-colors duration-150 text-left hover:bg-hoverbg disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-        style={{
-          backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
-          color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
-          fontWeight: isActive ? 600 : 500,
-          border: isActive
-            ? '1px solid var(--border-default)'
-            : '1px solid transparent',
-          borderRadius: 'var(--radius-control)',
-          boxShadow: isActive ? 'var(--shadow-xs)' : 'none',
-        }}
-      >
-        <span className="flex items-center gap-2.5 min-w-0">
-          <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
-          <span className="truncate">{label}</span>
-        </span>
-        {badge !== undefined && badge !== 0 && (
-          <span
-            className="px-1.5 py-0.5 text-[11px] font-medium tabular-nums leading-none flex-shrink-0"
-            style={{
-              backgroundColor: 'var(--bg-subtle)',
-              color: 'var(--text-secondary)',
-              borderRadius: 'var(--radius-sm)',
-            }}
-          >
-            {badge}
-          </span>
-        )}
-      </button>
-    );
-  };
+/** Menü içeriği: seçili göstergesi öğeler arasında kayarak geçer (yalnızca transform). */
+const NavPanel: React.FC<NavPanelProps> = ({ activeView, hasAnalyzed, onNavigate }) => {
+  const navRef = useRef<HTMLElement | null>(null);
+  const itemRefs = useRef<Partial<Record<NavView, HTMLButtonElement | null>>>({});
+  const [indicator, setIndicator] = useState<{ y: number; h: number; ready: boolean }>({ y: 0, h: 0, ready: false });
 
-  const sidebarContent = (
+  const measure = useCallback(() => {
+    const el = itemRefs.current[activeView];
+    if (!el || !navRef.current) return;
+    setIndicator((prev) => ({ y: el.offsetTop, h: el.offsetHeight, ready: prev.ready || el.offsetHeight > 0 }));
+  }, [activeView]);
+
+  useLayoutEffect(measure, [measure]);
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure]);
+
+  return (
     <div className="flex flex-col h-full justify-between gap-4 p-3 select-none overflow-y-auto">
       <div className="space-y-5">
-        {/* Çalışma Alanı Kutusu */}
         <div
           className="px-3 py-2.5 flex items-center gap-2.5"
           style={{
@@ -112,160 +94,178 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
         >
           <div
             className="h-6 w-6 flex items-center justify-center text-[12px] font-bold flex-shrink-0"
-            style={{
-              backgroundColor: 'var(--btn-primary-bg)',
-              color: 'var(--btn-primary-text)',
-              borderRadius: 'var(--radius-sm)',
-            }}
+            style={{ backgroundColor: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 'var(--radius-sm)' }}
           >
             P
           </div>
           <div className="min-w-0">
-            <div
-              className="text-[13px] font-semibold leading-tight truncate"
-              style={{ color: 'var(--text-primary)' }}
-            >
+            <div className="text-[13px] font-semibold leading-tight truncate" style={{ color: 'var(--text-primary)' }}>
               Pist
             </div>
-            <div
-              className="text-[11px] leading-tight truncate mt-0.5"
-              style={{ color: 'var(--text-muted)' }}
-            >
+            <div className="text-[11px] leading-tight truncate mt-0.5" style={{ color: 'var(--text-muted)' }}>
               Nakit ve kaynak haritası
             </div>
           </div>
         </div>
 
-        {/* Rol bazlı menü grupları */}
-        <nav className="space-y-4" aria-label="Ana gezinme">
-          <div className="space-y-1">
-            <div className="px-2.5 pb-1">
-              <div className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                Startup olarak
+        <nav ref={navRef} className="relative space-y-4" aria-label="Ana gezinme">
+          {/* Kayan seçili göstergesi */}
+          <div
+            className="pist-indicator left-0 right-0 top-0"
+            aria-hidden="true"
+            style={{
+              height: indicator.h,
+              transform: `translateY(${indicator.y}px)`,
+              opacity: indicator.ready ? 1 : 0,
+              backgroundColor: 'var(--bg-surface)',
+              border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-control)',
+              boxShadow: 'var(--shadow-xs)',
+            }}
+          />
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <div className="px-2.5 pb-1">
+                <div className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                  {group.title}
+                </div>
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                  {group.sub}
+                </div>
               </div>
-              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                Nakit durumu ve kaynaklar
-              </div>
+              {group.items.map(({ id, label, icon: Icon }) => {
+                const isActive = activeView === id;
+                const disabled = id === 'investor' && !hasAnalyzed;
+                return (
+                  <button
+                    key={id}
+                    ref={(el) => {
+                      itemRefs.current[id] = el;
+                    }}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onNavigate(id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    title={disabled ? 'Önce Kokpit’te bir ekstre analiz edin' : undefined}
+                    className="relative z-[1] w-full flex items-center gap-2.5 px-2.5 py-2 text-[13px] text-left disabled:opacity-45 disabled:cursor-not-allowed"
+                    style={{
+                      backgroundColor: 'transparent',
+                      color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      fontWeight: isActive ? 600 : 500,
+                      border: '1px solid transparent',
+                      borderRadius: 'var(--radius-control)',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive && !disabled) e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
+                  >
+                    <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.75} />
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
             </div>
-            {renderNavItem('cockpit', 'Kokpit', LayoutDashboard)}
-            {renderNavItem('money-map', 'Para haritası', Map)}
-            {renderNavItem('investor', 'Yatırımcı özeti', FileText, undefined, !hasAnalyzed)}
-          </div>
-
-          <div className="space-y-1">
-            <div className="px-2.5 pb-1">
-              <div className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                Kurum olarak
-              </div>
-              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                Rapor doğrulama ve keşif
-              </div>
-            </div>
-            {renderNavItem('corporate-eval', 'Kurumsal değerlendirme', ShieldCheck)}
-            {renderNavItem('directory', 'Startup dizini', Compass)}
-          </div>
+          ))}
         </nav>
       </div>
 
-      {/* Alt not: tek satır */}
       <div
         className="pt-3 px-2.5 text-[11px] leading-snug flex items-start gap-1.5"
-        style={{
-          borderTop: '1px solid var(--border-default)',
-          color: 'var(--text-muted)',
-        }}
+        style={{ borderTop: '1px solid var(--border-default)', color: 'var(--text-muted)' }}
       >
         <Lock className="h-3 w-3 mt-0.5 flex-shrink-0" strokeWidth={1.75} />
         <span>Veriler kaydedilmez · Finansal tavsiye değildir</span>
       </div>
     </div>
   );
+};
+
+export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ activeView, onSelectView, hasAnalyzed, children }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileClosing, setMobileClosing] = useState(false);
+  const supportsViewTransition = typeof document !== 'undefined' && 'startViewTransition' in document;
+
+  const closeMobile = () => {
+    setMobileClosing(true);
+    window.setTimeout(() => {
+      setMobileOpen(false);
+      setMobileClosing(false);
+    }, 200);
+  };
+
+  const handleNavigate = (view: NavView) => {
+    onSelectView(view);
+    if (mobileOpen) closeMobile();
+  };
 
   return (
-    <div
-      className="min-h-screen flex"
-      style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
-    >
-      {/* Masaüstü Sabit Sol Sidebar (232px) */}
+    <div className="min-h-screen flex" style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+      {/* Masaüstü sabit sol menü */}
       <aside
         className="hidden lg:block flex-shrink-0 sticky top-0 h-screen no-print"
-        style={{
-          width: 'var(--sidebar-width)',
-          backgroundColor: 'var(--bg-sidebar)',
-          borderRight: '1px solid var(--border-default)',
-        }}
+        style={{ width: 'var(--sidebar-width)', backgroundColor: 'var(--bg-sidebar)', borderRight: '1px solid var(--border-default)' }}
       >
-        {sidebarContent}
+        <NavPanel activeView={activeView} hasAnalyzed={hasAnalyzed} onNavigate={handleNavigate} />
       </aside>
 
-      {/* Mobil Çekmece Sidebar */}
+      {/* Mobil çekmece menü: giriş/çıkış animasyonlu */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
           <div
-            className="fixed inset-0"
+            className="fixed inset-0 pist-backdrop"
+            data-closing={mobileClosing}
             style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMobile}
           />
           <aside
-            className="relative w-64 max-w-[80vw] h-full z-10 flex flex-col"
-            style={{
-              backgroundColor: 'var(--bg-sidebar)',
-              borderRight: '1px solid var(--border-default)',
-              boxShadow: 'var(--shadow-modal)',
-            }}
+            className="relative w-64 max-w-[80vw] h-full z-10 flex flex-col pist-drawer-left"
+            data-closing={mobileClosing}
+            style={{ backgroundColor: 'var(--bg-sidebar)', borderRight: '1px solid var(--border-default)', boxShadow: 'var(--shadow-modal)' }}
           >
             <div className="flex justify-end p-2">
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
-                className="p-1.5 rounded-md"
+                onClick={closeMobile}
+                className="p-1.5 rounded-md hover:bg-hoverbg"
                 style={{ color: 'var(--text-secondary)' }}
                 aria-label="Menüyü kapat"
               >
                 <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto">{sidebarContent}</div>
+            <div className="flex-1 overflow-y-auto">
+              <NavPanel activeView={activeView} hasAnalyzed={hasAnalyzed} onNavigate={handleNavigate} />
+            </div>
           </aside>
         </div>
       )}
 
-      {/* Sağ Ana İçerik Sütunu */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* İnce Üst Breadcrumb Barı (Sticky 52px — içerikle asla çakışmaz) */}
         <header
           className="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-6 no-print"
-          style={{
-            height: 'var(--topbar-height)',
-            backgroundColor: 'var(--bg-surface)',
-            borderBottom: '1px solid var(--border-default)',
-          }}
+          style={{ height: 'var(--topbar-height)', backgroundColor: 'var(--bg-surface)', borderBottom: '1px solid var(--border-default)' }}
         >
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-1.5 rounded-md transition-colors hover:bg-hoverbg"
+              className="lg:hidden p-1.5 rounded-md hover:bg-hoverbg"
               style={{ color: 'var(--text-secondary)' }}
               aria-label="Menüyü aç"
             >
               <PanelLeft className="h-4 w-4" strokeWidth={1.75} />
             </button>
-            <PanelLeft
-              className="hidden lg:block h-4 w-4 flex-shrink-0"
-              style={{ color: 'var(--text-muted)' }}
-              strokeWidth={1.75}
-            />
-            <span
-              className="h-4 w-px flex-shrink-0"
-              style={{ backgroundColor: 'var(--border-default)' }}
-            />
+            <PanelLeft className="hidden lg:block h-4 w-4 flex-shrink-0" style={{ color: 'var(--text-muted)' }} strokeWidth={1.75} />
+            <span className="h-4 w-px flex-shrink-0" style={{ backgroundColor: 'var(--border-default)' }} />
             <nav aria-label="Konum" className="flex items-center gap-1.5 min-w-0 text-[13px]">
               <span className="hidden sm:inline truncate" style={{ color: 'var(--text-muted)' }}>
                 {VIEW_GROUP[activeView]}
               </span>
               <span className="hidden sm:inline" style={{ color: 'var(--text-muted)' }}>/</span>
-              <span className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+              <span key={activeView} className="font-medium truncate pist-crossfade" style={{ color: 'var(--text-primary)' }}>
                 {VIEW_LABELS[activeView]}
               </span>
             </nav>
@@ -281,9 +281,14 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
           </div>
         </header>
 
-        {/* Ana Çalışma Alanı */}
-        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
-          {children}
+        {/* İçerik alanı: sayfa geçişinde yalnızca bu alan hareket eder */}
+        <main
+          className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 sm:py-6"
+          style={{ viewTransitionName: 'pist-main' } as React.CSSProperties}
+        >
+          <div key={activeView} className={supportsViewTransition ? undefined : 'pist-enter'}>
+            {children}
+          </div>
         </main>
       </div>
     </div>

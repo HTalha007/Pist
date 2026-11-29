@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue } from 'react';
+import { flushSync } from 'react-dom';
 import { SidebarLayout, NavView } from './components/ui';
 import { DiagnosisSection } from './components/DiagnosisSection';
 import { MoneyMapSection } from './components/MoneyMapSection';
@@ -25,7 +26,26 @@ import { NORMAL_KEY, allScenarioKeys, scenarioKey, scenariosFromKey } from './ut
 type ScenarioCache = Record<string, AnalyzeResponse>;
 
 export const App: React.FC = () => {
-  const [activeView, setActiveView] = useState<NavView>('cockpit');
+  const [activeView, setActiveViewRaw] = useState<NavView>('cockpit');
+
+  /** Sayfa geçişi: View Transitions API (yalnızca içerik alanı), yoksa CSS giriş animasyonu. */
+  const setActiveView = useCallback((view: NavView) => {
+    type VT = { finished?: Promise<void>; ready?: Promise<void>; updateCallbackDone?: Promise<void> };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (doc.startViewTransition && !reduced) {
+      const vt = doc.startViewTransition(() => {
+        flushSync(() => setActiveViewRaw(view));
+      });
+      // Art arda hızlı gezinmede tarayıcı önceki geçişi atlar; bu beklenen bir durumdur, sessizce yut.
+      const ignore = () => {};
+      vt?.finished?.catch(ignore);
+      vt?.ready?.catch(ignore);
+      vt?.updateCallbackDone?.catch(ignore);
+    } else {
+      setActiveViewRaw(view);
+    }
+  }, []);
 
   // Giriş durumları
   const [csvText, setCsvText] = useState<string>('');

@@ -142,6 +142,20 @@ button:disabled {
   from { opacity: 1; transform: none; }
   to { opacity: 0; transform: translateX(28px); }
 }
+.pist-drawer-left {
+  animation: pist-drawer-left-in var(--dur-slow) var(--ease-out) both;
+}
+.pist-drawer-left[data-closing='true'] {
+  animation: pist-drawer-left-out var(--dur-base) var(--ease-in) both;
+}
+@keyframes pist-drawer-left-in {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pist-drawer-left-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(-28px); }
+}
 @keyframes pist-fade-out {
   from { opacity: 1; }
   to { opacity: 0; }
