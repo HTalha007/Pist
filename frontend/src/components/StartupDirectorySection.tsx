@@ -114,6 +114,9 @@ export const StartupDirectorySection: React.FC<StartupDirectorySectionProps> = (
   const [publishSector, setPublishSector] = useState<string>('B2B AI SaaS');
   const [publishOneLiner, setPublishOneLiner] = useState<string>(productDescription || '');
   const [allowTierC, setAllowTierC] = useState<boolean>(false);
+  // VKN kişisel veri olabilir; herkese açık dizinde yalnızca kurucunun açık onayıyla görünür
+  const [shareVkn, setShareVkn] = useState<boolean>(false);
+  const showcaseHasVkn = Boolean(currentShowcase?.tax_id_vkn?.trim());
   const [publishFeedback, setPublishFeedback] = useState<{
     type: 'success' | 'locked' | 'error';
     text: string;
@@ -132,6 +135,11 @@ export const StartupDirectorySection: React.FC<StartupDirectorySectionProps> = (
     type: 'success' | 'locked' | 'error';
     text: string;
   } | null>(null);
+
+  // Yeni bir vitrin üretildiğinde (imza değişince) VKN onayı sıfırlanır
+  useEffect(() => {
+    setShareVkn(false);
+  }, [currentShowcase?.signature]);
 
   useEffect(() => {
     if (productDescription && !publishOneLiner) {
@@ -182,6 +190,7 @@ export const StartupDirectorySection: React.FC<StartupDirectorySectionProps> = (
             publishOneLiner.trim() ||
             'B2B e-ticaret ve operasyon süreçleri için yapay zekâ destekli yazılım.',
           allow_tier_c_visibility: allowTierC,
+          share_vkn_in_directory: showcaseHasVkn && shareVkn,
         },
         founderPlan
       );
@@ -509,7 +518,7 @@ export const StartupDirectorySection: React.FC<StartupDirectorySectionProps> = (
             <div className="md:col-span-3 flex justify-end">
               <button
                 type="button"
-                disabled={publishing}
+                disabled={publishing || (showcaseHasVkn && !shareVkn)}
                 onClick={handlePublish}
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90 disabled:opacity-50"
                 style={{
@@ -539,6 +548,27 @@ export const StartupDirectorySection: React.FC<StartupDirectorySectionProps> = (
                 Seviye C profilimin açık onayımla dizinde görünür olmasını kabul ediyorum (varsayılan gizlidir).
               </span>
             </label>
+          )}
+
+          {showcaseHasVkn && (
+            <div className="space-y-1">
+              <label className="flex items-start gap-2 text-[11px] cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={shareVkn}
+                  onChange={(e) => setShareVkn(e.target.checked)}
+                />
+                <span>
+                  Vitrinimdeki VKN'nin ({currentShowcase.tax_id_vkn}) herkese açık Startup Dizini'nde görünmesine açıkça onay veriyorum.
+                </span>
+              </label>
+              {!shareVkn && (
+                <p className="text-[11px] pl-5" style={{ color: 'var(--text-muted)' }}>
+                  VKN'yi paylaşmak istemiyorsanız Kokpit'te VKN alanını boş bırakıp analizi yeniden çalıştırın; yeni vitrin VKN'siz imzalanır.
+                </p>
+              )}
+            </div>
           )}
 
           {publishFeedback && (

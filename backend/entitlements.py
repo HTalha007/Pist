@@ -3,6 +3,8 @@ Pist — Sunucu Taraflı Yetki (Entitlements) ve Plan Kataloğu (Faz A).
 
 Kurallar (DEC-12):
 - Yetki kontrolü daima sunucuda yapılır; arayüzdeki kilit yalnızca görseldir.
+- Faz A sınırı: plan, istemcinin gönderdiği X-Pist-Plan başlığından okunur (kimlik doğrulama yok);
+  bu bir üyelik önizlemesidir, güvenlik sınırı değildir. Kimlik ve abonelik doğrulaması Faz B'dedir.
 - Mevcut çalışan kurucu teşhisi, Para Haritası ve KVKK kilitli destek başvuru paketleri
   ücretsiz katmanda kalır.
 - Destek/finansman sıralaması abonelik planından ve ticari ilişkiden %100 bağımsızdır (K9).
@@ -86,7 +88,11 @@ def get_plan_catalog() -> Dict[str, Any]:
         "pricing_is_placeholder": True,
         "pilot_free_corporate_access": pilot_active,
         "ranking_independent_of_plan": is_ranking_independent_of_plan(),
-        "phase_note": "Faz A (Yarışma Demosu): Sunucu taraflı yetki kontrolü gerçektir; gerçek ödeme ve e-posta hesabı Faz B kapsamındadır.",
+        "phase_note": (
+            "Faz A (Yarışma Demosu): Yetki kuralları sunucuda uygulanır, ancak plan istemcinin X-Pist-Plan "
+            "başlığıyla seçilen bir üyelik önizlemesidir (kimlik doğrulama yoktur). Hesap girişi, gerçek "
+            "abonelik doğrulaması ve ödeme Faz B kapsamındadır."
+        ),
         "plans": {
             "founder_free": {
                 "id": "founder_free",

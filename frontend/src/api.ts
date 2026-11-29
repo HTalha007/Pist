@@ -105,6 +105,18 @@ export async function fetchApplicationPackage(
   return res.json();
 }
 
+// FastAPI 422 yanıtlarında `detail` bir dizi olur; kullanıcıya okunur tek bir metin döndür.
+function readErrorDetail(err: any, fallback: string): string {
+  const detail = err?.detail;
+  if (typeof detail === 'string' && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const fields = detail.map((d: any) => (Array.isArray(d?.loc) ? d.loc[d.loc.length - 1] : '')).filter(Boolean);
+    if (fields.includes('contact_email')) return 'Lütfen geçerli bir e-posta adresi girin.';
+    return fields.length ? `Lütfen şu alanları kontrol edin: ${fields.join(', ')}.` : fallback;
+  }
+  return fallback;
+}
+
 export class EntitlementError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -146,6 +158,7 @@ export async function publishToDirectory(
     sector: string;
     product_one_liner: string;
     allow_tier_c_visibility: boolean;
+    share_vkn_in_directory?: boolean;
   },
   plan: PlanId
 ): Promise<DirectoryPublishResponse> {
@@ -159,7 +172,7 @@ export async function publishToDirectory(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Yayınlama yetkisi reddedildi' }));
-    throw new EntitlementError(err.detail || 'Yayınlama başarısız', res.status);
+    throw new EntitlementError(readErrorDetail(err, 'Yayınlama başarısız'), res.status);
   }
   return res.json();
 }
@@ -183,7 +196,7 @@ export async function requestDirectoryContact(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'İletişim talebi yetkisi reddedildi' }));
-    throw new EntitlementError(err.detail || 'İletişim talebi gönderilemedi', res.status);
+    throw new EntitlementError(readErrorDetail(err, 'İletişim talebi gönderilemedi'), res.status);
   }
   return res.json();
 }

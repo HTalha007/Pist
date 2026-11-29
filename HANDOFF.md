@@ -4,7 +4,7 @@
 - **Devralan Rol:** Kişi 1 (`backend/data/corporates.json` final teslimi) veya Kişi 3 (son yayın hazırlığı)
 - **Aktif Aşama / Durum:** Faz A (Güven Dili K8, Sıralama Bağımsızlığı K9, Sıfır-Ham-Veri Opt-in Startup Dizini K1/K2/K5, Yetki Katmanı K4) + Demo Hazırlık UI Denetimi & Para Haritası Yeniden Tasarımı (Tamamlandı)
 - **Branch & Commit Durumu:** `main` | `v1.3` (`0ed5c4f`) üzerine Faz A ve Demo UI değişiklikleri (2026-11-29) — 5 görünümlü Sidebar çalışma alanı, 11 API uç noktası, HMAC doğrulayıcı ve Kişi 2 AI Pipeline entegrasyonu
-- **Mevcut VERIFY Durumu:** **YEŞİL** (`.\scripts\verify.ps1`, `python backend/test_directory_entitlements.py` ve `python backend/test_ai_service.py` hatasız geçiyor).
+- **Mevcut VERIFY Durumu:** **YEŞİL** (`.\scripts\verify.ps1` — artık `test_directory_entitlements.py` 13/13 dahil — ve `python backend/test_ai_service.py` hatasız geçiyor).
 
 ---
 
@@ -34,5 +34,5 @@
 ---
 
 ## Sıradaki Somut Adım
-1. `powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1`, `python backend/test_directory_entitlements.py` ve `python backend/test_ai_service.py` komutlarıyla tüm kapıların yeşil olduğunu doğrula.
+1. `powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1` (motor, API, dizin/yetki, frontend build) ve `python backend/test_ai_service.py` komutlarıyla tüm kapıların yeşil olduğunu doğrula.
 2. Yayın öncesi son aşamada Kişi 1'in doğrulanmış kamuya açık kaynak alanlarını içeren `backend/data/corporates.json` dosyasını repoya ekleyip kurumsal radarı güncelle.

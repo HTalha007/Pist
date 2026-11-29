@@ -417,6 +417,10 @@ class DirectoryPublishRequest(BaseModel):
         default=False,
         description="Seviye C profilinin kurucunun açık tercihiyle dizinde listelenmesine izin ver",
     )
+    share_vkn_in_directory: bool = Field(
+        default=False,
+        description="Vitrin VKN içeriyorsa VKN'nin herkese açık dizinde görünmesine kurucunun açık onayı",
+    )
 
 
 class DirectoryPublishResponse(BaseModel):
@@ -427,7 +431,13 @@ class DirectoryPublishResponse(BaseModel):
 
 class DirectoryContactRequest(BaseModel):
     corporate_name: str = Field(..., min_length=2, max_length=120)
-    contact_email: str = Field(..., min_length=4, max_length=120)
+    contact_email: str = Field(
+        ...,
+        min_length=6,
+        max_length=120,
+        pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$",
+        description="Kurumsal iletişim e-postası (biçim denetimli)",
+    )
     message: str = Field(..., min_length=5, max_length=600)
 
 

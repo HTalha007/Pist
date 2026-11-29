@@ -32,6 +32,7 @@ from schemas import (
 from engine import run_financial_engine, verify_showcase_package, get_signing_key
 from entitlements import check_entitlement, get_plan_catalog, normalize_plan
 from directory import (
+    DirectoryCapacityError,
     list_directory_profiles,
     publish_directory_profile,
     get_directory_profile_by_id,
@@ -566,19 +567,25 @@ def publish_to_directory(
 ):
     """
     Kurucunun HMAC-SHA256 imzalı Kurumsal Vitrin paketini bellek içi dizine opt-in yayınlar.
-    Sunucu taraflı yetki kapısı: founder_free -> 403, founder_pro -> 200.
+    Yetki kapısı: founder_free -> 403, founder_pro -> 200.
+    Faz A notu: plan istemcinin X-Pist-Plan başlığından okunur (demo üyelik önizlemesi);
+    kimlik doğrulama ve gerçek abonelik kontrolü Faz B kapsamındadır.
     """
     plan = normalize_plan(x_pist_plan, default_plan="founder_free")
     allowed, reason, _ = check_entitlement(plan, "directory_publish")
     if not allowed:
         raise HTTPException(status_code=403, detail=reason)
 
-    profile, error_msg = publish_directory_profile(
-        showcase=req.showcase,
-        sector=req.sector,
-        product_one_liner=req.product_one_liner,
-        allow_tier_c_visibility=req.allow_tier_c_visibility,
-    )
+    try:
+        profile, error_msg = publish_directory_profile(
+            showcase=req.showcase,
+            sector=req.sector,
+            product_one_liner=req.product_one_liner,
+            allow_tier_c_visibility=req.allow_tier_c_visibility,
+            share_vkn_in_directory=req.share_vkn_in_directory,
+        )
+    except DirectoryCapacityError as exc:
+        raise HTTPException(status_code=429, detail=str(exc))
     if error_msg or profile is None:
         raise HTTPException(status_code=400, detail=error_msg or "Vitrin profili yayınlanamadı.")
 
@@ -593,7 +600,8 @@ def request_directory_contact(
 ):
     """
     Kurumsal alıcının dizindeki bir startup ile doğrudan iletişim / pilot talebi başlatması.
-    Sunucu taraflı yetki kapısı: corporate_free -> 403 (PIST_PILOT_FREE_CORPORATE_ACCESS açık değilse), corporate_pro -> 200.
+    Yetki kapısı: corporate_free -> 403 (PIST_PILOT_FREE_CORPORATE_ACCESS açık değilse), corporate_pro -> 200.
+    Faz A notu: plan istemcinin X-Pist-Plan başlığından okunur; kimlik doğrulama Faz B kapsamındadır.
     """
     plan = normalize_plan(x_pist_plan, default_plan="corporate_free")
     allowed, reason, pilot_used = check_entitlement(plan, "directory_contact_request")

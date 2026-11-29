@@ -123,6 +123,8 @@ async def main():
             "sector": "B2B AI SaaS",
             "product_one_liner": "Kurumsal doküman akışlarını otomatize eden AI motoru.",
             "allow_tier_c_visibility": False,
+            # Vitrin VKN içerdiği için kurucunun açık VKN paylaşım onayı gerekir (bkz. Test 10)
+            "share_vkn_in_directory": True,
         }
         res_pub_free = await client.post(
             "/api/directory/publish",
@@ -220,6 +222,152 @@ async def main():
         res_ver = await client.post("/api/showcase/verify", json={"showcase": sample_showcase})
         assert res_ver.status_code == 200 and res_ver.json()["is_valid"] is True
         print("[TEST 8] Regresyon (başvuru paketi ücretsiz + KVKK kilitli + örnek vitrin HMAC geçerli) -> GEÇTİ")
+
+        import directory as directory_module
+
+        async def _signed_showcase(company_title, vkn=None):
+            res = await client.post(
+                "/api/analyze",
+                json={
+                    "csv_text": BUILTIN_DEMO_CSV,
+                    "product_description": "B2B AI SaaS",
+                    "expected_receivable_amount": 0.0,
+                    "expected_receivable_date": None,
+                    "extra_cash": 0.0,
+                    "company_title": company_title,
+                    "tax_id_vkn": vkn,
+                },
+            )
+            assert res.status_code == 200
+            return res.json()["corporate_showcase"]
+
+        # Test 9: Aynı vitrin tekrar yayınlandığında profil kimliği korunmalı (paylaşılan id kırılmamalı)
+        res_repub = await client.post(
+            "/api/directory/publish",
+            json={**pub_payload, "product_one_liner": "Güncellenmiş tek satırlık ürün özeti."},
+            headers={"X-Pist-Plan": "founder_pro"},
+        )
+        assert res_repub.status_code == 200, res_repub.text
+        assert res_repub.json()["profile"]["id"] == published_id, (
+            f"Tekrar yayında id değişmemeli: {published_id} -> {res_repub.json()['profile']['id']}"
+        )
+        live_same_sig = [
+            p for p in (await client.get("/api/directory")).json()["profiles"]
+            if p["signature"] == valid_showcase["signature"]
+        ]
+        assert len(live_same_sig) == 1, "Aynı imza için dizinde tek kayıt olmalı"
+        assert live_same_sig[0]["product_one_liner"] == "Güncellenmiş tek satırlık ürün özeti."
+        res_old_id = await client.post(
+            f"/api/directory/{published_id}/contact-request",
+            json={
+                "corporate_name": "Örnek Holding İnovasyon",
+                "contact_email": "inovasyon@ornekholding.com.tr",
+                "message": "Tekrar yayından sonra aynı id ile talep.",
+            },
+            headers={"X-Pist-Plan": "corporate_pro"},
+        )
+        assert res_old_id.status_code == 200, f"Paylaşılan id tekrar yayından sonra çalışmalı: {res_old_id.status_code}"
+        print("[TEST 9] Tekrar yayında profil kimliği korunuyor -> GEÇTİ")
+
+        # Test 10: VKN herkese açık dizine yalnızca kurucunun açık onayıyla girer
+        vkn_showcase = await _signed_showcase("VKN Onay Test A.Ş.", "5554443332")
+        res_vkn_no = await client.post(
+            "/api/directory/publish",
+            json={
+                "showcase": vkn_showcase,
+                "sector": "B2B AI SaaS",
+                "product_one_liner": "VKN onay testi ürünü.",
+            },
+            headers={"X-Pist-Plan": "founder_pro"},
+        )
+        assert res_vkn_no.status_code == 400, f"VKN onaysız yayın 400 dönmeliydi, gelen: {res_vkn_no.status_code}"
+        listed = (await client.get("/api/directory")).json()["profiles"]
+        assert not any(p["showcase"].get("tax_id_vkn") == "5554443332" for p in listed), "Onaysız VKN dizine girmemeli!"
+
+        res_vkn_yes = await client.post(
+            "/api/directory/publish",
+            json={
+                "showcase": vkn_showcase,
+                "sector": "B2B AI SaaS",
+                "product_one_liner": "VKN onay testi ürünü.",
+                "share_vkn_in_directory": True,
+            },
+            headers={"X-Pist-Plan": "founder_pro"},
+        )
+        assert res_vkn_yes.status_code == 200, res_vkn_yes.text
+
+        no_vkn_showcase = await _signed_showcase("VKN'siz Test A.Ş.", None)
+        res_no_vkn = await client.post(
+            "/api/directory/publish",
+            json={"showcase": no_vkn_showcase, "sector": "B2B AI SaaS", "product_one_liner": "VKN'siz vitrin ürünü."},
+            headers={"X-Pist-Plan": "founder_pro"},
+        )
+        assert res_no_vkn.status_code == 200, "VKN içermeyen vitrin onay gerektirmeden yayınlanabilmeli"
+
+        samples_with_vkn = [p["id"] for p in listed if p["is_sample"] and p["showcase"].get("tax_id_vkn")]
+        assert not samples_with_vkn, f"Örnek profiller VKN taşımamalı: {samples_with_vkn}"
+        print("[TEST 10] VKN yalnızca açık onayla dizinde (onaysız=400, onaylı=200, VKN'siz=200, örnekler VKN'siz) -> GEÇTİ")
+
+        # Test 11: İletişim talebinde geçersiz e-posta reddedilmeli
+        res_bad_mail = await client.post(
+            f"/api/directory/{published_id}/contact-request",
+            json={"corporate_name": "Örnek Kurum", "contact_email": "bu-bir-email-degil", "message": "Pilot talebi."},
+            headers={"X-Pist-Plan": "corporate_pro"},
+        )
+        assert res_bad_mail.status_code == 422, f"Geçersiz e-posta 422 dönmeliydi, gelen: {res_bad_mail.status_code}"
+        print("[TEST 11] Geçersiz e-posta 422 -> GEÇTİ")
+
+        # Test 12: Bellek içi dizin kapasitesi sınırlı; süresi dolan canlı kayıtlar yayında temizlenir
+        assert hasattr(directory_module, "MAX_LIVE_PROFILES"), "directory.MAX_LIVE_PROFILES sınırı tanımlı olmalı"
+        old_cap = directory_module.MAX_LIVE_PROFILES
+        store = directory_module._DIRECTORY_STORE
+        store_backup = list(store)
+        try:
+            # Süresi dolmuş sahte bir canlı kayıt ekle: yayında temizlenmeli
+            expired_live = copy.deepcopy(store[-1])
+            expired_live.id = "dir_live_expired_qa"
+            expired_live.is_sample = False
+            expired_live.signature = "expired-qa-signature"
+            expired_live.expires_at = "2000-01-01T00:00:00+00:00"
+            store.append(expired_live)
+
+            live_now = sum(1 for p in store if not p.is_sample and not directory_module._is_expired(p.expires_at))
+            directory_module.MAX_LIVE_PROFILES = live_now + 1
+
+            cap_a = await _signed_showcase("Kapasite A A.Ş.")
+            res_cap_a = await client.post(
+                "/api/directory/publish",
+                json={"showcase": cap_a, "sector": "B2B AI SaaS", "product_one_liner": "Kapasite testi A."},
+                headers={"X-Pist-Plan": "founder_pro"},
+            )
+            assert res_cap_a.status_code == 200, res_cap_a.text
+            assert all(p.id != "dir_live_expired_qa" for p in store), "Süresi dolan canlı kayıt yayında temizlenmeli"
+
+            cap_b = await _signed_showcase("Kapasite B A.Ş.")
+            res_cap_b = await client.post(
+                "/api/directory/publish",
+                json={"showcase": cap_b, "sector": "B2B AI SaaS", "product_one_liner": "Kapasite testi B."},
+                headers={"X-Pist-Plan": "founder_pro"},
+            )
+            assert res_cap_b.status_code == 429, f"Kapasite dolunca 429 dönmeliydi, gelen: {res_cap_b.status_code}"
+
+            # Kapasite doluyken mevcut bir kaydın güncellenmesi engellenmemeli
+            res_cap_update = await client.post(
+                "/api/directory/publish",
+                json={"showcase": cap_a, "sector": "B2B AI SaaS", "product_one_liner": "Kapasite testi A güncel."},
+                headers={"X-Pist-Plan": "founder_pro"},
+            )
+            assert res_cap_update.status_code == 200, "Kapasite doluyken mevcut kayıt güncellenebilmeli"
+        finally:
+            directory_module.MAX_LIVE_PROFILES = old_cap
+            store[:] = store_backup
+        print("[TEST 12] Dizin kapasite sınırı (süresi dolan temizlenir, dolu=429, güncelleme serbest) -> GEÇTİ")
+
+        # Test 13: Plan kataloğu Faz A yetki sınırını dürüstçe açıklamalı (kimlik doğrulama Faz B)
+        phase_note = (await client.get("/api/plans")).json()["phase_note"]
+        assert "gerçektir" not in phase_note, "Faz A'da plan istemci başlığıyla seçildiğinden 'gerçektir' iddiası olmamalı"
+        assert "X-Pist-Plan" in phase_note and "Faz B" in phase_note, phase_note
+        print("[TEST 13] Plan kataloğu yetki sınırı açıklaması dürüst -> GEÇTİ")
 
     print("\n=== TÜM FAZ A DİZİN, GİZLİLİK VE YETKİ TESTLERİ %100 GEÇTİ! ===")
 

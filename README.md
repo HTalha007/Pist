@@ -24,7 +24,7 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
 3. **Startup Dizini — Sıfır-Ham-Veri Opt-in Keşif Katmanı (5. Görünüm):**
    - Üyeliksiz ve ücretsiz gezilebilir, bellek içi (`backend/directory.py`) startup keşif dizini; başlangıçta gerçek HMAC imzalı kurgusal `ÖRNEK VERİ` profilleriyle gelir.
    - **Gizlilik Kalkanı (`DEC-12`):** Ham CSV, `runway_months`, `cash_gap_amount`, net burn ve kasa bakiyesi asla dizine girmez (`extra="forbid"`). `Seviye C` varsayılan gizlidir, süresi dolmuş profiller otomatik kalkar, seviye geçmişi tutulmaz.
-   - **Sunucu Taraflı Yetki Katmanı (`backend/entitlements.py`):** Dizin yayını (`POST /api/directory/publish`) ve kurumsal iletişim/pilot talebi (`POST /api/directory/{profile_id}/contact-request`) sunucu tarafında `403/200` yetki kapısıyla korunur; temel teşhis, Para Haritası ve KVKK kilitli destek başvuru paketleri kurucular için ücretsiz kalır.
+   - **Sunucu Taraflı Yetki Katmanı (`backend/entitlements.py`):** Dizin yayını (`POST /api/directory/publish`) ve kurumsal iletişim/pilot talebi (`POST /api/directory/{profile_id}/contact-request`) sunucu tarafında `403/200` yetki kapısıyla korunur; temel teşhis, Para Haritası ve KVKK kilitli destek başvuru paketleri kurucular için ücretsiz kalır. **Faz A sınırı:** plan, istemcinin `X-Pist-Plan` başlığıyla seçilen bir üyelik önizlemesidir; kimlik doğrulama olmadığı için bu kapı bir güvenlik sınırı değil, iş modeli gösterimidir (hesap ve abonelik doğrulaması Faz B).
 
 4. **Aksiyona Geç Çekmeceleri:**
    - **Destek / Başvuru Paketi Çekmecesi:** Canlı finansal özetle doldurulan başvuru paketi; Banka Köprü Kredisi için KVKK açık rıza onay kutusu işaretlenmeden kopyalanamaz (paket yüklenirken de kopyalama kilitlidir).

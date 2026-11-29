@@ -1,5 +1,5 @@
 # Pist Single-Line Verification Script (dev-workflow VERIFY Gate)
-# Runs deterministic engine tests, async API tests, and frontend production build.
+# Runs deterministic engine tests, async API tests, Faz A directory/entitlement tests, and frontend production build.
 $ErrorActionPreference = "Stop"
 
 # Python yorumlayicisi: once $env:PIST_PYTHON, sonra varsayilan Python 3.13 kurulum yolu, en son PATH'teki python.
@@ -10,21 +10,28 @@ if (-not $Python) {
 }
 Write-Host ">>> Python: $Python" -ForegroundColor DarkGray
 
-Write-Host ">>> [1/3] Calistiriliyor: Deterministik Finans Motoru Testleri..." -ForegroundColor Cyan
+Write-Host ">>> [1/4] Calistiriliyor: Deterministik Finans Motoru Testleri..." -ForegroundColor Cyan
 & $Python backend/test_engine.py
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Motor testleri basarisiz oldu!"
     exit 1
 }
 
-Write-Host "`n>>> [2/3] Calistiriliyor: FastAPI Asenkron Endpoint Testleri..." -ForegroundColor Cyan
+Write-Host "`n>>> [2/4] Calistiriliyor: FastAPI Asenkron Endpoint Testleri..." -ForegroundColor Cyan
 & $Python backend/test_api_async.py
 if ($LASTEXITCODE -ne 0) {
     Write-Error "API endpoint testleri basarisiz oldu!"
     exit 1
 }
 
-Write-Host "`n>>> [3/3] Calistiriliyor: Frontend TypeScript & Vite Uretim Derlemesi..." -ForegroundColor Cyan
+Write-Host "`n>>> [3/4] Calistiriliyor: Faz A Dizin, Gizlilik ve Yetki Testleri (AC-11 / AC-12)..." -ForegroundColor Cyan
+& $Python backend/test_directory_entitlements.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Dizin ve yetki testleri basarisiz oldu!"
+    exit 1
+}
+
+Write-Host "`n>>> [4/4] Calistiriliyor: Frontend TypeScript & Vite Uretim Derlemesi..." -ForegroundColor Cyan
 npm --prefix frontend run build
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Frontend build basarisiz oldu!"

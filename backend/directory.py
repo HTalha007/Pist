@@ -20,6 +20,15 @@ from typing import List, Optional, Tuple
 from schemas import CorporateShowcase, DirectoryListResponse, DirectoryProfile
 from engine import sign_showcase_payload, verify_showcase_package
 
+# Bellek içi (RAM) dizinde tutulabilecek en fazla canlı (kurucu yayını) profil sayısı.
+# Örnek kayıtlar bu sınıra dahil değildir. Sınır dolduğunda yeni yayınlar 429 ile reddedilir;
+# mevcut kayıtların güncellenmesi ve süresi dolan kayıtların temizlenmesi serbesttir.
+MAX_LIVE_PROFILES = 200
+
+
+class DirectoryCapacityError(Exception):
+    """Bellek içi dizin canlı profil kapasitesi doldu."""
+
 
 def _build_signed_sample_showcase(
     company_title: str,
@@ -46,7 +55,7 @@ def _build_signed_sample_showcase(
 
     draft = CorporateShowcase(
         company_title=company_title,
-        tax_id_vkn=tax_id_vkn,
+        tax_id_vkn=tax_id_vkn or None,
         identity_verification_note="ÖRNEK VERİ — Kurgusal kurucu beyanı",
         hygiene_tier=hygiene_tier,  # type: ignore[arg-type]
         hygiene_badge=hygiene_badge,
@@ -152,7 +161,8 @@ def _seed_sample_profiles() -> List[DirectoryProfile]:
         ) = spec
         showcase = _build_signed_sample_showcase(
             company_title=title,
-            tax_id_vkn=f"100000000{idx}",
+            # Herkese açık dizindeki örnek kayıtlar VKN taşımaz (kişisel veri minimizasyonu)
+            tax_id_vkn=None,
             hygiene_tier=tier,
             hygiene_badge=badge,
             tier_criteria=criteria,
@@ -249,15 +259,25 @@ def list_directory_profiles(
     )
 
 
+def _purge_expired_live_profiles() -> None:
+    """Süresi dolmuş kurucu yayınlarını bellekten tamamen siler (örnek kayıtlar korunur)."""
+    _DIRECTORY_STORE[:] = [
+        p for p in _DIRECTORY_STORE if p.is_sample or not _is_expired(p.expires_at)
+    ]
+
+
 def publish_directory_profile(
     showcase: CorporateShowcase,
     sector: str,
     product_one_liner: str,
     allow_tier_c_visibility: bool = False,
+    share_vkn_in_directory: bool = False,
 ) -> Tuple[Optional[DirectoryProfile], Optional[str]]:
     """
     Geçerli HMAC-SHA256 imzalı ve süresi dolmamış bir Kurumsal Vitrin paketini
     bellek içi dizine opt-in yayınlar.
+
+    Kapasite dolduysa DirectoryCapacityError fırlatır (yeni kayıt için; güncelleme serbesttir).
     """
     verify_res = verify_showcase_package(showcase)
     if not verify_res.is_valid:
@@ -269,10 +289,40 @@ def publish_directory_profile(
             "Seviye C profiller varsayılan olarak dizinde gizlidir; yayınlamak için açık görünürlük onayını (allow_tier_c_visibility) işaretleyin.",
         )
 
-    profile_id = f"dir_live_{uuid.uuid4().hex[:8]}"
+    # VKN kişisel veri olabilir (şahıs şirketlerinde TCKN); herkese açık dizine yalnızca açık onayla girer.
+    # İmzalı paketten VKN silinemez (HMAC bozulur), bu yüzden onay yoksa yayın reddedilir.
+    if (showcase.tax_id_vkn or "").strip() and not share_vkn_in_directory:
+        return (
+            None,
+            "Vitrininiz VKN içeriyor ve Startup Dizini herkese açıktır. VKN'nin dizinde görünmesine açıkça onay verin "
+            "(share_vkn_in_directory) veya VKN alanını boş bırakarak yeni bir vitrin üretip onu yayınlayın.",
+        )
+
+    _purge_expired_live_profiles()
+
+    existing_idx = next(
+        (
+            idx
+            for idx, existing in enumerate(_DIRECTORY_STORE)
+            if not existing.is_sample and existing.signature == showcase.signature
+        ),
+        None,
+    )
+
+    if existing_idx is None:
+        live_count = sum(1 for p in _DIRECTORY_STORE if not p.is_sample)
+        if live_count >= MAX_LIVE_PROFILES:
+            raise DirectoryCapacityError(
+                "Startup Dizini demo kapasitesi doldu; lütfen daha sonra tekrar deneyin."
+            )
+        profile_id = f"dir_live_{uuid.uuid4().hex[:8]}"
+    else:
+        # Aynı imza daha önce yayınlandıysa id korunur; paylaşılan bağlantılar ve iletişim talepleri kırılmaz.
+        profile_id = _DIRECTORY_STORE[existing_idx].id
+
     company_title = (showcase.company_title or "İsimsiz Girişim (Kurucu Beyanı)").strip()
 
-    # Aynı imza daha önce yayınlandıysa güncelle (seviye geçmişi tutulmaz — sadece son anlık durum)
+    # Seviye geçmişi tutulmaz — yalnızca son anlık durum saklanır
     profile = DirectoryProfile(
         id=profile_id,
         company_title=company_title,
@@ -288,12 +338,10 @@ def publish_directory_profile(
         showcase=showcase,
     )
 
-    for idx, existing in enumerate(_DIRECTORY_STORE):
-        if not existing.is_sample and existing.signature == showcase.signature:
-            _DIRECTORY_STORE[idx] = profile
-            return profile, None
-
-    _DIRECTORY_STORE.append(profile)
+    if existing_idx is not None:
+        _DIRECTORY_STORE[existing_idx] = profile
+    else:
+        _DIRECTORY_STORE.append(profile)
     return profile, None
 
 

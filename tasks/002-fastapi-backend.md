@@ -10,5 +10,5 @@
 - **Veri / Şema / Migrasyon:** `backend/schemas.py` (Pydantic v2 — `DirectoryProfile` `extra="forbid"` dahil)
 - **Kapsam İçi:** `backend/main.py`, `backend/entitlements.py`, `backend/directory.py`, `backend/test_api_async.py`, `backend/test_directory_entitlements.py`
 - **Kapsam Dışı:** `backend/ai_service.py` ve `backend/data/` (Kişi 2'nin alanı — D7'de entegre edildi)
-- **Test & Doğrulama Beklentisi:** `python backend/test_api_async.py` (`ai_service_available: True`) ve `python backend/test_directory_entitlements.py` (8/8) tüm asenkron endpoint, gizlilik, yetki ve log sızıntı testlerinden geçmeli
+- **Test & Doğrulama Beklentisi:** `python backend/test_api_async.py` (`ai_service_available: True`) ve `python backend/test_directory_entitlements.py` (13/13) tüm asenkron endpoint, gizlilik, yetki ve log sızıntı testlerinden geçmeli
 - **Kritik Alan mı:** Evet (KVKK log koruması, üretimde imza anahtarı fail-fast kontrolü ve sunucu taraflı yetki/gizlilik kapısı)
