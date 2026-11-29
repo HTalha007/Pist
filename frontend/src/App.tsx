@@ -27,6 +27,7 @@ type ScenarioCache = Record<string, AnalyzeResponse>;
 
 export const App: React.FC = () => {
   const [activeView, setActiveViewRaw] = useState<NavView>('cockpit');
+  const vtCount = useRef(0);
 
   /** Sayfa geçişi: View Transitions API (yalnızca içerik alanı), yoksa CSS giriş animasyonu. */
   const setActiveView = useCallback((view: NavView) => {
@@ -34,14 +35,23 @@ export const App: React.FC = () => {
     const doc = document as Document & { startViewTransition?: (cb: () => void) => VT };
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (doc.startViewTransition && !reduced) {
+      // Geçiş adı yalnızca geçiş süresince etkin (bkz. index.css html.pist-vt)
+      const root = document.documentElement;
+      vtCount.current += 1;
+      root.classList.add('pist-vt');
       const vt = doc.startViewTransition(() => {
         flushSync(() => setActiveViewRaw(view));
       });
       // Art arda hızlı gezinmede tarayıcı önceki geçişi atlar; bu beklenen bir durumdur, sessizce yut.
       const ignore = () => {};
-      vt?.finished?.catch(ignore);
       vt?.ready?.catch(ignore);
       vt?.updateCallbackDone?.catch(ignore);
+      const done = () => {
+        vtCount.current = Math.max(0, vtCount.current - 1);
+        if (vtCount.current === 0) root.classList.remove('pist-vt');
+      };
+      if (vt?.finished) vt.finished.then(done, done);
+      else done();
     } else {
       setActiveViewRaw(view);
     }

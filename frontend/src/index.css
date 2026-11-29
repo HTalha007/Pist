@@ -195,7 +195,11 @@ button:disabled {
   to { clip-path: inset(-4px 0 -4px 0); }
 }
 
-/* Sayfa geçişi (View Transitions API): yalnızca içerik alanı hareket eder */
+/* Sayfa geçişi (View Transitions API): yalnızca içerik alanı hareket eder.
+   İsim yalnızca geçiş sürerken verilir; kalıcı olsaydı içerikteki sabit panelleri üst barın altına hapsederdi. */
+html.pist-vt .pist-main {
+  view-transition-name: pist-main;
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;

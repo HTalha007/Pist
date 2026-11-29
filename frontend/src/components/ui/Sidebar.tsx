@@ -282,10 +282,9 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ activeView, onSele
         </header>
 
         {/* İçerik alanı: sayfa geçişinde yalnızca bu alan hareket eder */}
-        <main
-          className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 sm:py-6"
-          style={{ viewTransitionName: 'pist-main' } as React.CSSProperties}
-        >
+        {/* view-transition-name yalnızca geçiş sırasında verilir (html.pist-vt); aksi halde yığın bağlamı
+            oluşturup içerikteki çekmece/panelleri üst barın altına iterdi. */}
+        <main className="pist-main flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
           <div key={activeView} className={supportsViewTransition ? undefined : 'pist-enter'}>
             {children}
           </div>
