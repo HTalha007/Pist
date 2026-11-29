@@ -1,0 +1,28 @@
+id,tarih,aciklama,tutar,bakiye
+txn_1,2025-08-18,Ege Otomotiv Web Portal Faz 1 Tahsilat,185000,465000
+txn_2,2025-08-20,Kadikoy Ofis Kira ve Aidat,-32000,433000
+txn_3,2025-08-24,Freelance UI UX Tasarimci Hak Edis,-35000,398000
+txn_4,2025-08-26,SGK Muhtasar ve KDV Odemesi,-64000,334000
+txn_5,2025-09-01,Agustos Yazilim Ekibi Maaslari,-165000,169000
+txn_6,2025-09-05,Akdeniz Turizm Aylik Bakim Retainer,55000,224000
+txn_7,2025-09-08,GitHub Vercel ve Figma Kurumsal Lisans,-14500,209500
+txn_8,2025-09-12,Baskent Saglik Mobil Uygulama Avans,210000,419500
+txn_9,2025-09-16,Apple MacBook Pro Ekipman Alimi,-78000,341500
+txn_10,2025-09-20,Kadikoy Ofis Kira ve Aidat,-32000,309500
+txn_11,2025-09-25,Mali Musavirlik ve Hukuk Danismanlik,-18000,291500
+txn_12,2025-09-26,SGK Muhtasar ve KDV Odemesi,-69000,222500
+txn_13,2025-10-01,Eylul Yazilim Ekibi Maaslari,-165000,57500
+txn_14,2025-10-06,Akdeniz Turizm Aylik Bakim Retainer,55000,112500
+txn_15,2025-10-10,Ege Otomotiv Web Portal Faz 2 Tahsilat,220000,332500
+txn_16,2025-10-14,Freelance QA Test Uzmani Odemesi,-28000,304500
+txn_17,2025-10-18,GitHub Vercel ve Adobe Abonelikleri,-15500,289000
+txn_18,2025-10-20,Kadikoy Ofis Kira ve Aidat,-32000,257000
+txn_19,2025-10-24,Trakya Sanayi ERP Entegrasyon Tahsilat,195000,452000
+txn_20,2025-10-27,SGK Muhtasar ve KDV Odemesi,-74000,378000
+txn_21,2025-11-01,Ekim Yazilim Ekibi Maaslari,-175000,203000
+txn_22,2025-11-05,Akdeniz Turizm Aylik Bakim Retainer,60000,263000
+txn_23,2025-11-11,Baskent Saglik Mobil Uygulama Teslim,265000,528000
+txn_24,2025-11-17,3 Donem Gecici Kurumlar Vergisi,-82000,446000
+txn_25,2025-11-20,Kadikoy Ofis Kira ve Aidat,-32000,414000
+txn_26,2025-11-24,GitHub Vercel ve Figma Kurumsal Lisans,-15500,398500
+txn_27,2025-11-26,SGK Muhtasar ve KDV Odemesi,-78500,320000

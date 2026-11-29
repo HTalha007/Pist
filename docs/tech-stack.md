@@ -25,17 +25,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
 Bu komut sırasıyla (`$env:PIST_PYTHON` tanımlıysa onu, değilse varsayılan Python 3.13 kurulum yolunu, aksi hâlde `PATH` içindeki `python` yorumlayıcısını seçerek):
-1. `backend/test_engine.py` (Deterministik matematik, çoklu senaryo, HMAC imza ve hijyen seviyesi testleri)
-2. `backend/test_api_async.py` (FastAPI asenkron endpoint ve KVKK log sızıntı testleri)
-3. `npm --prefix frontend run build` (TypeScript tip denetimi ve Vite üretim derlemesi)
+1. `backend/test_engine.py` (Deterministik matematik, çoklu senaryo, HMAC imza ve hijyen seviyesi testleri — 10/10)
+2. `backend/test_api_async.py` (FastAPI asenkron endpoint ve KVKK log sızıntı testleri — 8/8)
+3. `backend/test_directory_entitlements.py` (Faz A dizin gizliliği, VKN açık onayı, kapasite sınırı, K9 sıralama bağımsızlığı ve sunucu yetki kapısı testleri — 13/13)
+4. `npm --prefix frontend run build` (TypeScript tip denetimi ve Vite üretim derlemesi)
 adımlarını çalıştırır ve tek bir hata dahi olursa çıkış kodu 1 ile durur.
 
-Ek doğrulama paketleri şu komutlarla ayrıca koşulur:
+Kişi 2 AI Pipeline doğrulama paketi (`demo_ekstre.csv` bütünlüğü, LLM güvenlik duvarları, 5 sn timeout ve `PIST_DISABLE_LLM=1` fallback) ayrıca şu komutla koşulur:
 
 ```powershell
-# Kişi 2 AI Pipeline (demo_ekstre.csv bütünlüğü, LLM güvenlik duvarları, 5 sn timeout, PIST_DISABLE_LLM=1 fallback)
 python backend/test_ai_service.py
-
-# Faz A Dizin Gizliliği, Sıralama Bağımsızlığı (K9) ve Sunucu Yetki Kapısı (403/200)
-python backend/test_directory_entitlements.py
 ```

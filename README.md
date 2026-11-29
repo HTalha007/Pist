@@ -7,23 +7,23 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
 
 ---
 
-## 🌟 Öne Çıkan Özellikler (Trueform Sidebar Çalışma Alanı)
+## 🌟 Öne Çıkan Özellikler (Trueform Rol Bazlı Sidebar Çalışma Alanı)
 
-1. **Kokpit — Teşhis ve Kasa Röntgeni:**
-   - Banka ekstresi CSV sürükle-bırak veya tek tıkla *"Örnek veriyi yükle"* (sidebar: *"Örnek ekstre"*) (`backend/data/demo_ekstre.csv`, 51 satır).
+1. **Kokpit — Teşhis ve Kasa Röntgeni (`Startup olarak`):**
+   - Banka ekstresi CSV sürükle-bırak, başlangıç ekranından tek tıkla *"Örnek veriyi yükle"* (`backend/data/demo_ekstre.csv`, 51 satır) veya canlı sunum için doğrudan `?demo=1` URL kısayolu (`http://localhost:5173/?demo=1`).
    - Kesin kasa bakiyesi, aylık net yakma hızı (net burn), runway (ay) ve nakit açığı tarihi/tutarı (örnek ekstrede: *464.250 TL kasa, 114.298 TL/ay net burn, 4,1 ay ömür, 12 Mart 2027'de 89.199 TL açık*).
    - Her kritik rakamda tıklanabilir **Hesaplama İzi (Audit Trail)** çekmecesi, kategori düzenleme ve veri kalitesi uyarıları.
-   - **Çoklu Stres Testi (5 Senaryo):** `Normal`, `Enflasyonist` (+%15 gider, %20 tahsilat gecikmesi), `USD +%25` (örnekte runway'i ~3,0 aya / `12 Şubat 2027`'ye çeker), `Ana müşteri kaybı` (`lose_top_customer`) ve `Tahsilat +30 gün` (`collection_delay_30d`) kombinasyonlarıyla canlı güncellenen 180 günlük nakit grafiği (0 TL eşik çizgisi).
+   - **Çoklu Stres Testi (5 Senaryo & Anında Geçiş Önbelleği):** `Normal`, `Enflasyonist` (+%15 gider, %20 tahsilat gecikmesi), `USD +%25` (örnekte runway'i ~3,0 aya / `12 Şubat 2027`'ye çeker), `Ana müşteri kaybı` (`lose_top_customer`) ve `Tahsilat +30 gün` (`collection_delay_30d`) kombinasyonlarının tamamı analiz sonrası paralel önbelleğe alınır; dinamik ölçekli 180 günlük nakit grafiği (`CashProjectionChart.tsx`, 0 TL eşik çizgisi) çip değişiminde beklemeden güncellenir.
 
-2. **Para Haritası — Aciliyete Göre Sıralı Karar Ekranı (2 Sekmeli Kompakt Tablo):**
-   - **Özet Karar Kartı & Tek Birincil Aksiyon:** Üstte tek ana mesaj, 3 özet metrik (kalan nakit ömrü, ilk açık tarihi/tutarı, acil öncelik) ve en uygun ilk adım için belirgin aksiyon butonu; altında isteğe bağlı açılabilir Türkçe finans terimleri rehberi. Analiz yapılmadan açıldığında kullanıcı dostu yönlendirme kartı sunar.
+2. **Para Haritası — Aciliyete Göre Sıralı Karar Ekranı (2 Sekmeli Kart Düzeni):**
+   - **Özet Karar Kartı & Tek Birincil Aksiyon:** Üstte tek ana mesaj, 3 özet metrik (kalan nakit ömrü, ilk açık tarihi/tutarı, acil öncelik) ve en uygun ilk adım için belirgin aksiyon butonu; analiz yapılmadan açıldığında kullanıcı dostu yönlendirme kartı sunar.
    - **Sıralama Bağımsızlığı (K9):** Destek ve finansman öncelik sırası abonelik planından ve ticari ilişkiden %100 bağımsızdır (`runway < 5,5` ay iken Destekler sekmesi önde açılır).
-   - **Destekler ve Finansman Sekmesi (7 Seçenek):** İç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları (kosgeb.gov.tr, tubitak.gov.tr, mevzuat.gov.tr, ticaret.gov.tr, kgf.com.tr; belirli bir banka adı verilmemesi için Banka Köprü Kredisi'nde bilinçli olarak bağlantı yoktur), maliyet/şart takasları, ön uygunluk rozetleri ve mobil (`<768px`) kart görünümüyle.
+   - **Destekler ve Finansman Sekmesi (7 Seçenek):** Filtrelenebilir kart düzeninde (`Tümü`, `Hızlı çözümler`, `Hibe ve destekler`, `Kredi`) iç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları (kosgeb.gov.tr, tubitak.gov.tr, mevzuat.gov.tr, ticaret.gov.tr, kgf.com.tr; belirli bir banka adı verilmemesi için Banka Köprü Kredisi'nde bilinçli olarak bağlantı yoktur), maliyet/şart takasları ve ön uygunluk rozetleriyle.
    - **Kurumsal Müşteriler Sekmesi (Radar):** Açık veri sinyallerine dayalı kurumsal eşleşmeler (`Garanti BBVA`, `Turkcell`, `Hepsiburada`, `Trendyol` — yarışma prototip etiketli 4 kayıt; Kişi 1'in genişletilmiş `backend/data/corporates.json` veri seti bilinçli olarak son entegrasyon aşamasına bırakılmıştır).
 
-3. **Startup Dizini — Sıfır-Ham-Veri Opt-in Keşif Katmanı (5. Görünüm):**
-   - Üyeliksiz ve ücretsiz gezilebilir, bellek içi (`backend/directory.py`) startup keşif dizini; başlangıçta gerçek HMAC imzalı kurgusal `ÖRNEK VERİ` profilleriyle gelir.
-   - **Gizlilik Kalkanı (`DEC-12`):** Ham CSV, `runway_months`, `cash_gap_amount`, net burn ve kasa bakiyesi asla dizine girmez (`extra="forbid"`). `Seviye C` varsayılan gizlidir, süresi dolmuş profiller otomatik kalkar, seviye geçmişi tutulmaz.
+3. **Startup Dizini — Sıfır-Ham-Veri Opt-in Keşif Katmanı (`Kurum olarak`):**
+   - Üyeliksiz ve ücretsiz gezilebilir, bellek içi (`backend/directory.py`) kart düzeninde startup keşif dizini ve `SideSheet` yan panelleri (yayınlama & iletişim talebi); başlangıçta gerçek HMAC imzalı kurgusal `ÖRNEK VERİ` profilleriyle gelir.
+   - **Gizlilik Kalkanı (`DEC-12`):** Ham CSV, `runway_months`, `cash_gap_amount`, net burn ve kasa bakiyesi asla dizine girmez (`extra="forbid"`). `Seviye C` varsayılan gizlidir, süresi dolmuş profiller otomatik kalkar, seviye geçmişi tutulmaz ve VKN yalnızca kurucunun açık onayıyla paylaşılır.
    - **Sunucu Taraflı Yetki Katmanı (`backend/entitlements.py`):** Dizin yayını (`POST /api/directory/publish`) ve kurumsal iletişim/pilot talebi (`POST /api/directory/{profile_id}/contact-request`) sunucu tarafında `403/200` yetki kapısıyla korunur; temel teşhis, Para Haritası ve KVKK kilitli destek başvuru paketleri kurucular için ücretsiz kalır. **Faz A sınırı:** plan, istemcinin `X-Pist-Plan` başlığıyla seçilen bir üyelik önizlemesidir; kimlik doğrulama olmadığı için bu kapı bir güvenlik sınırı değil, iş modeli gösterimidir (hesap ve abonelik doğrulaması Faz B).
 
 4. **Aksiyona Geç Çekmeceleri:**
@@ -77,7 +77,7 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-Tarayıcınızda açın: `http://localhost:5173`
+Tarayıcınızda açın: `http://localhost:5173` *(doğrudan örnek ekstre yüklü başlamak için `http://localhost:5173/?demo=1`)*
 
 > Frontend, `/api` isteklerini Vite proxy'si ile `127.0.0.1:8000`'e iletir. Backend yalnızca localhost'ta dinlediği halde, aynı ağdaki başka bir cihazdan (telefon, jüri bilgisayarı) Vite'ın yazdırdığı `Network` adresi (`http://<ip>:5173`) ile açıldığında da uygulama çalışır. Üretim derlemesini önizlemek için `npm --prefix frontend run preview` (port 4173, aynı proxy).
 
@@ -85,20 +85,17 @@ Tarayıcınızda açın: `http://localhost:5173`
 
 ## ✅ Tek Satırlık Doğrulama Kapısı (VERIFY)
 
-Tüm çekirdek katmanları (deterministik motor, asenkron API endpoint'leri ve frontend derlemesi) tek seferde doğrulamak için:
+Tüm çekirdek katmanları (deterministik motor, asenkron API endpoint'leri, Faz A dizin/gizlilik/yetki testleri 13/13 ve frontend derlemesi) tek seferde doğrulamak için:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
-Kişi 2 AI Pipeline ve Faz A Dizin/Yetki doğrulama paketlerini ayrıca çalıştırmak için:
+Kişi 2 AI Pipeline doğrulama paketini ayrıca çalıştırmak için:
 
 ```powershell
 # Kişi 2 AI Pipeline (LLM güvenlik duvarları, 5 sn timeout, deterministik fallback)
 python backend/test_ai_service.py
-
-# Faz A Dizin Gizliliği, Sıralama Bağımsızlığı (K9) ve Yetki Kapısı (403/200)
-python backend/test_directory_entitlements.py
 ```
 
 > Ek örnek veri: Kendi dosyanızla test etmek için `samples/ornek_startup_seviye_a.csv` kullanılabilir.

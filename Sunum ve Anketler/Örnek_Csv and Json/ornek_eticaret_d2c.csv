@@ -1,0 +1,29 @@
+id,tarih,aciklama,tutar,bakiye
+txn_1,2025-08-15,Iyzico Online Magaza Tahsilat,72000,422000
+txn_2,2025-08-17,Meta Ads Instagram Reklam Harcamasi,-42000,380000
+txn_3,2025-08-20,Bursa Tekstil Atolyesi Stok Alimi,-115000,265000
+txn_4,2025-08-22,Trendyol Pazaryeri Hakedis Odemesi,94000,359000
+txn_5,2025-08-25,Yurtici Kargo Aylik Gonderi Faturasi,-23500,335500
+txn_6,2025-08-26,KDV ve SGK Vergi Odemesi,-38000,297500
+txn_7,2025-09-01,Agustos Ekip Maas Odemeleri,-85000,212500
+txn_8,2025-09-05,Ikitelli Depo ve Fulfillment Kira,-24000,188500
+txn_9,2025-09-09,Hepsiburada Pazaryeri Hakedis,58000,246500
+txn_10,2025-09-12,Google Ads Performans Kampanyasi,-29000,217500
+txn_11,2025-09-15,Iyzico Online Magaza Tahsilat,84000,301500
+txn_12,2025-09-18,Karton Kutu ve Ambalaj Tedarik,-18500,283000
+txn_13,2025-09-22,Trendyol Pazaryeri Hakedis Odemesi,106000,389000
+txn_14,2025-09-25,Meta Ads Instagram Reklam Harcamasi,-48000,341000
+txn_15,2025-09-26,KDV ve SGK Vergi Odemesi,-41000,300000
+txn_16,2025-10-01,Eylul Ekip Maas Odemeleri,-88000,212000
+txn_17,2025-10-05,Ikitelli Depo ve Fulfillment Kira,-24000,188000
+txn_18,2025-10-10,Bursa Tekstil Atolyesi Kasim Stoku,-145000,43000
+txn_19,2025-10-14,Iyzico Online Magaza Tahsilat,96000,139000
+txn_20,2025-10-20,Trendyol Pazaryeri Hakedis Odemesi,118000,257000
+txn_21,2025-10-24,Yurtici Kargo Aylik Gonderi Faturasi,-27500,229500
+txn_22,2025-10-27,KDV ve SGK Vergi Odemesi,-43000,186500
+txn_23,2025-11-01,Ekim Ekip Maas Odemeleri,-90000,96500
+txn_24,2025-11-05,Meta ve Google Ads Kasim Kampanyasi,-68000,28500
+txn_25,2025-11-12,Iyzico Kasim Indirimleri Tahsilat,185000,213500
+txn_26,2025-11-18,Trendyol Efsane Kasim Hakedis,240000,453500
+txn_27,2025-11-22,Hepsiburada Kasim Kampanya Hakedis,112000,565500
+txn_28,2025-11-26,Yurtici Kargo ve Paketleme Faturasi,-44500,521000

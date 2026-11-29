@@ -1,14 +1,14 @@
 # 003: Teşhis Bölümü (Kokpit), KPI Kartları ve 180 Günlük Projeksiyon Grafiği
-- **Dilim:** D3 (+ D6 Trueform UI Yeniden Tasarımı)
+- **Dilim:** D3 (+ D6 Trueform UI & D8.5 Kokpit Senaryo Önbelleği / Dinamik Grafik Cilası)
 - **Durum:** Tamamlandı `[x]`
 - **Otonomi Vitesi:** Vites 1 (Otopilot)
-- **Amaç:** Kullanıcının CSV yükleyeceği veya demo veriyi çağıracağı Kokpit ekranını, 4 KPI kartını, tıklanabilir Audit Trail çekmecesini, işlem kategorisi düzenlemeyi, 5'li çoklu stres testi şalterlerini ve Recharts 180 günlük dinamik nakit grafiğini kurmak.
+- **Amaç:** Kullanıcının CSV yükleyeceği veya demo veriyi çağıracağı (`?demo=1` dahil) Kokpit ekranını, animasyonlu 4 KPI kartını, tıklanabilir Audit Trail çekmecesini, işlem kategorisi düzenlemeyi, 16 kombinasyonlu önbellekli stres testi şalterlerini ve dinamik ölçekli Recharts 180 günlük nakit grafiğini (`CashProjectionChart.tsx`) kurmak.
 - **Karşılanan AC'ler:** AC-01, AC-03
 - **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/acceptance.md`
-- **UI Referansı:** `ui-design/DESIGN.md` (Açık nötr Trueform tema, `tokens.css`, ince siyah çizgi ve 0 TL referans eşiği)
+- **UI Referansı:** `ui-design/DESIGN.md` (Açık nötr Trueform tema, `tokens.css`, hareket sistemi, ince siyah çizgi ve 0 TL referans eşiği)
 - **Bağımlılık:** `tasks/002-fastapi-backend.md`
 - **Veri / Şema / Migrasyon:** `frontend/src/types.ts`
-- **Kapsam İçi:** `frontend/src/components/DiagnosisSection.tsx`, `frontend/src/components/AuditTrailDrawer.tsx`, `frontend/src/components/ui/*`, `frontend/src/styles/tokens.css`
+- **Kapsam İçi:** `frontend/src/components/DiagnosisSection.tsx`, `frontend/src/components/CashProjectionChart.tsx`, `frontend/src/components/AuditTrailDrawer.tsx`, `frontend/src/components/ui/*`, `frontend/src/hooks/*`, `frontend/src/utils/scenarios.ts`, `frontend/src/styles/tokens.css`
 - **Kapsam Dışı:** Giriş formu veya çok adımlı anket
 - **Test & Doğrulama Beklentisi:** TypeScript derlemesi (`npm --prefix frontend run build`) hatasız tamamlanmalı
 - **Kritik Alan mı:** Hayır

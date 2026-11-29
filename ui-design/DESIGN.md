@@ -41,9 +41,11 @@ Tüm renkler yalnızca `tokens.css` CSS değişkenlerinden okunur; bileşenlerde
 
 ## 3. Düzen, Şekil Dili ve Boşluk
 
-- **Yerleşim:** Solda `232px` sabit dar sidebar (`#FAFAFA`, sağda `1px #E8E8E8`), üstte `52px` sticky breadcrumb barı (`#FFFFFF`, altta `1px #E8E8E8`, içerikle çakışmaz). Mobilde (`<1024px`) sidebar kayan çekmeceye dönüşür.
+- **Yerleşim:** Solda `232px` sabit dar rol bazlı sidebar (`Startup olarak` / `Kurum olarak`, `#FAFAFA`, sağda `1px #E8E8E8`, kayan aktif gösterge), üstte `52px` sticky breadcrumb barı (`#FFFFFF`, altta `1px #E8E8E8`, içerikle çakışmaz). Mobilde (`<1024px`) sidebar kayan çekmeceye dönüşür.
 - **Köşe Yuvarlaklığı:** Kartlar `10px` (`--radius-card`), küçük butonlar/inputlar `8px` (`--radius-control`), durum pill'leri tam yuvarlak (`9999px`).
 - **Gölgeler:** Yalnızca çok hafif `--shadow-xs` (`0 1px 2px rgba(0,0,0,0.04)`). Neon, glow ve gradyan kesinlikle yasaktır.
 - **Kart Aralığı:** `12px–16px` (`gap-3` / `gap-4`).
-- **Grafik:** İnce siyah (`#111111`) çizgi, veri noktalarında küçük dolu siyah daireler, çok hafif gri alan dolgusu (`rgba(17,17,17,0.05)`), kesikli gri (`#E5E7EB`) yatay kılavuzlar, küçük gri eksen etiketleri.
-- **Tablo:** Beyaz kart içinde ~`40px` kompakt satırlar, yatay `1px #E8E8E8` hairline, dikey çizgi yok, uzun içerikler satır genişletilince açılır.
+- **Grafik (`CashProjectionChart.tsx`):** İnce siyah (`#111111`) ana çizgi, dinamik eksen ölçeği, çoklu senaryo çizgi renkleri (`--scenario-normal`, `--scenario-inflation`, `--scenario-usd`, `--scenario-customer`, `--scenario-collection`, `--scenario-combined`) ve renk körlüğü uyumlu çizgi stilleri, kesikli gri (`#EAEAEA`) yatay kılavuzlar ve 0 TL eşik çizgisi.
+- **Kart & Tablo Düzeni:** Para Haritası ve Startup Dizini filtrelenebilir kart düzeni kullanır; Kurumsal Değerlendirme karşılaştırması beyaz kart içinde ~`40px` kompakt genişletilebilir satırlar (`Table.tsx`) sunar.
+- **Ortak UI Primitifleri (`frontend/src/components/ui/`):** `Card`, `KpiCard`, `Pill`, `Segmented`, `Tabs`, `Table`, `SidebarLayout`, `SideSheet` (sağdan açılan yan panel), `PageHeader`, `LegalNote`, `AnimatedNumber`.
+- **Hareket Sistemi (`tokens.css` & `index.css`):** Tüm geçişler `--dur-fast` (`120ms`), `--dur-base` (`200ms`), `--dur-slow` (`360ms`), `--dur-draw` (`600ms`), `--ease-out` / `--ease-in` token'larını kullanır; sayfa geçişleri `html.pist-vt` View Transitions API ile yalnızca içerik alanını hareketlendirir, çekmece/panel kapanışları `useExitTransition` ile pürüzsüz tamamlanır ve `@media (prefers-reduced-motion: reduce)` kuralına saygı duyar.

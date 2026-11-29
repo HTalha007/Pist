@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pist (Para Haritası) — Tanıtım Sunumu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      /* Trueform Nötr Ürün Paleti (tokens.css ile birebir) */
+      --bg-page: #FAFAFA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F4F4F5;
+      --bg-hover: #EFEFF1;
+
+      --border-default: #E8E8E8;
+      --border-strong: #D4D4D8;
+
+      --text-primary: #111111;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --text-inverse: #FFFFFF;
+
+      --btn-primary-bg: #111111;
+      --btn-primary-text: #FFFFFF;
+
+      --pill-neutral-bg: #F4F4F5;
+      --pill-neutral-text: #3F3F46;
+      --pill-positive-bg: #ECFDF3;
+      --pill-positive-text: #166534;
+      --pill-negative-bg: #FEF2F2;
+      --pill-negative-text: #991B1B;
+      --pill-warning-bg: #FFFBEB;
+      --pill-warning-text: #92400E;
+
+      --radius-card: 10px;
+      --radius-control: 8px;
+      --radius-sm: 6px;
+      --radius-pill: 9999px;
+
+      --shadow-xs: 0 1px 2px rgba(17, 17, 17, 0.04);
+      --shadow-sm: 0 2px 8px rgba(17, 17, 17, 0.06);
+
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #EFEFEF;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* Sunum Sahnesi (ekran modunda 16:9 ölçeklenir) */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px 20px 64px;
+    }
+
+    body.is-fullscreen .stage {
+      padding: 0;
+      background: var(--bg-page);
+    }
+
+    .deck {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      transform-origin: center center;
+    }
+
+    /* Tek Slayt (1280x720 — 16:9) */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 720px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      box-shadow: 0 14px 40px rgba(17, 17, 17, 0.08);
+      padding: 44px 60px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    body.is-fullscreen .slide {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Üst Slayt Çubuğu */
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-default);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sep {
+      color: var(--border-strong);
+      font-size: 14px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Pill / Rozet */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .pill-neutral { background: var(--pill-neutral-bg); color: var(--pill-neutral-text); }
+    .pill-positive { background: var(--pill-positive-bg); color: var(--pill-positive-text); }
+    .pill-negative { background: var(--pill-negative-bg); color: var(--pill-negative-text); }
+    .pill-warning { background: var(--pill-warning-bg); color: var(--pill-warning-text); }
+    .pill-dark { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+
+    .slide-num {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ana Gövde */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 26px;
+      padding: 20px 0 12px;
+    }
+
+    .kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      max-width: 1020px;
+    }
+
+    h2 {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .lead {
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 880px;
+      margin-top: 12px;
+    }
+
+    /* Kartlar */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-xs);
+      padding: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    /* Slayt 1: Zaman Çizelgesi Kartı */
+    .timeline-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-xs);
+      padding: 24px 28px;
+      position: relative;
+    }
+
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .timeline-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .timeline-scale {
+      display: grid;
+      grid-template-columns: 270px 1fr 150px;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+
+    .timeline-rows {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 270px 1fr 150px;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .row-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .row-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .track {
+      position: relative;
+      height: 30px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      overflow: visible;
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .bar-runway {
+      width: 68.3%; /* 4.1 / 6 ay */
+      background: var(--text-primary);
+      color: var(--text-inverse);
+    }
+
+    .bar-sales {
+      margin-left: 0;
+      width: 100%; /* 4-6 ay */
+      background: #FEE2E2;
+      color: var(--pill-negative-text);
+      border: 1px solid #FECACA;
+    }
+
+    .bar-support {
+      width: 50%; /* 2 hafta - 3 ay */
+      background: #DCFCE7;
+      color: var(--pill-positive-text);
+      border: 1px solid #BBF7D0;
+    }
+
+    /* 4.1 ay dikey nakit açığı eşik çizgisi */
+    .gap-marker {
+      position: absolute;
+      top: -8px;
+      bottom: -8px;
+      left: 68.3%;
+      border-left: 2px dashed #991B1B;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .gap-marker-tag {
+      position: absolute;
+      top: -22px;
+      left: 68.3%;
+      transform: translateX(-50%);
+      background: var(--pill-negative-bg);
+      color: var(--pill-negative-text);
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-status {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Slayt 2: İki Taraf Kartları */
+    .side-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-xs);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .side-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .side-card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .bullet-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .bullet-list strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .side-foot {
+      background: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-control);
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .side-foot strong {
+      color: var(--text-primary);
+    }
+
+    .strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-control);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .strip strong {
+      color: var(--text-primary);
+    }
+
+    /* Slayt 3: 3 Sütunlu Mimari Kartları */
+    .arch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-xs);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .arch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .arch-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-control);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .arch-step {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .arch-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .arch-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .arch-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--bg-page);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+    }
+
+    .demo-bridge {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-radius: var(--radius-card);
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .demo-bridge-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .demo-bridge-sub {
+      font-size: 13px;
+      color: #D4D4D8;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-control);
+      white-space: nowrap;
+      transition: opacity 150ms ease;
+    }
+
+    .demo-link:hover {
+      opacity: 0.9;
+    }
+
+    /* Slayt 4: Q&A Kanıt Kartları */
+    .proof-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-xs);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .proof-val {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .proof-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .proof-sub {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .phase-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-card);
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .phase-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .phase-items {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* Alt Çubuk (Slayt İçi Yasal / Özet Not) */
+    .slide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-default);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Yüzen Sunum Kontrolleri */
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-pill);
+      padding: 5px 8px;
+      box-shadow: var(--shadow-sm);
+      z-index: 40;
+      transition: opacity 200ms ease;
+    }
+
+    body.is-fullscreen .controls {
+      opacity: 0.2;
+    }
+
+    body.is-fullscreen .controls:hover {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+
+    .ctrl-btn.primary:hover {
+      opacity: 0.9;
+    }
+
+    .ctrl-btn.active {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .ctrl-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-default);
+      margin: 0 2px;
+    }
+
+    .ctrl-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Konuşmacı Notları Çekmecesi (N tuşu — PDF'de çıkmaz) */
+    .notes-panel {
+      position: fixed;
+      bottom: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, calc(100vw - 32px));
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      box-shadow: 0 12px 32px rgba(17, 17, 17, 0.14);
+      padding: 16px 20px;
+      z-index: 50;
+      display: none;
+    }
+
+    .notes-panel.open {
+      display: block;
+    }
+
+    .notes-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .notes-text {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* PDF / Yazdırma (16:9 yatay, her slayt tam 1 sayfa) */
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        width: 1280px;
+        height: auto;
+        background: var(--bg-page) !important;
+        overflow: visible !important;
+      }
+
+      .controls, .notes-panel {
+        display: none !important;
+      }
+
+      .stage {
+        display: block;
+        width: auto;
+        height: auto;
+        padding: 0 !important;
+      }
+
+      .deck {
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        position: relative !important;
+        inset: auto !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="deck" id="deck">
+
+      <!-- ==================== SLAYT 1 ==================== -->
+      <section
+        class="slide active"
+        data-time="0:00 – 0:30 (30 sn)"
+        data-note="Merhaba, ben [Adınız], Pist ekibindenim. Türkiye'deki erken aşama teknoloji ve yapay zekâ girişimlerinin en büyük ölüm sebebi ürün yapamamak değil; nakitlerinin ne zaman biteceğini son ana kadar görememek ve yanlış zamanda yanlış kapıyı çalmak. Kurumsal bir B2B satış ortalama 4 ila 6 ay sürer; kasasında 4 ay ömrü kalmış bir girişim yalnızca kurumsal satışa odaklanırsa iflas eder. Pist'in tek bir tezi var: Hangi kaynağa önce gideceğiniz, paranızın ne zaman bittiğine bağlıdır."
+      >
+        <header class="slide-top">
+          <div class="brand">
+            <div class="brand-mark">P</div>
+            <span class="brand-name">Pist</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-sub">Para Haritası</span>
+          </div>
+          <div class="slide-meta">
+            <span class="pill pill-neutral">Fountain Hackathon 2026</span>
+            <span class="slide-num">01 / 04</span>
+          </div>
+        </header>
+
+        <main class="slide-body">
+          <div>
+            <div class="kicker">Problem ve Ana Tez</div>
+            <h1>Hangi kaynağa önce gideceğiniz, paranızın ne zaman bittiğine bağlıdır.</h1>
+            <p class="lead">
+              Pist, erken aşama teknoloji girişimlerinin banka ekstresinden nakit açığı tarihini saniyeler içinde hesaplar; o tarihe yetişen finansman, kamu desteği ve kurumsal satış aksiyonlarını aciliyet sırasıyla önüne koyar.
+            </p>
+          </div>
+
+          <div class="timeline-card">
+            <div class="timeline-header">
+              <span class="timeline-title">Zamanlama Çelişkisi · Örnek AI Startup Senaryosu (51 Satırlık Ekstre)</span>
+              <span class="pill pill-negative tabular">12 Mart 2027 · 89.199 TL nakit açığı</span>
+            </div>
+
+            <div class="timeline-scale">
+              <div></div>
+              <div class="scale-ticks">
+                <span>Bugün</span>
+                <span>1. ay</span>
+                <span>2. ay</span>
+                <span>3. ay</span>
+                <span>4. ay</span>
+                <span>5. ay</span>
+                <span>6. ay</span>
+              </div>
+              <div></div>
+            </div>
+
+            <div class="timeline-rows">
+              <div class="timeline-row">
+                <div>
+                  <div class="row-label">Kalan nakit ömrü (Runway)</div>
+                  <div class="row-sub tabular">464.250 TL kasa · 114.298 TL/ay net yakım</div>
+                </div>
+                <div class="track">
+                  <div class="gap-marker-tag">Nakit açığı: 4,1 ay</div>
+                  <div class="gap-marker"></div>
+                  <div class="bar bar-runway">4,1 ay</div>
+                </div>
+                <div class="row-status">
+                  <span class="pill pill-warning">Kritik eşik (&lt; 5,5 ay)</span>
+                </div>
+              </div>
+
+              <div class="timeline-row">
+                <div>
+                  <div class="row-label">Kurumsal B2B satış döngüsü</div>
+                  <div class="row-sub">İlk temas, pilot, hukuk ve tahsilat</div>
+                </div>
+                <div class="track">
+                  <div class="gap-marker"></div>
+                  <div class="bar bar-sales">4 – 6 ay (açık tarihinden sonra gelir)</div>
+                </div>
+                <div class="row-status">
+                  <span class="pill pill-negative">Açığa yetişmez</span>
+                </div>
+              </div>
+
+              <div class="timeline-row">
+                <div>
+                  <div class="row-label">İç önlem + köprü finansman + kamu desteği</div>
+                  <div class="row-sub">Köprü kredisi, KOSGEB, TÜBİTAK 1507, Teknopark</div>
+                </div>
+                <div class="track">
+                  <div class="gap-marker"></div>
+                  <div class="bar bar-support">2 hafta – 3 ay</div>
+                </div>
+                <div class="row-status">
+                  <span class="pill pill-positive">Açığa yetişir</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer class="slide-foot">
+          <span>Erken aşama nakit karar platformu · Sıfır veritabanı, sıfır üyelik</span>
+          <span class="tabular">Demo akışı: Slayt (1:15) + Canlı Uygulama (2:45)</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLAYT 2 ==================== -->
+      <section
+        class="slide"
+        data-time="0:30 – 0:55 (25 sn)"
+        data-note="Burada iki tarafın da çözülmemiş bir problemi var. Kurucular TL kazanıp USD bazlı bulut ve AI faturası ödüyor; üstelik kurumsal müşteriye nakit ömrünü açık ederse fiyat kırılıyor. Diğer tarafta büyük firmalar ve ekosistem ekipleri tedarikçi riskini hızlıca görmek istiyor. Bu yüzden kurucuya temel teşhisi ücretsiz tutup, ana geliri doğrulanmış kurumsal keşif ve ön eleme tarafında kurguladık."
+      >
+        <header class="slide-top">
+          <div class="brand">
+            <div class="brand-mark">P</div>
+            <span class="brand-name">Pist</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-sub">Pazar ve Sürdürülebilir Model</span>
+          </div>
+          <div class="slide-meta">
+            <span class="pill pill-neutral">Çift Taraflı Değer</span>
+            <span class="slide-num">02 / 04</span>
+          </div>
+        </header>
+
+        <main class="slide-body">
+          <div>
+            <div class="kicker">Pazar Gerçeği ve Gelir Modeli</div>
+            <h2>İki tarafın da gerçek bir acısı var</h2>
+          </div>
+
+          <div class="grid-2">
+            <div class="side-card">
+              <div>
+                <div class="side-card-head">
+                  <div class="side-card-title">Startup Kurucusu</div>
+                  <span class="pill pill-positive">Temel Katman Ücretsiz</span>
+                </div>
+                <ul class="bullet-list" style="margin-top: 16px;">
+                  <li>
+                    <span class="bullet-dot"></span>
+                    <span><strong>Kur kırılganlığı:</strong> TL müşteri geliri karşısında <strong>%40+ USD</strong> bazlı GPU, bulut ve AI API giderleri.</span>
+                  </li>
+                  <li>
+                    <span class="bullet-dot"></span>
+                    <span><strong>Yatırım tuzağı:</strong> Tek seferlik melek/fon girişini gelir sayan araçlar sahte nakit ömrü üretiyor.</span>
+                  </li>
+                  <li>
+                    <span class="bullet-dot"></span>
+                    <span><strong>Pazarlık gücü riski:</strong> Kurumsal alıcıya ham runway göstermek fiyat kırmaya yol açıyor.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="side-foot">
+                <strong>Neden ücretsiz?</strong> Parası biten kurucuya kasa röntgeni, 16 stres senaryosu, Para Haritası ve KVKK kilitli başvuru dosyası <strong>ücretsiz</strong> sunulur — düşük edinim maliyetiyle vitrin havuzu büyür.
+              </div>
+            </div>
+
+            <div class="side-card">
+              <div>
+                <div class="side-card-head">
+                  <div class="side-card-title">Büyük Firma &amp; Ekosistem</div>
+                  <span class="pill pill-dark">Ana Gelir Tarafı</span>
+                </div>
+                <ul class="bullet-list" style="margin-top: 16px;">
+                  <li>
+                    <span class="bullet-dot"></span>
+                    <span><strong>Tedarikçi riski ön elemesi:</strong> Satın alma ve açık inovasyon ekipleri pilot öncesi operasyonel düzenlilik arıyor.</span>
+                  </li>
+                  <li>
+                    <span class="bullet-dot"></span>
+                    <span><strong>Gizlilik kalkanlı özet:</strong> Ham mali tablo ve runway olmadan, imzalı SGK/vergi ve veri yeterliliği rozeti.</span>
+                  </li>
+                  <li>
+                    <span class="bullet-dot"></span>
+                    <span><strong>Doğrudan keşif:</strong> Üyeliksiz Startup Dizininde filtreleme; ücretli katmanda iletişim/pilot talebi ve (Faz B) ihtiyaç ilanı.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="side-foot">
+                <strong>İkincil gelir &amp; soğuk başlangıç:</strong> Büyüyen kurucular için opt-in dizin görünürlüğü + Faz B <strong>Seviye 2+ resmi doğrulama</strong>; ilk 3–5 pilot kurum için ücretsiz erişim bayrağı hazır.
+              </div>
+            </div>
+          </div>
+
+          <div class="strip">
+            <span><strong>Tarafsızlık İlkesi:</strong> Para Haritasındaki destek ve finansman sıralaması abonelik planından ve ticari ilişkiden <strong>%100 bağımsızdır</strong>.</span>
+            <span class="pill pill-neutral">Komisyonsuz Sıralama</span>
+          </div>
+        </main>
+
+        <footer class="slide-foot">
+          <span>Muhasebe yazılımı geçmişi kaydeder · Pist gelecekteki nakit açığına yetişen aksiyonları sıralar</span>
+          <span>Karar destek prototipi · Kredi aracılığı veya yatırım tavsiyesi değildir</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLAYT 3 ==================== -->
+      <section
+        class="slide"
+        data-time="0:55 – 1:15 (20 sn)"
+        data-note="Teknik tarafta üç kırmızı çizgimiz var: Birincisi veritabanımız ve üyeliğimiz yok, banka ekstresi yalnızca RAM'de işlenir. İkincisi yapay zekâya tek satır finans matematiği yaptırmıyoruz; tüm hesaplama saf Python, AI ise sıkı çıktı denetimiyle yalnızca sınıflandırma ve taslakta. Üçüncüsü paylaşılan kurumsal özetler HMAC-SHA256 imzalı. Gelin canlı veride görelim."
+      >
+        <header class="slide-top">
+          <div class="brand">
+            <div class="brand-mark">P</div>
+            <span class="brand-name">Pist</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-sub">Mimari ve Güvenlik</span>
+          </div>
+          <div class="slide-meta">
+            <span class="pill pill-positive">Doğrulanabilir Güven</span>
+            <span class="slide-num">03 / 04</span>
+          </div>
+        </header>
+
+        <main class="slide-body">
+          <div>
+            <div class="kicker">Teknik Mimari ve Veri Koruması</div>
+            <h2>Finans matematiğinde sıfır AI, veride sıfır veritabanı</h2>
+          </div>
+
+          <div class="grid-3">
+            <div class="arch-card">
+              <div class="arch-top">
+                <div class="arch-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                </div>
+                <span class="arch-step">01 · GİZLİLİK</span>
+              </div>
+              <div class="arch-title">Sıfır Veritabanı, Bellek İçi (RAM)</div>
+              <div class="arch-desc">
+                Ham banka ekstresi ve bordro satırları diske, veritabanına veya sunucu hata loglarına yazılmaz. Banka köprü dosyasında KVKK açık rıza onayı zorunludur.
+              </div>
+              <div class="arch-tag">safe_exception_handler · 0 log sızıntısı</div>
+            </div>
+
+            <div class="arch-card">
+              <div class="arch-top">
+                <div class="arch-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                </div>
+                <span class="arch-step">02 · MOTOR</span>
+              </div>
+              <div class="arch-title">Saf Python Deterministik Hesap</div>
+              <div class="arch-desc">
+                Kasa, net yakım, runway, 180 günlük projeksiyon, yatırım izolasyonu ve 16 stres kombinasyonu saf Python'da hesaplanır. Her KPI'da satır bazlı Hesaplama İzi vardır.
+              </div>
+              <div class="arch-tag">500 satır ~8,4 ms · 0 halüsinasyon riski</div>
+            </div>
+
+            <div class="arch-card">
+              <div class="arch-top">
+                <div class="arch-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                  </svg>
+                </div>
+                <span class="arch-step">03 · DENETİM</span>
+              </div>
+              <div class="arch-title">Sınırlı AI &amp; HMAC-SHA256 Vitrin</div>
+              <div class="arch-desc">
+                AI yalnızca sınıflandırma ve taslak üretir; 5 sn zaman aşımı, uydurma rakam/ortaklık denetimi ve yerel fallback ile korunur. Kurumsal Vitrin kriptografik imzalı ve 14 gün geçerlidir.
+              </div>
+              <div class="arch-tag">HMAC-SHA256 · extra="forbid" şema kalkanı</div>
+            </div>
+          </div>
+
+          <div class="demo-bridge">
+            <div>
+              <div class="demo-bridge-title">Şimdi canlı uygulamada görelim</div>
+              <div class="demo-bridge-sub">
+                51 satırlık AI startup ekstresi · 464.250 TL kasa · 4,1 ay nakit ömrü · Tek tıkla USD +%25 stres testi
+              </div>
+            </div>
+            <a class="demo-link" href="http://localhost:5173/?demo=1" target="_blank" rel="noopener">
+              <span>Canlı Demoyu Aç</span>
+              <span class="mono" style="font-size: 11.5px; color: var(--text-muted);">?demo=1 →</span>
+            </a>
+          </div>
+        </main>
+
+        <footer class="slide-foot">
+          <span>Python 3.13 + FastAPI + Pydantic v2 · React 18 + TypeScript + Vite + Recharts</span>
+          <span class="mono">PIST_DISABLE_LLM=1 → %100 yerel çevrimdışı mod</span>
+        </footer>
+      </section>
+
+      <!-- ==================== SLAYT 4 ==================== -->
+      <section
+        class="slide"
+        data-time="Soru-Cevap Arka Planı (4:00 Q&A)"
+        data-note="Kapanış: Pist, erken aşama girişimlerin doğru zamanda doğru kaynağa ulaşmasını sağlayan nakit radarıdır. Sorularınızı ekibimizle birlikte yanıtlamaya hazırız. — Q&A Paslaşması: AI/LLM soruları → Kişi 2 · Pazar/Gelir/Destekler → Kişi 1 · Sıfır-DB/HMAC/Bankacılık/Motor → Kişi 3 (Ana Sunucu)."
+      >
+        <header class="slide-top">
+          <div class="brand">
+            <div class="brand-mark">P</div>
+            <span class="brand-name">Pist</span>
+            <span class="brand-sep">/</span>
+            <span class="brand-sub">Özet ve Soru-Cevap</span>
+          </div>
+          <div class="slide-meta">
+            <span class="pill pill-positive">Demo Hazır · Tüm Kapılar Yeşil</span>
+            <span class="slide-num">04 / 04</span>
+          </div>
+        </header>
+
+        <main class="slide-body">
+          <div>
+            <div class="kicker">Kapanış</div>
+            <h1>Pist (Para Haritası)</h1>
+            <p class="lead">
+              Doğru zamanda, doğru kaynağa. Sorularınızı ekibimizle birlikte yanıtlamaktan memnuniyet duyarız.
+            </p>
+          </div>
+
+          <div class="grid-4">
+            <div class="proof-card">
+              <div class="proof-val">Sıfır-DB</div>
+              <div class="proof-label">Bellek İçi İşleme</div>
+              <div class="proof-sub">Ham CSV diske, veritabanına veya hata loglarına asla yazılmaz.</div>
+            </div>
+            <div class="proof-card">
+              <div class="proof-val">Saf Python</div>
+              <div class="proof-label">Denetimli AI Sınırı</div>
+              <div class="proof-sub">Finans matematiğinde sıfır AI; taslaklarda 5 sn timeout ve çıktı denetimi.</div>
+            </div>
+            <div class="proof-card">
+              <div class="proof-val mono" style="font-size: 21px; line-height: 31px;">HMAC-SHA256</div>
+              <div class="proof-label">Gizlilik Kalkanlı Vitrin</div>
+              <div class="proof-sub">Runway ve açık gizli; 14 gün geçerli bütünlük imzası ve K8 güven sınırı.</div>
+            </div>
+            <div class="proof-card">
+              <div class="proof-val">39 / 39</div>
+              <div class="proof-label">Otomatik Doğrulama</div>
+              <div class="proof-sub">Motor (10), API &amp; KVKK (8), Dizin/Yetki (13), AI Guard (8) + temiz build.</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="phase-card">
+              <div class="phase-head">
+                <span class="phase-title">Bugün Canlıda (Faz A)</span>
+                <span class="pill pill-positive">Tamamlandı</span>
+              </div>
+              <div class="phase-items">
+                Seviye 1 Kurucu Beyanı CSV · 16 senaryolu anlık önbellek · Doğrulanmış 7 destek/finansman seçeneği · KVKK onay kilidi · Opt-in Startup Dizini · Yatırımcı Özeti &amp; 3 VC sorusu.
+              </div>
+            </div>
+
+            <div class="phase-card">
+              <div class="phase-head">
+                <span class="phase-title">Sonraki Adım (Faz B)</span>
+                <span class="pill pill-neutral">Yarışma Sonrası</span>
+              </div>
+              <div class="phase-items">
+                <strong>Seviye 2+ Resmi Doğrulama</strong> (Açık Bankacılık / mali müşavir teyidi) · Çoklu hesap konsolidasyonu · Kurumsal ihtiyaç ilanı ve başvuru kutusu · İlk 3–5 pilot kurum &amp; teknopark.
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer class="slide-foot">
+          <span>Pist · Karar destek prototipi — hiçbir bankayla resmi ortaklık veya kredi aracılığı iddiası yoktur</span>
+          <span>Klavye: ← / → geçiş · F tam ekran · N konuşmacı notu · P PDF</span>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Konuşmacı Notları (N tuşuyla açılır/kapanır) -->
+  <aside class="notes-panel" id="notesPanel" aria-live="polite">
+    <div class="notes-head">
+      <span id="notesTitle">Konuşmacı Notu</span>
+      <span class="pill pill-neutral tabular" id="notesTime">0:00 – 0:30</span>
+    </div>
+    <p class="notes-text" id="notesText"></p>
+  </aside>
+
+  <!-- Yüzen Kontrol Çubuğu -->
+  <nav class="controls" aria-label="Sunum kontrolleri">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="Önceki slayt (←)">← Önceki</button>
+    <span class="ctrl-count" id="slideCount">1 / 4</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="Sonraki slayt (→ veya Boşluk)">Sonraki →</button>
+    <span class="ctrl-sep"></span>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="Konuşmacı notlarını aç/kapat (N)">Notlar (N)</button>
+    <button class="ctrl-btn" id="fsBtn" type="button" title="Tam ekran (F)">Tam Ekran (F)</button>
+    <button class="ctrl-btn primary" id="pdfBtn" type="button" title="16:9 PDF olarak kaydet (P)">PDF İndir</button>
+  </nav>
+
+  <script>
+    (function () {
+      const deck = document.getElementById('deck');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const slideCount = document.getElementById('slideCount');
+      const notesPanel = document.getElementById('notesPanel');
+      const notesTitle = document.getElementById('notesTitle');
+      const notesTime = document.getElementById('notesTime');
+      const notesText = document.getElementById('notesText');
+      const notesBtn = document.getElementById('notesBtn');
+      const fsBtn = document.getElementById('fsBtn');
+
+      let index = 0;
+
+      function updateScale() {
+        const isFs = Boolean(document.fullscreenElement);
+        document.body.classList.toggle('is-fullscreen', isFs);
+        const padX = isFs ? 0 : 40;
+        const padY = isFs ? 0 : 84;
+        const scaleX = (window.innerWidth - padX) / 1280;
+        const scaleY = (window.innerHeight - padY) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        deck.style.transform = `scale(${Math.max(0.25, scale)})`;
+      }
+
+      function showSlide(next) {
+        index = Math.max(0, Math.min(slides.length - 1, next));
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+        slideCount.textContent = `${index + 1} / ${slides.length}`;
+        const active = slides[index];
+        notesTitle.textContent = `Konuşmacı Notu · Slayt ${index + 1}`;
+        notesTime.textContent = active.dataset.time || '';
+        notesText.textContent = active.dataset.note || '';
+      }
+
+      function toggleNotes() {
+        const open = notesPanel.classList.toggle('open');
+        notesBtn.classList.toggle('active', open);
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      document.getElementById('prevBtn').addEventListener('click', () => showSlide(index - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => showSlide(index + 1));
+      notesBtn.addEventListener('click', toggleNotes);
+      fsBtn.addEventListener('click', toggleFullscreen);
+      document.getElementById('pdfBtn').addEventListener('click', () => window.print());
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          showSlide(index + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          showSlide(index - 1);
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (e.key === 'n' || e.key === 'N') {
+          e.preventDefault();
+          toggleNotes();
+        } else if (e.key === 'p' || e.key === 'P') {
+          e.preventDefault();
+          window.print();
+        } else if (e.key >= '1' && e.key <= String(slides.length)) {
+          showSlide(Number(e.key) - 1);
+        }
+      });
+
+      window.addEventListener('resize', updateScale);
+      document.addEventListener('fullscreenchange', updateScale);
+
+      showSlide(0);
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

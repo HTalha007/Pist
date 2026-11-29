@@ -8,20 +8,24 @@
 |   React 18 + TypeScript + Vite 5 + Tailwind CSS + Recharts + Lucide    |
 |   (Trueform Açık Nötr Tema — ui-design/DESIGN.md & styles/tokens.css)   |
 |                                                                         |
-|  [SidebarLayout (232px sabit sol menü + 52px sticky breadcrumb bar)]    |
-|   1. Kokpit (DiagnosisSection: CSV/Demo, 4 KPI, AuditTrail, 5 Senaryo,  |
-|      180g Grafik, İşlem Kategorisi Düzenleme)                           |
+|  [SidebarLayout (232px rol bazlı sol menü + 52px sticky breadcrumb bar)] |
+|   Startup olarak:                                                       |
+|   1. Kokpit (DiagnosisSection + CashProjectionChart: CSV/Demo/?demo=1,  |
+|      4 KPI, AuditTrail, 16 kombinasyonlu senaryo önbelleği, 180g dinamik|
+|      grafik, İşlem Kategorisi Düzenleme)                                |
 |   2. Para Haritası (MoneyMapSection: Karar Kartı + 3 Özet Metrik + CTA  |
-|      + 2 Sekmeli Kompakt Tablo / Mobil Kartlar — Destekler [7],         |
-|      Kurumsal Müşteriler [4] + Boş Durum Yönlendirmesi)                 |
-|   3. Startup Dizini (StartupDirectorySection: Üyeliksiz Keşif, ÖRNEK    |
-|      VERİ, Opt-in Yayın ve İletişim Talebi Yetki Kapısı)                |
+|      + 2 Sekmeli Kart Düzeni & Filtreler — Destekler [7], Kurumsal [4]) |
+|   3. Yatırımcı Özeti (InvestorSummaryModal: Yatırımcı + Kurumsal sekme, |
+|      3 VC Çetin Sorusu, yazdırılabilir çıktı)                           |
+|   Kurum olarak:                                                         |
 |   4. Kurumsal Değerlendirme (CorporateEvaluatorModal: #showcase /       |
 |      .pist.json HMAC-SHA256 imza, 2 eksenli doğrulama ve K8 Güven Kutusu)|
-|   5. Yatırımcı Özeti (InvestorSummaryModal: Yatırımcı + Kurumsal sekme, |
-|      3 VC Çetin Sorusu, yazdırılabilir çıktı)                           |
-|  [Çekmeceler: SupportActionDrawer (KVKK kilitli), CorporateActionDrawer]|
-|  [Yardımcılar: utils/format.ts (TR tarih/para biçimlendirme)]           |
+|   5. Startup Dizini (StartupDirectorySection: Üyeliksiz Kart Düzeni,    |
+|      ÖRNEK VERİ, SideSheet Opt-in Yayın & İletişim Yetki Kapısı)        |
+|  [Çekmeceler & UI: SupportActionDrawer (KVKK kilitli), CorporateAction- |
+|   Drawer, SideSheet, PageHeader, LegalNote, AnimatedNumber]             |
+|  [Yardımcılar & Hook'lar: utils/{format,scenarios}.ts, hooks/{useExit-  |
+|   Transition,useTweenedNumber}.ts]                                      |
 +------------------------------------+------------------------------------+
                                      | JSON REST API
                                      v

@@ -1,0 +1,29 @@
+id,tarih,aciklama,tutar,bakiye
+txn_1,2025-08-15,Levent Teknopark Ofis Kira,-36000,644000
+txn_2,2025-08-18,Stripe B2B SaaS Abonelik Tahsilat,48000,692000
+txn_3,2025-08-21,LinkedIn Ads Kurumsal Lead Kampanyasi,-32000,660000
+txn_4,2025-08-25,SGK ve Muhtasar Vergi Odemesi,-68000,592000
+txn_5,2025-09-01,Agustos Maas Odemeleri Bordro,-175000,417000
+txn_6,2025-09-08,Google Cloud Platform GCP Altyapi,-42000,375000
+txn_7,2025-09-11,OpenAI ve Datadog API Fatura,-29000,346000
+txn_8,2025-09-15,Levent Teknopark Ofis Kira,-36000,310000
+txn_9,2025-09-18,Stripe B2B SaaS Abonelik Tahsilat,52000,362000
+txn_10,2025-09-20,Delta Finans Kurumsal Lisans,35000,397000
+txn_11,2025-09-23,LinkedIn Ads Kurumsal Lead Kampanyasi,-34000,363000
+txn_12,2025-09-26,SGK ve Muhtasar Vergi Odemesi,-70000,293000
+txn_13,2025-10-01,Eylul Maas Odemeleri Bordro,-185000,108000
+txn_14,2025-10-06,Yeni Yatirimci Bridge Kredi Avansi,320000,428000
+txn_15,2025-10-09,Google Cloud Platform GCP Altyapi,-46000,382000
+txn_16,2025-10-12,OpenAI ve Datadog API Fatura,-31000,351000
+txn_17,2025-10-15,Levent Teknopark Ofis Kira,-36000,315000
+txn_18,2025-10-18,Stripe B2B SaaS Abonelik Tahsilat,49000,364000
+txn_19,2025-10-22,Musteri Abonelik Iptal Iadesi,-19000,345000
+txn_20,2025-10-25,SGK ve Muhtasar Vergi Odemesi,-72000,273000
+txn_21,2025-11-01,Ekim Maas Odemeleri Bordro,-185000,88000
+txn_22,2025-11-07,Google Cloud Platform GCP Altyapi,-48000,40000
+txn_23,2025-11-10,Stripe B2B SaaS Abonelik Tahsilat,46000,86000
+txn_24,2025-11-12,OpenAI ve Datadog API Fatura,-28000,58000
+txn_25,2025-11-15,Levent Teknopark Ofis Kira,-36000,22000
+txn_26,2025-11-19,Delta Finans Kurumsal Lisans,35000,57000
+txn_27,2025-11-24,HubSpot ve Slack Yazilim Abonelikleri,-14000,43000
+txn_28,2025-11-26,SGK Kismi Taksit Odemesi,-25000,18000

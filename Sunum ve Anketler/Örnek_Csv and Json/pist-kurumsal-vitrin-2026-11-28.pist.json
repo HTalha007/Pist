@@ -1,0 +1,30 @@
+{
+  "company_title": null,
+  "tax_id_vkn": null,
+  "identity_verification_note": "Doğrulanmamış kurucu beyanı",
+  "hygiene_tier": "Seviye A",
+  "hygiene_badge": "Operasyonel Hijyen — Seviye A",
+  "tier_criteria": [
+    "Veri aralığı: 103 gün (Seviye A eşiği: ≥60 gün)",
+    "SGK/vergi ödemesi görülen farklı ay sayısı: 4 ay (Seviye A eşiği: ≥2 farklı ay)",
+    "Farklı müşteri tahsilat kaynağı: 3 kaynak (Seviye A eşiği: ≥2 kaynak)",
+    "SGK/vergi ödeme zamanlaması: Ekstrede gecikme sinyali tespit edilmedi."
+  ],
+  "late_sgk_payment_detected": false,
+  "distinct_sgk_months": 4,
+  "distinct_customer_count": 3,
+  "data_period_days": 103,
+  "regular_sgk_tax": true,
+  "revenue_trend_label": "3 farklı müşteri tahsilat kaynağı tespit edildi.",
+  "operational_continuity_note": "Bu özet, kurucunun yüklediği CSV ekstresindeki SGK/vergi ve tahsilat ödeme düzenini yansıtır. Satınalma kararları öncesinde resmi SGK hizmet dökümü ve vergi levhası ile teyit edilmelidir.",
+  "verification_level": "Seviye 1: Kurucu Beyanı (CSV)",
+  "optional_runway_band": null,
+  "optional_runway_band_basis": "Paylaşım açıksa yalnızca baz senaryo runway tahmininden türetilir; kötümser/iyimser aralık ve nakit açığı tutarı hariçtir.",
+  "schema_version": "2.0",
+  "generated_at": "2026-11-28T17:50:02.197867+00:00",
+  "expires_at": "2026-12-12T17:50:02.197867+00:00",
+  "signature_alg": "HMAC-SHA256",
+  "signature": "5ace358ca31473a3d53c86d8a66c7d779971b88c65b5bddac784a5c4928621bd",
+  "solvency_disclaimer": "Bu rapor yalnızca yüklenen ekstredeki operasyonel ödeme düzenini özetler; likidite, kredi veya iflas etmeme garantisi değildir.",
+  "hidden_sensitive_note": "Kesin nakit ömrü (runway_months) ve nakit açığı tutarı (cash_gap_amount) kurumsal gizlilik gereği rapora dahil edilmez."
+}

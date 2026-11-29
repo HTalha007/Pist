@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pist — Soru &amp; Cevap Sunumu</title>
+  <style>
+    :root {
+      --bg-outer: #050914;
+      --bg-slide: #0b1120;
+      --bg-card: #121b2e;
+      --bg-card-elevated: #17233b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.14);
+      --accent-sky: #38bdf8;
+      --accent-sky-soft: rgba(56, 189, 248, 0.14);
+      --accent-rose: #fb7185;
+      --accent-rose-soft: rgba(251, 113, 133, 0.14);
+      --code-bg: rgba(15, 23, 42, 0.9);
+      --code-border: rgba(56, 189, 248, 0.35);
+      --code-text: #7dd3fc;
+      --shadow-slide: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    body.light {
+      --bg-outer: #e2e8f0;
+      --bg-slide: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-elevated: #f1f5f9;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-emerald: #059669;
+      --accent-emerald-soft: rgba(5, 150, 105, 0.1);
+      --accent-amber: #d97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.1);
+      --accent-sky: #0284c7;
+      --accent-sky-soft: rgba(2, 132, 199, 0.1);
+      --accent-rose: #e11d48;
+      --accent-rose-soft: rgba(225, 29, 72, 0.08);
+      --code-bg: #e2e8f0;
+      --code-border: rgba(2, 132, 199, 0.3);
+      --code-text: #0369a1;
+      --shadow-slide: 0 24px 60px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Stage container */
+    .stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 24px 72px;
+      position: relative;
+    }
+
+    .deck {
+      position: relative;
+      width: min(1280px, calc((100vh - 96px) * 16 / 9), 100%);
+      aspect-ratio: 16 / 9;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-slide);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      box-shadow: var(--shadow-slide);
+      padding: 44px 54px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.99);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      overflow: hidden;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -140px;
+      right: -120px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      bottom: -160px;
+      left: -120px;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      z-index: 2;
+    }
+
+    /* Header / Meta */
+    .slide-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .pill.amber {
+      background: var(--accent-amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--accent-amber);
+    }
+
+    .pill.emerald {
+      background: var(--accent-emerald-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--accent-emerald);
+    }
+
+    .pill.sky {
+      background: var(--accent-sky-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent-sky);
+    }
+
+    .brand-mark {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 12px var(--accent-emerald);
+    }
+
+    /* Question Headline */
+    .question-box {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 24px;
+      padding-left: 18px;
+      border-left: 4px solid var(--accent-amber);
+    }
+
+    .question-box.standard {
+      border-left-color: var(--accent-sky);
+    }
+
+    .question-title {
+      font-size: clamp(22px, 2.25vw, 30px);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    /* Main Content Grid */
+    .content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-asym {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card.highlight-emerald {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(180deg, var(--accent-emerald-soft) 0%, var(--bg-card) 100%);
+    }
+
+    .card.highlight-sky {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, var(--accent-sky-soft) 0%, var(--bg-card) 100%);
+    }
+
+    .card.highlight-amber {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(180deg, var(--accent-amber-soft) 0%, var(--bg-card) 100%);
+    }
+
+    .card.highlight-rose {
+      border-color: rgba(251, 113, 133, 0.3);
+      background: linear-gradient(180deg, var(--accent-rose-soft) 0%, var(--bg-card) 100%);
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label.emerald { color: var(--accent-emerald); }
+    .card-label.sky { color: var(--accent-sky); }
+    .card-label.amber { color: var(--accent-amber); }
+    .card-label.rose { color: var(--accent-rose); }
+
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .card p, .card li {
+      font-size: 15px;
+      line-height: 1.52;
+      color: var(--text-secondary);
+    }
+
+    .card strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bullet-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 8px;
+      flex-shrink: 0;
+      background: var(--accent-emerald);
+    }
+
+    .dot.sky { background: var(--accent-sky); }
+    .dot.amber { background: var(--accent-amber); }
+    .dot.rose { background: var(--accent-rose); }
+    .dot.muted { background: var(--text-muted); }
+
+    code {
+      font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      color: var(--code-text);
+      white-space: nowrap;
+    }
+
+    /* Callout banner */
+    .callout {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .callout strong {
+      color: var(--text-primary);
+    }
+
+    .callout-badge {
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--accent-emerald-soft);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* Stat blocks */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--accent-emerald);
+      margin-bottom: 4px;
+    }
+
+    .stat-value.sky { color: var(--accent-sky); }
+    .stat-value.amber { color: var(--accent-amber); }
+
+    .stat-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Cover Slide Specific */
+    .cover-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .cover-title {
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 820px;
+    }
+
+    .cover-title span {
+      color: var(--accent-emerald);
+    }
+
+    .cover-subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .agenda-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .agenda-item:hover {
+      border-color: var(--accent-emerald);
+      transform: translateY(-2px);
+    }
+
+    .agenda-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-emerald);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .agenda-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    /* Footer */
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 180px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-card-elevated);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-sky));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Bottom Navigation Controls */
+    .controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 7px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    body.light .controls {
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    .ctrl-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-primary);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      min-width: 56px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Print / PDF Export */
+    @media print {
+      @page {
+        size: 13.333in 7.5in;
+        margin: 0;
+      }
+
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: var(--bg-slide);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .controls {
+        display: none !important;
+      }
+
+      .stage {
+        display: block;
+        width: auto;
+        height: auto;
+        padding: 0;
+      }
+
+      .deck {
+        width: auto;
+        aspect-ratio: auto;
+      }
+
+      .slide {
+        position: relative;
+        width: 13.333in;
+        height: 7.5in;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="deck" id="deck">
+
+      <!-- SLIDE 0: COVER -->
+      <section class="slide active" data-title="Kapak">
+        <div class="slide-top">
+          <div class="pill-row">
+            <span class="pill emerald">Soru &amp; Cevap Paketi</span>
+            <span class="pill">5 Kritik Başlık</span>
+          </div>
+          <div class="brand-mark">
+            <span class="brand-dot"></span>
+            PIST
+          </div>
+        </div>
+
+        <div class="cover-body">
+          <div>
+            <h1 class="cover-title">Teknik Mimari, İş Modeli ve <span>Güven Sınırları</span></h1>
+            <p class="cover-subtitle" style="margin-top: 14px;">
+              AI konumlandırması, gelir modeli, rekabet farkı, veri bütünlüğü yol haritası ve sıfır-DB doğrulama mimarisine dair net yanıtlar.
+            </p>
+          </div>
+
+          <div class="agenda-grid">
+            <div class="agenda-item" onclick="goToSlide(1)">
+              <div class="agenda-num">SORU 01</div>
+              <div class="agenda-label">AI Konumlandırması &amp; Çıktı Denetçisi</div>
+            </div>
+            <div class="agenda-item" onclick="goToSlide(2)">
+              <div class="agenda-num">SORU 02</div>
+              <div class="agenda-label">İş Modeli, Gelir &amp; Ölçeklenme</div>
+            </div>
+            <div class="agenda-item" onclick="goToSlide(3)">
+              <div class="agenda-num">SORU 03</div>
+              <div class="agenda-label">Muhasebe Araçlarından Farkımız</div>
+            </div>
+            <div class="agenda-item" onclick="goToSlide(4)">
+              <div class="agenda-num">SORU 04</div>
+              <div class="agenda-label">Güven Sınırı &amp; Çoklu Hesap Planı</div>
+            </div>
+            <div class="agenda-item" onclick="goToSlide(5)">
+              <div class="agenda-num">SORU 05</div>
+              <div class="agenda-label">Sıfır-DB, Yetki Kapısı &amp; Test Kanıtı</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Gezinmek için ok tuşlarını (← / →) kullanabilirsiniz · PDF için Yazdır</span>
+          <div class="progress-track"><div class="progress-fill" style="width: 16.66%"></div></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 1: Q1 -->
+      <section class="slide" data-title="Soru 1 — AI Mimarisi">
+        <div class="slide-top">
+          <div class="pill-row">
+            <span class="pill amber">⚠ Kritik Soru 1 / 5</span>
+            <span class="pill sky">Yapay Zekâ Mimarisi</span>
+          </div>
+          <div class="brand-mark"><span class="brand-dot"></span> PIST</div>
+        </div>
+
+        <div class="question-box">
+          <h2 class="question-title">“AI tam olarak nerede? Neden saf LLM veya agent kullanmadınız?”</h2>
+        </div>
+
+        <div class="content">
+          <div class="grid-3">
+            <div class="card highlight-emerald">
+              <div class="card-label emerald">01 · Bilinçli Mimari Tercih</div>
+              <h3>%100 Deterministik Finans Motoru</h3>
+              <p>
+                Finans matematiğinde <strong>%1 bile halüsinasyon riskini</strong> alamayız. Bu nedenle tüm nakit akışı ve finansal hesaplamalar <strong>%100 deterministik Python</strong> ile yapılır.
+              </p>
+            </div>
+
+            <div class="card highlight-sky">
+              <div class="card-label sky">02 · AI’ın Değer Ürettiği 2 Yer</div>
+              <h3>Hedefli AI Kullanımı</h3>
+              <ul class="bullet-list">
+                <li>
+                  <span class="dot sky"></span>
+                  <span>Karmaşık <strong>banka açıklamalarını sınıflandırma</strong></span>
+                </li>
+                <li>
+                  <span class="dot sky"></span>
+                  <span>Açık veri sinyaline göre <strong>kişiselleştirilmiş satış / başvuru taslağı</strong> üretme</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card highlight-amber">
+              <div class="card-label amber">03 · Güvenlik Ağı</div>
+              <h3>AI Çıktı Denetçisi</h3>
+              <p>
+                <code>test_ai_service.py</code> ile testli denetçi; <strong>motor dışı rakam</strong> veya <strong>“garanti / partner”</strong> gibi yasaklı iddia görürse metni reddeder ve <strong>5 sn içinde</strong> deterministik şablona düşer.
+              </p>
+            </div>
+          </div>
+
+          <div class="callout">
+            <span><strong>Özet Mimari İlke:</strong> Hesaplama ve sayısal doğruluk %100 deterministik motorda; metin anlama ve kişiselleştirme ise denetimli AI katmanında.</span>
+            <span class="callout-badge">≤ 5 sn Güvenli Geri Düşüş</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Soru 1 / 5 · AI Konumlandırması &amp; Çıktı Güvenliği</span>
+          <div class="progress-track"><div class="progress-fill" style="width: 33.33%"></div></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: Q2 -->
+      <section class="slide" data-title="Soru 2 — İş Modeli & Ölçeklenme">
+        <div class="slide-top">
+          <div class="pill-row">
+            <span class="pill amber">⚠ Kritik Soru 2 / 5</span>
+            <span class="pill emerald">İş Modeli &amp; Ölçeklenme</span>
+          </div>
+          <div class="brand-mark"><span class="brand-dot"></span> PIST</div>
+        </div>
+
+        <div class="question-box">
+          <h2 class="question-title">“Nakit sıkıntısı çeken erken aşama startup size neden para ödesin? Pazar ve ölçeklenme nasıl?”</h2>
+        </div>
+
+        <div class="content">
+          <div class="callout" style="border-left: 4px solid var(--accent-emerald);">
+            <span><strong>Ödemeyecek — modelimiz tam da bu gerçeğe kurulu.</strong> Gelir akışı bütçesi olmayan kurucudan değil, doğrulanmış tedarikçi ve girişim arayan kurumlardan beslenir.</span>
+            <span class="callout-badge">Düşük CAC · Yüksek Kazanım</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="card highlight-emerald">
+              <div class="card-label emerald">Kurucu Tarafı</div>
+              <h3>Temel Paketler Ücretsiz</h3>
+              <p>
+                Kurucuya <strong>teşhis, stres testi ve başvuru paketleri ücretsiz</strong> sunulur. Bu yapı düşük edinim maliyeti (CAC) ve yüksek kazanım sağlar.
+              </p>
+            </div>
+
+            <div class="card highlight-sky">
+              <div class="card-label sky">Ana Gelir Kanalı</div>
+              <h3>Büyük Firmalar &amp; Tedarikçi Risk Ekipleri</h3>
+              <ul class="bullet-list">
+                <li><span class="dot sky"></span><span>Startup Dizininde <strong>doğrulanmış ön eleme</strong></span></li>
+                <li><span class="dot sky"></span><span><strong>İletişim / pilot talebi</strong> oluşturma</span></li>
+                <li><span class="dot sky"></span><span>Faz B’de <strong>ihtiyaç ilanı açma</strong></span></li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-label amber">İkincil Gelir &amp; İlk Çekiş</div>
+              <h3>Büyüme &amp; Soğuk Başlangıç</h3>
+              <ul class="bullet-list">
+                <li><span class="dot amber"></span><span><strong>İkincil gelir:</strong> Büyümeye geçen kurucunun opt-in görünürlüğü ve Seviye 2+ doğrulaması</span></li>
+                <li><span class="dot"></span><span><strong>Soğuk başlangıç:</strong> İlk <strong>3–5 pilot kuruma</strong> <code>PIST_PILOT_FREE_CORPORATE_ACCESS</code> ile ücretsiz erişim</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Soru 2 / 5 · Çift Taraflı Gelir Modeli &amp; Go-to-Market</span>
+          <div class="progress-track"><div class="progress-fill" style="width: 50%"></div></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Q3 -->
+      <section class="slide" data-title="Soru 3 — Rekabet Farkı">
+        <div class="slide-top">
+          <div class="pill-row">
+            <span class="pill sky">Soru 3 / 5</span>
+            <span class="pill emerald">Ürün Farklılaşması</span>
+          </div>
+          <div class="brand-mark"><span class="brand-dot"></span> PIST</div>
+        </div>
+
+        <div class="question-box standard">
+          <h2 class="question-title">“Paraşüt, Logo veya iyi bir Excel şablonundan farkınız ne?”</h2>
+        </div>
+
+        <div class="content">
+          <div class="grid-2">
+            <div class="card highlight-rose">
+              <div class="card-label rose">Muhasebe Yazılımları &amp; Excel</div>
+              <h3>Geriye Bakar · Tek Taraflı</h3>
+              <ul class="bullet-list" style="margin-top: 6px;">
+                <li>
+                  <span class="dot rose"></span>
+                  <span>Geçmiş faturaları ve muhasebe kayıtlarını raporlar; <strong>geriye dönük</strong> çalışır.</span>
+                </li>
+                <li>
+                  <span class="dot rose"></span>
+                  <span>Nakit açığı tarihine yetişecek somut destek veya satış aksiyonlarını önceliklendirmez.</span>
+                </li>
+                <li>
+                  <span class="dot rose"></span>
+                  <span>Kurucunun hassas finansallarını gizleyip kuruma güven belgesi üreten <strong>çift taraflı bir mekanizma</strong> barındırmaz.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card highlight-emerald">
+              <div class="card-label emerald">Pist Yaklaşımı</div>
+              <h3>İleriye Bakar · Çift Taraflı Güven</h3>
+              <ul class="bullet-list" style="margin-top: 6px;">
+                <li>
+                  <span class="dot"></span>
+                  <span>İleriye bakıp <strong>nakit açığı gününü</strong> net olarak tespit eder.</span>
+                </li>
+                <li>
+                  <span class="dot"></span>
+                  <span>O güne <strong>yetişen destek ve satış aksiyonlarını</strong> zaman penceresine göre sıralar.</span>
+                </li>
+                <li>
+                  <span class="dot"></span>
+                  <span>Kurucunun <strong>runway’ini gizleyip</strong> kuruma <strong>imzalı güven belgesi</strong> veren çift taraflı mekanizma sunar.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <span><strong>Temel Ayrım:</strong> Muhasebe yazılımları geçmişi kaydeder; <strong>Pist</strong> geleceğe bakar, nakit açığına yetişen aksiyonları sıralar ve gizlilik korumalı kurum güveni üretir.</span>
+            <span class="callout-badge">İleriye Dönük + Çift Taraflı</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Soru 3 / 5 · Geleneksel Muhasebe Araçlarıyla Karşılaştırma</span>
+          <div class="progress-track"><div class="progress-fill" style="width: 66.66%"></div></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Q4 -->
+      <section class="slide" data-title="Soru 4 — Güven Sınırı & Faz B">
+        <div class="slide-top">
+          <div class="pill-row">
+            <span class="pill amber">⚠ Kritik Soru 4 / 5</span>
+            <span class="pill sky">Veri Bütünlüğü &amp; Yol Haritası</span>
+          </div>
+          <div class="brand-mark"><span class="brand-dot"></span> PIST</div>
+        </div>
+
+        <div class="question-box">
+          <h2 class="question-title">“Kurucu CSV'yi Excel'de değiştirip sahte ‘Seviye A’ üretirse banka buna nasıl güvenecek? Çoklu hesap / POS blokajı / kredi kartı ne olacak?”</h2>
+        </div>
+
+        <div class="content">
+          <div class="grid-2">
+            <div class="card highlight-sky">
+              <div class="card-label sky">1 · Veri Doğrulama &amp; Güven Sınırı</div>
+              <h3>Şeffaf Seviye 1 → Resmi Seviye 2+</h3>
+              <ul class="bullet-list" style="margin-top: 4px;">
+                <li>
+                  <span class="dot sky"></span>
+                  <span>Bugünkü <strong>Seviye 1 raporu</strong> bir kredi onay belgesi değil, <strong>ön hazırlık ve bütünlük belgesidir</strong>.</span>
+                </li>
+                <li>
+                  <span class="dot sky"></span>
+                  <span>Bu kapsam ürün içindeki <strong>Güven Sınırı kutusunda</strong> açıkça beyan edilir.</span>
+                </li>
+                <li>
+                  <span class="dot"></span>
+                  <span>Banka düzeyinde güven için <strong>Faz B’de TCMB Açık Bankacılık / mali müşavir entegrasyonu</strong> ile <strong>Seviye 2+ resmi doğrulama</strong> planlıdır.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card highlight-amber">
+              <div class="card-label amber">2 · Çoklu Hesap &amp; Finansal Enstrümanlar</div>
+              <h3>Kayıtlı Prototip Sınırları &amp; Sonraki Faz</h3>
+              <ul class="bullet-list" style="margin-top: 4px;">
+                <li>
+                  <span class="dot amber"></span>
+                  <span><strong>Çoklu hesap</strong>, <strong>şirket kartı</strong> ve <strong>POS blokajı</strong> konsolidasyonu prototip sınırları dokümanımızda açıkça kayıtlıdır.</span>
+                </li>
+                <li>
+                  <span class="dot"></span>
+                  <span>Sonraki fazda <strong>çoklu ekstre birleştirme</strong> yeteneği ile tüm hesap hareketleri tek görünümde konsolide edilecektir.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout">
+            <span><strong>Yaklaşımımız:</strong> İki noktada da tamamen şeffafız — bugünkü doğrulama sınırını açıkça beyan ediyor, resmi entegrasyon ve çoklu ekstre konsolidasyonunu Faz B’de konumlandırıyoruz.</span>
+            <span class="callout-badge">Faz B: Seviye 2+ &amp; Çoklu Ekstre</span>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Soru 4 / 5 · Güven Sınırı Beyanı &amp; Faz B Entegrasyonları</span>
+          <div class="progress-track"><div class="progress-fill" style="width: 83.33%"></div></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Q5 -->
+      <section class="slide" data-title="Soru 5 — Sıfır-DB & Test Kanıtı">
+        <div class="slide-top">
+          <div class="pill-row">
+            <span class="pill amber">⚠ Kritik Soru 5 / 5</span>
+            <span class="pill emerald">Güvenlik &amp; Test Kanıtı</span>
+          </div>
+          <div class="brand-mark"><span class="brand-dot"></span> PIST</div>
+        </div>
+
+        <div class="question-box">
+          <h2 class="question-title">“Sıfır-DB diyorsunuz ama Startup Dizini ve yetki kapısı nasıl çalışıyor? Gerçekten testli mi?”</h2>
+        </div>
+
+        <div class="content">
+          <div class="grid-asym">
+            <div class="card highlight-sky">
+              <div class="card-label sky">Sıfır-DB &amp; Şema Düzeyinde Gizlilik (Faz A)</div>
+              <h3>RAM İçi Dizin · Hassas Veri Yasaklı</h3>
+              <ul class="bullet-list" style="margin-top: 4px;">
+                <li>
+                  <span class="dot sky"></span>
+                  <span>Faz A’da <strong>Startup Dizini</strong> de tamamen <strong>RAM içi</strong> çalışır.</span>
+                </li>
+                <li>
+                  <span class="dot sky"></span>
+                  <span>Yalnızca <code>DirectoryProfile (extra='forbid')</code> ile türetilmiş, hassas olmayan özetleri tutar.</span>
+                </li>
+                <li>
+                  <span class="dot"></span>
+                  <span><strong>Ham CSV</strong> ve <strong>runway</strong> verilerinin tutulması <strong>şema düzeyinde yasaklıdır</strong>.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card highlight-emerald">
+              <div class="card-label emerald">Otomatik Doğrulama Paketi</div>
+              <h3>Tek Komutla Kanıtlanabilir Testler</h3>
+              <ul class="bullet-list" style="margin-top: 4px;">
+                <li>
+                  <span class="dot"></span>
+                  <span><code>scripts/verify.ps1</code> → <strong>31 çekirdek / API / gizlilik / yetki testi</strong> + <strong>TypeScript üretim derlemesi</strong></span>
+                </li>
+                <li>
+                  <span class="dot"></span>
+                  <span><code>test_ai_service.py</code> → <strong>8 AI güvenlik duvarı testi</strong></span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-value">31</div>
+              <div class="stat-desc">Çekirdek / API / Gizlilik / Yetki Testi + TS Build</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value sky">8</div>
+              <div class="stat-desc">AI Güvenlik Duvarı Testi (test_ai_service.py)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value">39 / 39</div>
+              <div class="stat-desc">Toplam Otomatik Test — %100 Yeşil</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span>Soru 5 / 5 · RAM İçi Mimari, Gizlilik Kapısı &amp; Otomatik Testler</span>
+          <div class="progress-track"><div class="progress-fill" style="width: 100%"></div></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Navigation Bar -->
+  <nav class="controls" aria-label="Slayt Kontrolleri">
+    <button class="ctrl-btn" id="prevBtn" onclick="prevSlide()" title="Önceki Slayt (←)">← Önceki</button>
+    <span class="slide-counter" id="counter">1 / 6</span>
+    <button class="ctrl-btn" id="nextBtn" onclick="nextSlide()" title="Sonraki Slayt (→)">Sonraki →</button>
+    <span class="ctrl-sep"></span>
+    <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn" title="Tema Değiştir (T)">☀ Açık Tema</button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()" title="Tam Ekran (F)">⛶ Tam Ekran</button>
+    <button class="ctrl-btn" onclick="window.print()" title="PDF olarak dışa aktar">⎙ PDF</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counterEl = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    let current = 0;
+
+    function updateSlides() {
+      slides.forEach((slide, index) => {
+        slide.classList.toggle('active', index === current);
+      });
+      counterEl.textContent = `${current + 1} / ${slides.length}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      current = index;
+      updateSlides();
+    }
+
+    function nextSlide() {
+      if (current < slides.length - 1) {
+        current++;
+        updateSlides();
+      }
+    }
+
+    function prevSlide() {
+      if (current > 0) {
+        current--;
+        updateSlides();
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light');
+      themeBtn.textContent = isLight ? '☾ Koyu Tema' : '☀ Açık Tema';
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(slides.length - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      } else if (e.key.toLowerCase() === 't') {
+        toggleTheme();
+      }
+    });
+
+    updateSlides();
+  </script>
+</body>
+</html>

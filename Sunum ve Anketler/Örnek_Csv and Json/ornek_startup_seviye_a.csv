@@ -1,0 +1,28 @@
+id,tarih,aciklama,tutar,bakiye
+txn_1,2025-08-15,Kolektif House Ofis Kira,-28000,520000
+txn_2,2025-08-18,Kuzey Lojistik B2B Tahsilat,65000,585000
+txn_3,2025-08-22,Anadolu Perakende Yazilim Lisans,35000,620000
+txn_4,2025-08-25,SGK ve Muhtasar Vergi Odemesi,-58000,562000
+txn_5,2025-09-01,Agustos Maas Odemeleri Bordro,-135000,427000
+txn_6,2025-09-10,Amazon Web Services AWS Cloud,-31000,396000
+txn_7,2025-09-12,OpenAI API Platform Fatura,-24000,372000
+txn_8,2025-09-14,Figma ve Notion Yazilim Abonelikleri,-11000,361000
+txn_9,2025-09-15,Kolektif House Ofis Kira,-28000,333000
+txn_10,2025-09-18,Kuzey Lojistik B2B Tahsilat,65000,398000
+txn_11,2025-09-21,Marmara Finans SaaS Abonelik,40000,438000
+txn_12,2025-09-26,SGK ve Muhtasar Vergi Odemesi,-59000,379000
+txn_13,2025-10-01,Eylul Maas Odemeleri Bordro,-140000,239000
+txn_14,2025-10-10,Amazon Web Services AWS Cloud,-34000,205000
+txn_15,2025-10-12,Anthropic Claude API Fatura,-19000,186000
+txn_16,2025-10-15,Kolektif House Ofis Kira,-28000,158000
+txn_17,2025-10-18,Kuzey Lojistik B2B Tahsilat,70000,228000
+txn_18,2025-10-20,Anadolu Perakende Yazilim Lisans,38000,266000
+txn_19,2025-10-25,SGK ve Muhtasar Vergi Odemesi,-60000,206000
+txn_20,2025-11-01,Ekim Maas Odemeleri Bordro,-145000,61000
+txn_21,2025-11-04,Melek Yatirimci Sermaye Aktarimi,580000,641000
+txn_22,2025-11-10,Amazon Web Services AWS Cloud,-36000,605000
+txn_23,2025-11-12,OpenAI API Platform Fatura,-26000,579000
+txn_24,2025-11-15,Kolektif House Ofis Kira,-28000,551000
+txn_25,2025-11-18,Kuzey Lojistik B2B Tahsilat,70000,621000
+txn_26,2025-11-21,Marmara Finans SaaS Abonelik,42000,663000
+txn_27,2025-11-26,SGK ve Muhtasar Vergi Odemesi,-61000,602000
