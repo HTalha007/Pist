@@ -21,7 +21,7 @@ export const Tabs: React.FC<TabsProps> = ({
 }) => {
   return (
     <div
-      className={`inline-flex flex-wrap items-center gap-1 ${className}`}
+      className={`flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto ${className}`}
       role="tablist"
     >
       {items.map((tab) => {
@@ -33,7 +33,7 @@ export const Tabs: React.FC<TabsProps> = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className="inline-flex items-center gap-2 px-3 py-1.5 text-[13px] transition-all"
+            className="inline-flex flex-shrink-0 items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors duration-150"
             style={{
               backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
               color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',

@@ -24,6 +24,46 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Klavye odağı: görünür, sakin odak halkası */
+:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Sakin mikro-etkileşimler (150–200ms) */
+.pist-fade-in {
+  animation: pist-fade-in 180ms ease-out both;
+}
+@keyframes pist-fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+.pist-hover-card {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.pist-hover-card:hover {
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.pist-press {
+  transition: opacity 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+.pist-press:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Nötr ince scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
