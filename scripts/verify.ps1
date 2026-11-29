@@ -31,6 +31,13 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+Write-Host "`n>>> [3b/4] Calistiriliyor: KVKK - LLM'e Giden Metinde Kisisel Veri Maskeleme Testleri..." -ForegroundColor Cyan
+& $Python -X utf8 backend/test_pii_mask.py
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "PII maskeleme testleri basarisiz oldu!"
+    exit 1
+}
+
 Write-Host "`n>>> [4/4] Calistiriliyor: Frontend TypeScript & Vite Uretim Derlemesi..." -ForegroundColor Cyan
 npm --prefix frontend run build
 if ($LASTEXITCODE -ne 0) {
