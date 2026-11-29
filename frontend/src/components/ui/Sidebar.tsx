@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   LayoutDashboard,
   Map,
+  Compass,
   ShieldCheck,
   FileText,
   PanelLeft,
@@ -11,7 +12,7 @@ import {
   LucideIcon,
 } from 'lucide-react';
 
-export type NavView = 'cockpit' | 'money-map' | 'corporate-eval' | 'investor';
+export type NavView = 'cockpit' | 'money-map' | 'directory' | 'corporate-eval' | 'investor';
 
 interface SidebarLayoutProps {
   activeView: NavView;
@@ -27,6 +28,7 @@ interface SidebarLayoutProps {
 const VIEW_LABELS: Record<NavView, string> = {
   cockpit: 'Kokpit',
   'money-map': 'Para haritası',
+  directory: 'Startup dizini',
   'corporate-eval': 'Kurumsal değerlendirme',
   investor: 'Yatırımcı özeti',
 };
@@ -150,8 +152,7 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
               'money-map',
               'Para haritası',
               Map,
-              moneyMapCount > 0 ? moneyMapCount : undefined,
-              !hasAnalyzed
+              moneyMapCount > 0 ? moneyMapCount : undefined
             )}
           </div>
 
@@ -160,8 +161,9 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
               className="px-2.5 pb-1 text-[11px] font-medium"
               style={{ color: 'var(--text-muted)' }}
             >
-              Paylaşım ve doğrulama
+              Keşif ve doğrulama
             </div>
+            {renderNavItem('directory', 'Startup dizini', Compass)}
             {renderNavItem('corporate-eval', 'Kurumsal değerlendirme', ShieldCheck)}
             {renderNavItem('investor', 'Yatırımcı özeti', FileText, undefined, !hasAnalyzed)}
           </div>

@@ -3,6 +3,7 @@ import { CorporateShowcase, ShowcaseVerifyResponse } from '../types';
 import { verifyShowcase } from '../api';
 import { Upload, Link2, Printer, Trash2, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { Card, KpiCard, Pill, PillVariant, Table, TableColumn } from './ui';
+import { formatShortDateTR, SAFE_PRIVACY_NOTE } from '../utils/format';
 
 interface EvaluatedEntry {
   id: string;
@@ -179,7 +180,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
                 : 'İmza geçersiz'}
             </Pill>
             <div className="text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
-              Son: {entry.showcase.expires_at.slice(0, 10)}
+              Son: {formatShortDateTR(entry.showcase.expires_at)}
             </div>
           </div>
         );
@@ -221,7 +222,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
     },
     {
       key: 'runway_band',
-      header: 'Baz runway bandı',
+      header: 'İsteğe bağlı nakit ömrü bandı',
       render: (entry) => (
         <span className="text-[12px]" style={{ color: entry.showcase.optional_runway_band ? 'var(--text-primary)' : 'var(--text-muted)' }}>
           {entry.showcase.optional_runway_band || 'Gizli'}
@@ -259,7 +260,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
             Kurumsal değerlendirme
           </h1>
           <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-            Kurucuların paylaştığı imzalı #showcase linklerini veya .pist.json dosyalarını sunucuda doğrulayın ve kıyaslayın.
+            Girişimcilerin paylaştığı imzalı vitrin bağlantılarını veya doğrulama dosyalarını kontrol edin ve kıyaslayın.
           </p>
         </div>
 
@@ -318,7 +319,29 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
         />
       </div>
 
-      {/* Link Yapıştırma & .pist.json Yükleme Kartı */}
+      {/* İmza Bütünlüğü ve Doğrulama Sınırı Açıklaması */}
+      <Card padding="sm" className="text-[12px] leading-relaxed" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div>
+            <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Bu imza neyi doğrular:{' '}
+            </span>
+            <span style={{ color: 'var(--text-secondary)' }}>
+              Belgenin üretildikten sonra değiştirilmediğini (kriptografik bütünlük) ve 14 günlük tazelik süresinde olduğunu doğrular.
+            </span>
+          </div>
+          <div>
+            <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              Neyi doğrulamaz:{' '}
+            </span>
+            <span style={{ color: 'var(--text-secondary)' }}>
+              Yüklenen banka ekstresinin kaynağının doğruluğunu kanıtlamaz. <strong>Seviye 1: Kurucu Beyanı (CSV)</strong> bir ön eleme özetidir; resmi evrak teyidi sözleşme aşamasında ayrıca yapılmalıdır.
+            </span>
+          </div>
+        </div>
+      </Card>
+
+      {/* Link Yapıştırma & Doğrulama Dosyası Yükleme Kartı */}
       <Card padding="md" className="space-y-2.5 no-print">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
           <div className="lg:col-span-8 flex flex-col sm:flex-row gap-2">
@@ -332,8 +355,8 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
                 type="text"
                 value={pasteInput}
                 onChange={(e) => setPasteInput(e.target.value)}
-                placeholder="Startup'ın paylaştığı #showcase=... linkini veya JSON metnini yapıştırın..."
-                className="w-full pl-8 pr-3 py-1.5 text-[12px] focus:outline-none"
+                placeholder="Girişimin paylaştığı vitrin bağlantısını yapıştırın..."
+                className="w-full pl-8 pr-3 py-1.5 text-[12px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                 style={{
                   backgroundColor: 'var(--bg-page)',
                   color: 'var(--text-primary)',
@@ -367,7 +390,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
               }}
             >
               <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>.pist.json dosyası yükle</span>
+              <span>Doğrulama dosyası yükle</span>
               <input
                 type="file"
                 accept=".json,.pist.json"
@@ -392,7 +415,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
         rowKey={(e) => e.id}
         expandedRowId={expandedRowId}
         onRowClick={(e) => setExpandedRowId((prev) => (prev === e.id ? null : e.id))}
-        emptyMessage="Henüz doğrulanmış startup raporu eklenmedi. Yukarıdan #showcase linki yapıştırabilir, .pist.json yükleyebilir veya mevcut analizin vitrinini ekleyebilirsiniz."
+        emptyMessage="Henüz doğrulanmış girişim raporu eklenmedi. Yukarıdan vitrin bağlantısı yapıştırabilir, doğrulama dosyası yükleyebilir veya mevcut analizin vitrinini ekleyebilirsiniz."
         renderExpanded={(entry) => (
           <div className="space-y-2.5 pl-5 text-[12px]">
             {entry.verification && (
@@ -432,7 +455,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
                 <div className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                   {entry.showcase.signature_alg}: {entry.showcase.signature.slice(0, 28)}...
                 </div>
-                <p style={{ color: 'var(--text-secondary)' }}>{entry.showcase.hidden_sensitive_note}</p>
+                <p style={{ color: 'var(--text-secondary)' }}>{SAFE_PRIVACY_NOTE}</p>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   {entry.showcase.solvency_disclaimer}
                 </p>
@@ -442,9 +465,9 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
         )}
       />
 
-      {/* Satınalma & Hukuk Komitesi Yasal Notu */}
+      {/* Satın Alma & Hukuk Komitesi Yasal Notu */}
       <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-        Satınalma ve hukuk komitesi notu: Bu tablo kurucu beyanına dayalı CSV özetlerinin kriptografik bütünlük doğrulamasını gösterir. Likidite veya iflas etmeme garantisi değildir; sözleşme öncesinde resmi SGK hizmet dökümü, vergi levhası ve mali müşavir onaylı mizan ile teyit edilmelidir.
+        Satın alma ve hukuk komitesi notu: Bu tablo kurucu beyanına dayalı CSV özetlerinin bütünlük doğrulamasını gösterir. Likidite veya iflas etmeme garantisi değildir; sözleşme öncesinde resmi SGK hizmet dökümü, vergi levhası ve mali müşavir onaylı mizan ile teyit edilmelidir.
       </p>
     </div>
   );

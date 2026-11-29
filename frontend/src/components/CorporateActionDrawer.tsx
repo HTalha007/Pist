@@ -3,6 +3,7 @@ import { CorporateLead, CorporateShowcase, ShowcaseVerifyResponse } from '../typ
 import { fetchSalesMessage, verifyShowcase } from '../api';
 import { X, Copy, Check, Download, Link2, Lock } from 'lucide-react';
 import { Pill, PillVariant, Tabs } from './ui';
+import { formatDateTR } from '../utils/format';
 
 interface CorporateActionDrawerProps {
   lead: CorporateLead | null;
@@ -19,31 +20,49 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'message' | 'showcase'>('message');
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const [verifyResult, setVerifyResult] = useState<ShowcaseVerifyResponse | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+
+  const loadSalesDraft = () => {
+    if (!lead) return;
+    setLoading(true);
+    setLoadError(null);
+    setSubject('');
+    setMessage('');
+    setCopied(false);
+    setLinkCopied(false);
+    setVerifyResult(null);
+    setVerifyError(null);
+    fetchSalesMessage(lead.id, productDescription)
+      .then((res) => {
+        setSubject(res.subject);
+        setMessage(res.message);
+      })
+      .catch(() => setLoadError('Satış mesajı taslağı şu anda oluşturulamadı.'))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
     if (lead) {
-      setLoading(true);
-      setSubject('');
-      setMessage('');
-      setCopied(false);
-      setLinkCopied(false);
-      setVerifyResult(null);
       setActiveTab('message');
-      fetchSalesMessage(lead.id, productDescription)
-        .then((res) => {
-          setSubject(res.subject);
-          setMessage(res.message);
-        })
-        .catch((err) => console.error('Satış mesajı alınamadı:', err))
-        .finally(() => setLoading(false));
+      loadSalesDraft();
     }
   }, [lead, productDescription]);
+
+  useEffect(() => {
+    if (!lead) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lead, onClose]);
 
   if (!lead) return null;
 
@@ -81,10 +100,11 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
   const handleVerifyOnServer = async () => {
     try {
       setVerifying(true);
+      setVerifyError(null);
       const res = await verifyShowcase(showcase);
       setVerifyResult(res);
-    } catch (err) {
-      console.error('Doğrulama hatası:', err);
+    } catch {
+      setVerifyError('Doğrulama şu anda tamamlanamadı. Lütfen tekrar deneyin.');
     } finally {
       setVerifying(false);
     }
@@ -101,11 +121,13 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
     <div
       className="fixed inset-0 z-50 overflow-hidden flex justify-end"
       style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
+      onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`${lead.company_name} — Satış mesajı ve vitrin`}
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -155,7 +177,24 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
             <>
               {loading ? (
                 <div className="py-12 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                  Taslak mesaj hazırlanıyor...
+                  Mesaj taslağı hazırlanıyor...
+                </div>
+              ) : loadError ? (
+                <div className="py-8 text-center space-y-2.5 text-[12px]">
+                  <p style={{ color: 'var(--pill-negative-text)' }}>{loadError}</p>
+                  <button
+                    type="button"
+                    onClick={loadSalesDraft}
+                    className="px-3 py-1.5 text-[12px] font-medium"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                      border: '1px solid var(--border-default)',
+                      borderRadius: 'var(--radius-control)',
+                    }}
+                  >
+                    Tekrar dene
+                  </button>
                 </div>
               ) : (
                 <div className="space-y-3.5">
@@ -189,7 +228,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full px-3 py-2 text-[13px] font-medium focus:outline-none"
+                      className="w-full px-3 py-2 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                       style={{
                         backgroundColor: 'var(--bg-page)',
                         color: 'var(--text-primary)',
@@ -212,7 +251,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                       rows={9}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="w-full p-3 text-[12px] leading-relaxed resize-none focus:outline-none"
+                      className="w-full p-3 text-[12px] leading-relaxed resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                       style={{
                         backgroundColor: 'var(--bg-page)',
                         color: 'var(--text-primary)',
@@ -306,7 +345,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 </ul>
               </div>
 
-              {/* Opsiyonel Baz Runway Bandı */}
+              {/* İsteğe Bağlı Nakit Ömrü Bandı */}
               <div
                 className="p-3 flex items-center justify-between gap-2"
                 style={{
@@ -317,7 +356,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
               >
                 <div>
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    Opsiyonel baz runway bandı
+                    İsteğe bağlı nakit ömrü bandı
                   </span>
                   <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
                     {showcase.optional_runway_band || 'Gizli (paylaşılmadı)'}
@@ -325,11 +364,11 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 </div>
                 <Pill variant="neutral">
                   <Lock className="h-3 w-3" strokeWidth={1.75} />
-                  <span>Ham runway gizli</span>
+                  <span>Kesin nakit ömrü gizli</span>
                 </Pill>
               </div>
 
-              {/* HMAC İmza & Sunucu Doğrulaması */}
+              {/* İmza & Bütünlük Doğrulaması */}
               <div
                 className="p-3.5 space-y-2"
                 style={{
@@ -339,7 +378,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>İmza ({showcase.signature_alg})</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Doğrulama imzası</span>
                   <span className="font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>
                     {showcase.signature.slice(0, 20)}...
                   </span>
@@ -347,7 +386,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 <div className="flex items-center justify-between">
                   <span style={{ color: 'var(--text-muted)' }}>Geçerlilik (14 gün)</span>
                   <span className="tabular-nums font-medium" style={{ color: 'var(--text-primary)' }}>
-                    {showcase.expires_at.slice(0, 10)}
+                    {formatDateTR(showcase.expires_at)}
                   </span>
                 </div>
                 <button
@@ -362,8 +401,13 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                     borderRadius: 'var(--radius-sm)',
                   }}
                 >
-                  {verifying ? 'Sunucuda doğrulanıyor...' : 'Sunucuda imzayı ve süreyi doğrula'}
+                  {verifying ? 'Doğrulanıyor...' : 'İmzayı ve geçerlilik süresini kontrol et'}
                 </button>
+                {verifyError && (
+                  <p className="text-[11px]" style={{ color: 'var(--pill-negative-text)' }}>
+                    {verifyError}
+                  </p>
+                )}
                 {verifyResult && (
                   <div className="pt-1">
                     <Pill variant={verifyResult.is_valid ? 'positive' : 'negative'} className="whitespace-normal text-left py-1.5 px-2.5 rounded-md">
@@ -373,7 +417,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 )}
               </div>
 
-              {/* Sıfır-DB Paylaşım Butonları */}
+              {/* Paylaşım Butonları */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -386,7 +430,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   }}
                 >
                   {linkCopied ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
-                  <span>{linkCopied ? 'Link kopyalandı' : '#showcase linki kopyala'}</span>
+                  <span>{linkCopied ? 'Bağlantı kopyalandı' : 'Vitrin bağlantısını kopyala'}</span>
                 </button>
                 <button
                   type="button"
@@ -400,12 +444,12 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   }}
                 >
                   <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>.pist.json indir (yedek)</span>
+                  <span>Doğrulama dosyasını indir</span>
                 </button>
               </div>
 
               <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                Taşıyıcı belge (Sıfır-DB): Link sunucuya kaydedilmez, iptal ve erişim logu yoktur. {showcase.solvency_disclaimer}
+                Paylaşım bağlantısı sunucuda saklanmaz ve 14 gün geçerlidir. {showcase.solvency_disclaimer}
               </p>
             </div>
           )}

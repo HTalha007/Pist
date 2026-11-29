@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { SupportItem, ApplicationPackageResponse, FinancialMetrics } from '../types';
 import { fetchApplicationPackage } from '../api';
 import { X, Check, Copy } from 'lucide-react';
-import { Pill } from './ui';
+import { formatCurrencyTR, formatDateTR } from '../utils/format';
 
 interface SupportActionDrawerProps {
   item: SupportItem | null;
@@ -20,36 +20,52 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
   onClose,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [packageData, setPackageData] = useState<ApplicationPackageResponse | null>(null);
   const [kvkkConsented, setKvkkConsented] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const loadPackage = () => {
+    if (!item) return;
+    setLoading(true);
+    setLoadError(null);
+    setPackageData(null);
+    setKvkkConsented(false);
+    setCopied(false);
+    const metricsPayload = metrics
+      ? {
+          current_balance: metrics.current_balance,
+          monthly_revenue: metrics.monthly_revenue,
+          monthly_burn: metrics.monthly_burn,
+          net_monthly_burn: metrics.net_monthly_burn,
+          usd_expense_ratio: metrics.usd_expense_ratio,
+          runway_months: metrics.runway_months,
+          is_cash_positive: metrics.is_cash_positive,
+          cash_gap_date: metrics.cash_gap_date,
+          cash_gap_amount: metrics.cash_gap_amount,
+          regular_sgk_tax: regularSgkTax,
+        }
+      : null;
+    fetchApplicationPackage(item.id, productDescription, metricsPayload)
+      .then((res) => setPackageData(res))
+      .catch(() => setLoadError('Başvuru hazırlık dosyası şu anda yüklenemedi.'))
+      .finally(() => setLoading(false));
+  };
+
   useEffect(() => {
     if (item) {
-      setLoading(true);
-      setPackageData(null);
-      setKvkkConsented(false);
-      setCopied(false);
-      const metricsPayload = metrics
-        ? {
-            current_balance: metrics.current_balance,
-            monthly_revenue: metrics.monthly_revenue,
-            monthly_burn: metrics.monthly_burn,
-            net_monthly_burn: metrics.net_monthly_burn,
-            usd_expense_ratio: metrics.usd_expense_ratio,
-            runway_months: metrics.runway_months,
-            is_cash_positive: metrics.is_cash_positive,
-            cash_gap_date: metrics.cash_gap_date,
-            cash_gap_amount: metrics.cash_gap_amount,
-            regular_sgk_tax: regularSgkTax,
-          }
-        : null;
-      fetchApplicationPackage(item.id, productDescription, metricsPayload)
-        .then((res) => setPackageData(res))
-        .catch((err) => console.error('Başvuru paketi alınamadı:', err))
-        .finally(() => setLoading(false));
+      loadPackage();
     }
   }, [item, productDescription, metrics, regularSgkTax]);
+
+  useEffect(() => {
+    if (!item) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [item, onClose]);
 
   if (!item) return null;
 
@@ -59,10 +75,14 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
       : 'Nakit pozitif'
     : (packageData?.financial_snapshot.runway_months || '—');
   const displayCashGapDate = metrics
-    ? metrics.cash_gap_date || '180+ gün pozitif'
-    : (packageData?.financial_snapshot.cash_gap_date || '—');
+    ? metrics.cash_gap_date
+      ? formatDateTR(metrics.cash_gap_date)
+      : '180+ gün pozitif'
+    : (packageData?.financial_snapshot.cash_gap_date
+        ? formatDateTR(packageData.financial_snapshot.cash_gap_date)
+        : '—');
   const displayCashGapAmount = metrics
-    ? `${Math.abs(metrics.cash_gap_amount || 0).toLocaleString('tr-TR')} TL`
+    ? formatCurrencyTR(Math.abs(metrics.cash_gap_amount || 0))
     : (packageData?.financial_snapshot.cash_gap_amount || '—');
 
   const handleCopy = () => {
@@ -77,11 +97,13 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
     <div
       className="fixed inset-0 z-50 overflow-hidden flex justify-end"
       style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
+      onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={item.name}
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -119,6 +141,23 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
             <div className="py-12 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
               Ekstre verilerinden hazırlık dosyası derleniyor...
             </div>
+          ) : loadError ? (
+            <div className="py-10 text-center space-y-2.5 text-[12px]">
+              <p style={{ color: 'var(--pill-negative-text)' }}>{loadError}</p>
+              <button
+                type="button"
+                onClick={loadPackage}
+                className="px-3 py-1.5 text-[12px] font-medium"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                Tekrar dene
+              </button>
+            </div>
           ) : packageData ? (
             <>
               {/* Ön Değerlendirme Özeti */}
@@ -151,7 +190,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
                   }}
                 >
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    Mevcut runway
+                    Nakit ömrü (Runway)
                   </span>
                   <span className="text-[14px] font-semibold tabular-nums mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
                     {displayRunway}
@@ -240,11 +279,8 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
                     borderRadius: 'var(--radius-control)',
                   }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                      KVKK aydınlatma ve veri minimizasyonu
-                    </span>
-                    <Pill variant="neutral">Taslak</Pill>
+                  <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    KVKK aydınlatma ve veri minimizasyonu özeti
                   </div>
                   <p style={{ color: 'var(--text-secondary)' }}>{packageData.kvkk_notice}</p>
                 </div>

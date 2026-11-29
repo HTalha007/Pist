@@ -1,10 +1,12 @@
 from typing import List, Optional, Literal, Dict, Any
 
 try:
-    from pydantic import BaseModel, Field, field_validator, model_validator
+    from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
     PYDANTIC_V2 = True
 except ImportError:
     PYDANTIC_V2 = False
+    def ConfigDict(**kwargs):
+        return kwargs
     class BaseModel:
         def __init__(self, **kwargs):
             for k, v in kwargs.items():
@@ -358,3 +360,80 @@ class AnalyzeResponse(BaseModel):
     money_map: MoneyMap
     corporate_showcase: CorporateShowcase
     investor_summary: InvestorSummary
+
+
+# -------------------------------------------------------------
+# 9. OPT-IN STARTUP DİZİNİ & YETKİ (ENTITLEMENTS) MODELLERİ (FAZ A)
+# -------------------------------------------------------------
+PlanId = Literal["founder_free", "founder_pro", "corporate_free", "corporate_pro"]
+
+
+class DirectoryProfile(BaseModel):
+    """
+    Sıfır-Ham-Veri (DEC-12) ilkesine uygun, yalnızca türetilmiş ve hassas olmayan
+    dizin profili. Yasaklı finansal alanlar (runway_months, cash_gap_amount, net_burn,
+    current_balance, csv_text) ve seviye geçmişi extra='forbid' ile kesin yasaklanır.
+    """
+    if PYDANTIC_V2:
+        model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(..., description="Dizin profil kimliği")
+    company_title: str = Field(..., description="Şirket ünvanı (kurucu beyanı veya örnek veri)")
+    sector: str = Field(..., description="Sektör etiketi (örn: B2B AI SaaS)")
+    product_one_liner: str = Field(..., description="Tek satırlık ürün özeti")
+    hygiene_tier: Literal["Seviye A", "Seviye B", "Seviye C"] = Field(
+        ..., description="Anlık veri yeterliliği ve operasyonel hijyen seviyesi (geçmiş tutulmaz)"
+    )
+    verification_level: Literal[
+        "Seviye 1: Kurucu Beyanı (CSV)",
+        "Seviye 2: Resmi Belge",
+        "Seviye 3: Açık Bankacılık",
+    ] = Field(default="Seviye 1: Kurucu Beyanı (CSV)", description="Kaynak doğrulama seviyesi")
+    generated_at: str = Field(..., description="Doğrulama / üretim zamanı (UTC ISO-8601)")
+    expires_at: str = Field(..., description="14 günlük geçerlilik bitişi (UTC ISO-8601)")
+    signature: str = Field(..., description="Sunucu HMAC-SHA256 imzası")
+    is_sample: bool = Field(default=False, description="Kurgusal ÖRNEK VERİ kaydı mı?")
+    visibility_opt_in: bool = Field(default=True, description="Kurucunun açık görünürlük izni")
+    showcase: CorporateShowcase = Field(
+        ..., description="Kurumsal değerlendirme ekranında doğrudan doğrulanabilir imzalı vitrin paketi"
+    )
+
+
+class DirectoryListResponse(BaseModel):
+    profiles: List[DirectoryProfile] = Field(default_factory=list)
+    available_sectors: List[str] = Field(default_factory=list)
+    hidden_tier_c_count: int = Field(default=0, description="Varsayılan olarak gizlenen Seviye C profil sayısı")
+    hidden_expired_count: int = Field(default=0, description="Süresi dolduğu için otomatik gizlenen profil sayısı")
+    trust_boundary_note: str = Field(
+        default="HMAC-SHA256 imzası belgenin üretim sonrası bütünlüğünü ve 14 günlük tazeliğini doğrular; kaynak CSV doğruluğunu kanıtlamaz."
+    )
+
+
+class DirectoryPublishRequest(BaseModel):
+    showcase: CorporateShowcase
+    sector: str = Field(default="B2B AI SaaS")
+    product_one_liner: str = Field(..., min_length=5, max_length=240)
+    allow_tier_c_visibility: bool = Field(
+        default=False,
+        description="Seviye C profilinin kurucunun açık tercihiyle dizinde listelenmesine izin ver",
+    )
+
+
+class DirectoryPublishResponse(BaseModel):
+    status: str = "published"
+    profile: DirectoryProfile
+    storage_note: str = "Faz A bellek içi (RAM) oturum dizinine eklendi; ham finansal veri saklanmaz."
+
+
+class DirectoryContactRequest(BaseModel):
+    corporate_name: str = Field(..., min_length=2, max_length=120)
+    contact_email: str = Field(..., min_length=4, max_length=120)
+    message: str = Field(..., min_length=5, max_length=600)
+
+
+class DirectoryContactResponse(BaseModel):
+    status: str = "sent_demo"
+    profile_id: str
+    company_title: str
+    pilot_access_used: bool = False
+    note: str = "Faz A demosu: İletişim/pilot talebi sunucu yetki kapısından geçti (gerçek e-posta gönderimi Faz B kapsamındadır)."

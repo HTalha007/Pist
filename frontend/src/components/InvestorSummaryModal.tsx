@@ -3,6 +3,7 @@ import { InvestorSummary, CorporateShowcase, ShowcaseVerifyResponse } from '../t
 import { verifyShowcase } from '../api';
 import { Printer, Copy, Check, Link2, Download, Lock } from 'lucide-react';
 import { Card, KpiCard, Pill, PillVariant, Tabs } from './ui';
+import { formatCurrencyTR, formatDateTR, SAFE_PRIVACY_NOTE } from '../utils/format';
 
 interface InvestorSummaryModalProps {
   summary: InvestorSummary | null;
@@ -19,6 +20,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
   const [linkCopied, setLinkCopied] = useState(false);
   const [editableAnswers, setEditableAnswers] = useState<string[]>([]);
   const [verifyResult, setVerifyResult] = useState<ShowcaseVerifyResponse | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
@@ -75,16 +77,17 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
     if (!showcase) return;
     try {
       setVerifying(true);
+      setVerifyError(null);
       const res = await verifyShowcase(showcase);
       setVerifyResult(res);
-    } catch (err) {
-      console.error('Doğrulama hatası:', err);
+    } catch {
+      setVerifyError('Doğrulama şu anda tamamlanamadı. Lütfen tekrar deneyin.');
     } finally {
       setVerifying(false);
     }
   };
 
-  const formatTR = (val: number) => `${Math.round(val).toLocaleString('tr-TR')} TL`;
+  const formatTR = formatCurrencyTR;
 
   const tierVariant: PillVariant =
     showcase?.hygiene_tier === 'Seviye A'
@@ -155,7 +158,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
               ? [
                   {
                     id: 'corporate',
-                    label: 'Kurumsal versiyon (ham runway gizli)',
+                    label: 'Kurumsal versiyon (nakit ömrü gizli)',
                   },
                 ]
               : []),
@@ -169,7 +172,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
           {/* 4 Eşit Yükseklikli KPI Kartı */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <KpiCard
-              label="Net runway"
+              label="Nakit ömrü (Runway)"
               value={summary.runway_months !== null ? `${summary.runway_months.toFixed(1)} ay` : 'Nakit pozitif'}
               badgeText={
                 summary.runway_months === null
@@ -192,10 +195,10 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
             />
             <KpiCard
               label="Nakit açığı tarihi"
-              value={summary.cash_gap_date || '180+ gün'}
+              value={summary.cash_gap_date ? formatDateTR(summary.cash_gap_date) : '180+ gün'}
               subtext={
                 summary.cash_gap_amount > 0
-                  ? `İlk açık: -${formatTR(summary.cash_gap_amount)}`
+                  ? `İlk açık: ${formatTR(summary.cash_gap_amount)}`
                   : 'Açık öngörülmüyor'
               }
             />
@@ -245,7 +248,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
                         next[idx] = e.target.value;
                         setEditableAnswers(next);
                       }}
-                      className="w-full p-3 text-[13px] leading-relaxed resize-none focus:outline-none"
+                      className="w-full p-3 text-[13px] leading-relaxed resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                       style={{
                         backgroundColor: 'var(--bg-page)',
                         color: 'var(--text-secondary)',
@@ -285,11 +288,11 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
               subtext={showcase.verification_level}
             />
             <KpiCard
-              label="Opsiyonel baz runway bandı"
+              label="İsteğe bağlı nakit ömrü bandı"
               value={showcase.optional_runway_band || 'Gizli'}
-              badgeText="Ham runway gizli"
+              badgeText="Kesin süre gizli"
               badgeVariant="neutral"
-              subtext="Kesin runway ve açık tutarı paylaşılmaz"
+              subtext="Kesin nakit ömrü ve açık tutarı paylaşılmaz"
             />
           </div>
 
@@ -343,7 +346,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
                   </span>
                 </span>
                 <span className="tabular-nums" style={{ color: 'var(--text-muted)' }}>
-                  Son geçerlilik: {showcase.expires_at.slice(0, 10)} (14 gün)
+                  Son geçerlilik: {formatDateTR(showcase.expires_at)} (14 gün)
                 </span>
               </div>
 
@@ -359,7 +362,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
                   }}
                 >
                   {linkCopied ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
-                  <span>{linkCopied ? 'Link kopyalandı' : '#showcase linki kopyala'}</span>
+                  <span>{linkCopied ? 'Bağlantı kopyalandı' : 'Vitrin bağlantısını kopyala'}</span>
                 </button>
 
                 <button
@@ -374,7 +377,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
                   }}
                 >
                   <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>.pist.json indir (yedek)</span>
+                  <span>Doğrulama dosyasını indir</span>
                 </button>
 
                 <button
@@ -389,9 +392,15 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
                     borderRadius: 'var(--radius-control)',
                   }}
                 >
-                  <span>{verifying ? 'Doğrulanıyor...' : 'Sunucuda doğrula'}</span>
+                  <span>{verifying ? 'Doğrulanıyor...' : 'İmzayı kontrol et'}</span>
                 </button>
               </div>
+
+              {verifyError && (
+                <p className="text-[11px]" style={{ color: 'var(--pill-negative-text)' }}>
+                  {verifyError}
+                </p>
+              )}
 
               {verifyResult && (
                 <div>
@@ -406,7 +415,7 @@ export const InvestorSummaryModal: React.FC<InvestorSummaryModalProps> = ({
             </div>
 
             <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-              {showcase.solvency_disclaimer} {showcase.hidden_sensitive_note}
+              {showcase.solvency_disclaimer} {SAFE_PRIVACY_NOTE}
             </p>
           </Card>
         </div>

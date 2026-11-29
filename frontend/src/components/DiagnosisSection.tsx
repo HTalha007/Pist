@@ -26,6 +26,7 @@ import {
   Transaction,
 } from '../types';
 import { Card, KpiCard, Pill, Segmented, SegmentedOption } from './ui';
+import { formatCurrencyTR, formatDateTR, formatShortDateTR } from '../utils/format';
 
 interface DiagnosisSectionProps {
   csvText: string;
@@ -131,7 +132,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
     }
   };
 
-  const formatTR = (val: number) => `${Math.round(val).toLocaleString('tr-TR')} TL`;
+  const formatTR = formatCurrencyTR;
 
   const runwayPillVariant =
     !metrics || metrics.runway_months === null
@@ -156,6 +157,18 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
 
   return (
     <div className="space-y-4">
+      {/* İlk Açılış Yükleniyor İskeleti (Layout shift önler) */}
+      {!metrics && isAnalyzing && (
+        <Card padding="lg" className="py-10 text-center space-y-2">
+          <div className="text-[14px] font-medium" style={{ color: 'var(--text-primary)' }}>
+            Ekstre analiz ediliyor...
+          </div>
+          <div className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+            180 günlük nakit projeksiyonu ve aciliyet sıralaması hazırlanıyor.
+          </div>
+        </Card>
+      )}
+
       {/* 1. ANA KOKPİT GRID: SOLDA GENİŞ GRAFİK KARTI + SAĞDA 4 YIĞILMIŞ EŞİT KPI KARTI */}
       {metrics && auditTrails && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
@@ -169,14 +182,14 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                     className="text-[12px] font-medium"
                     style={{ color: 'var(--text-secondary)' }}
                   >
-                    180 günlük nakit projeksiyonu · Net runway
+                    180 günlük nakit projeksiyonu · Nakit ömrü (Runway)
                   </span>
                   <button
                     type="button"
                     onClick={() => onOpenAuditTrail(auditTrails.runway)}
-                    title="Runway hesaplama izini görüntüle"
-                    aria-label="Runway hesaplama izini görüntüle"
-                    className="inline-flex items-center justify-center p-0.5 rounded-full hover:opacity-80"
+                    title="Nakit ömrü hesaplama izini görüntüle"
+                    aria-label="Nakit ömrü hesaplama izini görüntüle"
+                    className="inline-flex items-center justify-center p-1.5 rounded-full hover:bg-hoverbg transition-colors"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     <Info className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -207,7 +220,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
 
                 <p className="text-[12px] pt-0.5" style={{ color: 'var(--text-muted)' }}>
                   {metrics.cash_gap_date
-                    ? `Takvim çakışmalarıyla ${metrics.cash_gap_date} tarihinde ${formatTR(metrics.cash_gap_amount)} nakit açığı öngörülüyor.`
+                    ? `Ödeme takvimi çakışmalarıyla ${formatDateTR(metrics.cash_gap_date)} tarihinde ${formatTR(metrics.cash_gap_amount)} nakit açığı öngörülüyor.`
                     : '180 günlük simülasyonda kasa bakiyesi pozitif bölgede kalıyor.'}
                 </p>
               </div>
@@ -284,7 +297,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v: number) => `${Math.round(v / 1000)}K`}
+                    tickFormatter={(v: number) => `${Math.round(v / 1000)} B`}
                   />
                   <Tooltip
                     content={({ active, payload }) => {
@@ -305,7 +318,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                               className="text-[11px] tabular-nums"
                               style={{ color: 'var(--text-muted)' }}
                             >
-                              {pt.date}
+                              {formatDateTR(pt.date)}
                             </div>
                             <div className="font-semibold tabular-nums">
                               {formatTR(pt.balance)}
@@ -355,11 +368,11 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                     <Pill variant="negative">Nakit açığı</Pill>
                     <span style={{ color: 'var(--text-secondary)' }}>
                       <strong style={{ color: 'var(--text-primary)' }} className="tabular-nums">
-                        {metrics.cash_gap_date}
+                        {formatDateTR(metrics.cash_gap_date)}
                       </strong>{' '}
                       tarihinde{' '}
                       <strong style={{ color: 'var(--text-primary)' }} className="tabular-nums">
-                        -{formatTR(metrics.cash_gap_amount)}
+                        {formatTR(metrics.cash_gap_amount)}
                       </strong>{' '}
                       ilk açık öngörülüyor.
                     </span>
@@ -392,10 +405,10 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
           <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
             <KpiCard
               label="Nakit açığı tarihi"
-              value={metrics.cash_gap_date || '180+ gün'}
+              value={metrics.cash_gap_date ? formatDateTR(metrics.cash_gap_date) : '180+ gün'}
               subtext={
                 metrics.cash_gap_amount > 0
-                  ? `İlk açık: -${formatTR(metrics.cash_gap_amount)}`
+                  ? `İlk açık: ${formatTR(metrics.cash_gap_amount)}`
                   : '180 günde açık yok'
               }
               badgeText={metrics.cash_gap_amount > 0 ? 'Riskli' : 'Pozitif'}
@@ -558,7 +571,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
             value={productDescription}
             onChange={(e) => setProductDescription(e.target.value)}
             placeholder="Örn: B2B müşteri hizmetleri için yapay zekâ asistanı geliştiriyoruz..."
-            className="w-full px-3 py-2 text-[12px] resize-none focus:outline-none"
+            className="w-full px-3 py-2 text-[12px] resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
             style={{
               backgroundColor: 'var(--bg-page)',
               color: 'var(--text-primary)',
@@ -582,7 +595,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 value={expectedReceivableAmount || ''}
                 onChange={(e) => setExpectedReceivableAmount(Number(e.target.value))}
                 placeholder="Örn: 125000"
-                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus:outline-none"
+                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                 style={{
                   backgroundColor: 'var(--bg-page)',
                   color: 'var(--text-primary)',
@@ -599,7 +612,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 type="date"
                 value={expectedReceivableDate}
                 onChange={(e) => setExpectedReceivableDate(e.target.value)}
-                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus:outline-none"
+                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                 style={{
                   backgroundColor: 'var(--bg-page)',
                   color: 'var(--text-primary)',
@@ -617,7 +630,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 value={extraCash || ''}
                 onChange={(e) => setExtraCash(Number(e.target.value))}
                 placeholder="Örn: 50000"
-                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus:outline-none"
+                className="w-full px-3 py-1.5 text-[13px] tabular-nums focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                 style={{
                   backgroundColor: 'var(--bg-page)',
                   color: 'var(--text-primary)',
@@ -634,8 +647,8 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 type="text"
                 value={companyTitle}
                 onChange={(e) => setCompanyTitle(e.target.value)}
-                placeholder="Örn: Örnek Yapay Zeka A.Ş."
-                className="w-full px-3 py-1.5 text-[13px] focus:outline-none"
+                placeholder="Örn: Örnek Yapay Zekâ A.Ş."
+                className="w-full px-3 py-1.5 text-[13px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                 style={{
                   backgroundColor: 'var(--bg-page)',
                   color: 'var(--text-primary)',
@@ -653,7 +666,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 value={taxIdVkn}
                 onChange={(e) => setTaxIdVkn(e.target.value)}
                 placeholder="Örn: 1234567890"
-                className="w-full px-3 py-1.5 text-[13px] font-mono focus:outline-none"
+                className="w-full px-3 py-1.5 text-[13px] font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                 style={{
                   backgroundColor: 'var(--bg-page)',
                   color: 'var(--text-primary)',
@@ -795,7 +808,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                         className="px-4 text-[12px] tabular-nums whitespace-nowrap"
                         style={{ color: 'var(--text-secondary)' }}
                       >
-                        {txn.date}
+                        {formatShortDateTR(txn.date)}
                       </td>
                       <td
                         className="px-4 text-[13px] max-w-xs truncate"
@@ -823,7 +836,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                               category: e.target.value as Transaction['category'],
                             })
                           }
-                          className="px-2 py-1 text-[12px] focus:outline-none"
+                          className="px-2 py-1 text-[12px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                           style={{
                             backgroundColor: 'var(--bg-page)',
                             color: 'var(--text-primary)',
@@ -849,7 +862,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                               currency_exposure: e.target.value as 'TRY' | 'USD',
                             })
                           }
-                          className="px-2 py-1 text-[12px] focus:outline-none"
+                          className="px-2 py-1 text-[12px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
                           style={{
                             backgroundColor: 'var(--bg-page)',
                             color: 'var(--text-primary)',

@@ -14,9 +14,12 @@
 | **AC-08** | M-05 | **Given** sunucu tarafından `HMAC-SHA256` imzalanmış bir Kurumsal Vitrin paketi değiştirildiğinde veya süresi (14 gün) dolduğunda, **When** `POST /api/showcase/verify` çağrıldığında, **Then** doğrulama reddedilmelidir (`valid: false`). | Birim & Entegrasyon Testi (`test_engine.py`, `test_api_async.py`) | Evet |
 | **AC-09** | NFR-01 | **Given** hassas bordro/satır içeriği taşıyan CSV işlendiğinde, **When** `/api/analyze` çalıştırıldığında veya hata oluştuğunda, **Then** ham CSV içeriği sunucu loglarına sızmamalıdır. | Entegrasyon Testi (`test_api_async.py`) | Evet |
 | **AC-10** | M-04 | **Given** LLM yanıtında motor dışı rakam, yasaklı banka/partner iddiası veya timeout oluştuğunda, **When** `ai_service.py` çalıştırıldığında, **Then** çıktı reddedilip 0 exception ile deterministik şablona düşmelidir. | Pipeline Testi (`test_ai_service.py`) | Evet |
+| **AC-11** | Faz A (DEC-12) | **Given** `GET /api/directory` üyeliksiz çağrıldığında, **When** yanıt incelendiğinde, **Then** yasaklı finansal alanlar (`runway_months`, `cash_gap_amount`, `net_burn`, `current_balance`, `csv_text`) ve seviye geçmişi bulunmamalı, `Seviye C` varsayılan gizli olmalı, süresi dolmuş kayıtlar dönmemelidir. | Birim & API Testi (`test_directory_entitlements.py`) | Evet |
+| **AC-12** | Faz A (DEC-12) | **Given** `POST /api/directory/publish` veya `POST /api/directory/{id}/contact-request` çağrıldığında, **When** ücretsiz plan kullanıldığında, **Then** sunucu `403` dönmeli (`PIST_PILOT_FREE_CORPORATE_ACCESS=1` hariç), `Pro` planda `200` dönmeli; `MoneyMap` destek sıralaması plandan bağımsız kalmalı ve mevcut destek başvuru paketi ücretsiz erişilebilir olmalıdır. | Birim & API Testi (`test_directory_entitlements.py`) | Evet |
 
 ## Definition of Done (Bitti Tanımı)
 - [x] Çekirdek doğrulama kapısı (`.\scripts\verify.ps1`: `test_engine.py`, `test_api_async.py`, `npm --prefix frontend run build`) yeşil.
+- [x] Faz A dizin, gizlilik ve yetki testleri (`python backend/test_directory_entitlements.py`) yeşil.
 - [x] AI Pipeline doğrulama testleri (`python backend/test_ai_service.py`, normal ve `PIST_DISABLE_LLM=1` modlarında) yeşil.
 - [x] Frontend derlemesi (`npm --prefix frontend run build`) 0 hata ile `dist/` paketini üretiyor.
 - [x] Kod tabanında hassas anahtar (secret) veya diske/DB'ye yazılan kullanıcı verisi bulunmuyor.

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AuditTrail } from '../types';
 import { X } from 'lucide-react';
 import { Pill } from './ui';
+import { formatCurrencyTR, formatShortDateTR } from '../utils/format';
 
 interface AuditTrailDrawerProps {
   trail: AuditTrail | null;
@@ -9,17 +10,28 @@ interface AuditTrailDrawerProps {
 }
 
 export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClose }) => {
+  useEffect(() => {
+    if (!trail) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [trail, onClose]);
+
   if (!trail) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 overflow-hidden flex justify-end"
       style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
+      onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={trail.title}
+        onClick={(e) => e.stopPropagation()}
         className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
         style={{
           backgroundColor: 'var(--bg-surface)',
@@ -40,7 +52,7 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
               {trail.title}
             </h3>
             <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Deterministik hesaplama izi
+              Açık formül ve kaynak satırlar
             </p>
           </div>
           <button
@@ -91,8 +103,8 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
           </div>
 
           <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-            <Pill variant="positive">Sıfır AI matematik</Pill>
-            <span>Saf Python deterministik motoru ile hesaplanmıştır.</span>
+            <Pill variant="positive">Doğrudan formül hesabı</Pill>
+            <span>Yapay zekâ tahmini değil, ekstre satırlarından doğrudan hesaplanmıştır.</span>
           </div>
 
           {trail.source_rows_preview && trail.source_rows_preview.length > 0 && (
@@ -143,13 +155,13 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
                           {row.id}
                         </td>
                         <td className="px-3 text-[12px] tabular-nums whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
-                          {row.date}
+                          {formatShortDateTR(row.date)}
                         </td>
                         <td className="px-3 text-[12px] max-w-[150px] truncate" style={{ color: 'var(--text-primary)' }}>
                           {row.description}
                         </td>
                         <td className="px-3 text-[12px] tabular-nums font-medium text-right whitespace-nowrap" style={{ color: 'var(--text-primary)' }}>
-                          {Math.round(row.amount).toLocaleString('tr-TR')} TL
+                          {formatCurrencyTR(row.amount)}
                         </td>
                       </tr>
                     ))}

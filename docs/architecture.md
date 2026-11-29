@@ -11,13 +11,17 @@
 |  [SidebarLayout (232px sabit sol menü + 52px sticky breadcrumb bar)]    |
 |   1. Kokpit (DiagnosisSection: CSV/Demo, 4 KPI, AuditTrail, 5 Senaryo,  |
 |      180g Grafik, İşlem Kategorisi Düzenleme)                           |
-|   2. Para Haritası (MoneyMapSection: Gerekçe Bandı + 2 Sekmeli Kompakt  |
-|      Tablo — Destekler & Finansman [7], Kurumsal Müşteriler [4])        |
-|   3. Kurumsal Değerlendirme (CorporateEvaluatorModal: #showcase /       |
-|      .pist.json HMAC-SHA256 imza ve 2 eksenli doğrulama)                |
-|   4. Yatırımcı Özeti (InvestorSummaryModal: Yatırımcı + Kurumsal sekme, |
+|   2. Para Haritası (MoneyMapSection: Karar Kartı + 3 Özet Metrik + CTA  |
+|      + 2 Sekmeli Kompakt Tablo / Mobil Kartlar — Destekler [7],         |
+|      Kurumsal Müşteriler [4] + Boş Durum Yönlendirmesi)                 |
+|   3. Startup Dizini (StartupDirectorySection: Üyeliksiz Keşif, ÖRNEK    |
+|      VERİ, Opt-in Yayın ve İletişim Talebi Yetki Kapısı)                |
+|   4. Kurumsal Değerlendirme (CorporateEvaluatorModal: #showcase /       |
+|      .pist.json HMAC-SHA256 imza, 2 eksenli doğrulama ve K8 Güven Kutusu)|
+|   5. Yatırımcı Özeti (InvestorSummaryModal: Yatırımcı + Kurumsal sekme, |
 |      3 VC Çetin Sorusu, yazdırılabilir çıktı)                           |
 |  [Çekmeceler: SupportActionDrawer (KVKK kilitli), CorporateActionDrawer]|
+|  [Yardımcılar: utils/format.ts (TR tarih/para biçimlendirme)]           |
 +------------------------------------+------------------------------------+
                                      | JSON REST API
                                      v
@@ -29,21 +33,30 @@
 |   |   schemas.py          |     |   engine.py (Deterministik Motor) |   |
 |   |   Pydantic v2 Veri    |     |   - Sıfır-AI finans matematiği    |   |
 |   |   Sözleşmesi          |     |   - 180g simülasyon & 5 senaryo   |   |
-|   +-----------------------+     |   - grants.json + iç kaldıraçlar  |   |
-|                                 |   - HMAC-SHA256 vitrin imzalama   |   |
+|   |   (extra="forbid"     |     |   - grants.json + iç kaldıraçlar  |   |
+|   |    DirectoryProfile)  |     |   - HMAC-SHA256 vitrin imzalama   |   |
 |   +-----------------------+     +-----------------------------------+   |
-|   |   main.py             |                       ^                     |
-|   |   GET  /health        |                       |                     |
-|   |   GET  /api/demo-csv  |     +-----------------------------------+   |
-|   |   POST /api/analyze   |---->|   ai_service.py (Kişi 2 Modülü)   |   |
-|   |   POST /api/simulate  |     |   - CSV sınıflandırma (kural/LLM) |   |
-|   |   POST /api/showcase/ |     |   - 5 sn timeout & çıktı denetimi |   |
-|   |        verify         |     |   - Satış mesajı & başvuru paketi |   |
-|   |   POST /api/action/   |     |   - PIST_DISABLE_LLM=1 fallback   |   |
-|   |        sales-message  |     +-----------------------------------+   |
+|                                                   ^                     |
+|   +-----------------------+                       |                     |
+|   |   main.py (11 Rota)   |     +-----------------------------------+   |
+|   |   GET  /health        |     |   ai_service.py (Kişi 2 Modülü)   |   |
+|   |   GET  /api/demo-csv  |---->|   - CSV sınıflandırma (kural/LLM) |   |
+|   |   POST /api/analyze   |     |   - 5 sn timeout & çıktı denetimi |   |
+|   |   POST /api/simulate  |     |   - Satış mesajı & başvuru paketi |   |
+|   |   POST /api/showcase/ |     |   - PIST_DISABLE_LLM=1 fallback   |   |
+|   |        verify         |     +-----------------------------------+   |
 |   |   POST /api/action/   |                                             |
-|   |        application-   |     Veri: backend/data/{demo_ekstre.csv,    |
-|   |        package        |           grants.json, fallback_demo...}    |
+|   |        sales-message  |     +-----------------------------------+   |
+|   |   POST /api/action/   |     |   directory.py & entitlements.py  |   |
+|   |        application-   |---->|   - RAM içi opt-in Startup Dizini |   |
+|   |        package        |     |   - Seviye C gizli, TTL otokaldır |   |
+|   |   GET  /api/plans     |     |   - Sunucu 403/200 yetki kapısı   |   |
+|   |   GET  /api/directory |     |   - Pilot erişim bayrağı & K9     |   |
+|   |   POST /api/directory/|     +-----------------------------------+   |
+|   |        publish        |                                             |
+|   |   POST /api/directory/|     Veri: backend/data/{demo_ekstre.csv,    |
+|   |        {id}/contact-  |           grants.json, fallback_demo...}    |
+|   |        request        |                                             |
 |   +-----------------------+                                             |
 +-------------------------------------------------------------------------+
 ```
@@ -89,3 +102,4 @@ sequenceDiagram
 - **Hassas Veri İzolasyonu & HMAC-SHA256 İmzalama:** Kurumsal vitrinde (`corporate_showcase`) kurucunun ham runway ayı ve nakit açığı tutarı **asla dışarı sızdırılmaz**; yalnızca iki eksenli doğrulama (**Veri Yeterliliği: Seviye A/B/C** ve **Kaynak: Seviye 1 Kurucu Beyanı CSV**) sunulur. Paket sunucuda `PIST_SHOWCASE_SIGNING_KEY` ile kanonik JSON üzerinden `HMAC-SHA256` imzalanır (`PIST_ENV=production` iken anahtar zorunludur), 14 gün geçerlidir ve `#showcase` URL fragment veya `.pist.json` taşıyıcı belgesi olarak paylaşılır.
 - **KVKK Uyumluluğu:** Banka köprü kredisi başvuru paketini kopyalamadan veya indirmeden önce açık rıza onay kutusu (`requires_kvkk_consent`) zorunlu tutulur.
 - **AI Çıktı Güvenlik Duvarı:** `ai_service.py` motor dışı uydurma rakam veya yasaklı ortaklık/banka iddiası üretirse metni reddedip deterministik şablona döner.
+- **Sıfır-Ham-Veri Dizin Kalkanı & Sunucu Yetki Kapısı (`DEC-12`):** `backend/directory.py` yalnızca HMAC doğrulamalı ve süresi dolmamış `DirectoryProfile` (`ConfigDict(extra="forbid")`) kayıtlarını RAM'de tutar; ham CSV, `runway_months`, `cash_gap_amount`, net burn, kasa bakiyesi ve seviye geçmişi asla kabul edilmez veya dönülmez. `Seviye C` varsayılan gizlidir ve süresi dolmuş kayıtlar otomatik düşer. `backend/entitlements.py` dizin yayını ve kurumsal iletişim talebi için sunucu taraflı `403/200` denetimi uygular; K8 kapsamında imzanın yalnızca bütünlüğü ve tazeliği doğruladığı (kaynak CSV doğruluğunu garanti etmediği) her doğrulama yüzeyinde açıkça belirtilir.

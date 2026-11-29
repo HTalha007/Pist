@@ -204,3 +204,62 @@ export interface DemoCsvResponse {
   expected_receivable_date: string | null;
   extra_cash: number;
 }
+
+export type PlanId = 'founder_free' | 'founder_pro' | 'corporate_free' | 'corporate_pro';
+
+export interface DirectoryProfile {
+  id: string;
+  company_title: string;
+  sector: string;
+  product_one_liner: string;
+  hygiene_tier: 'Seviye A' | 'Seviye B' | 'Seviye C';
+  verification_level:
+    | 'Seviye 1: Kurucu Beyanı (CSV)'
+    | 'Seviye 2: Resmi Belge'
+    | 'Seviye 3: Açık Bankacılık';
+  generated_at: string;
+  expires_at: string;
+  signature: string;
+  is_sample: boolean;
+  visibility_opt_in: boolean;
+  showcase: CorporateShowcase;
+}
+
+export interface DirectoryListResponse {
+  profiles: DirectoryProfile[];
+  available_sectors: string[];
+  hidden_tier_c_count: number;
+  hidden_expired_count: number;
+  trust_boundary_note: string;
+}
+
+export interface DirectoryPublishResponse {
+  status: string;
+  profile: DirectoryProfile;
+  storage_note: string;
+}
+
+export interface DirectoryContactResponse {
+  status: string;
+  profile_id: string;
+  company_title: string;
+  pilot_access_used: boolean;
+  note: string;
+}
+
+export interface PlanDefinition {
+  id: PlanId;
+  role: 'founder' | 'corporate';
+  name: string;
+  price_label: string;
+  features: string[];
+  locked_features: string[];
+}
+
+export interface PlanCatalogResponse {
+  pricing_is_placeholder: boolean;
+  pilot_free_corporate_access: boolean;
+  ranking_independent_of_plan: boolean;
+  phase_note: string;
+  plans: Record<PlanId, PlanDefinition>;
+}

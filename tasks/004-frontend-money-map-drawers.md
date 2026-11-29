@@ -1,14 +1,14 @@
 # 004: Aciliyet Sıralı Para Haritası, Aksiyon Çekmeceleri, HMAC Doğrulayıcı ve Yatırımcı Özeti
-- **Dilim:** D4 (+ D5 HMAC doğrulayıcı, D6 Trueform UI & D7 `grants.json` uyarlaması)
+- **Dilim:** D4 (+ D5 HMAC doğrulayıcı, D6 Trueform UI, D7 `grants.json` uyarlaması, D8 Startup Dizini & K8 güven kutusu, D8.5 Demo Hazırlık UI Denetimi)
 - **Durum:** Tamamlandı `[x]`
 - **Otonomi Vitesi:** Vites 1 (Otopilot)
-- **Amaç:** Runway'e göre öncelikli 2 sekmeli kompakt Para Haritasını, canlı metrikli ve KVKK korumalı destek çekmecesini, açık veri sinyalli satış mesajı çekmecesini, `#showcase`/`.pist.json` Kurumsal Değerlendirme ekranını ve Yatırımcı Özetini hayata geçirmek.
-- **Karşılanan AC'ler:** AC-04, AC-05, AC-06, AC-07, AC-08
-- **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/decisions.md` (DEC-04, DEC-05, DEC-06, DEC-08, DEC-09, DEC-11)
-- **UI Referansı:** `ui-design/DESIGN.md` (Trueform açık nötr tema, SidebarLayout, ~40px genişletilebilir kompakt tablo)
+- **Amaç:** Üst karar kartı, 3 özet metrik, tek birincil aksiyon ve mobil kart görünümüyle yenilenen 2 sekmeli Para Haritasını; canlı metrikli ve KVKK korumalı destek çekmecesini; açık veri sinyalli satış mesajı çekmecesini; opt-in Startup Dizinini; `#showcase`/`.pist.json` Kurumsal Değerlendirme ekranını (K8 güven sınırı kutusuyla) ve Yatırımcı Özetini hayata geçirmek.
+- **Karşılanan AC'ler:** AC-04, AC-05, AC-06, AC-07, AC-08, AC-11, AC-12
+- **Okunacak Dokümanlar:** `ui-design/DESIGN.md`, `docs/decisions.md` (DEC-04, DEC-05, DEC-06, DEC-08, DEC-09, DEC-11, DEC-12)
+- **UI Referansı:** `ui-design/DESIGN.md` (Trueform açık nötr tema, SidebarLayout 5 görünüm, ~40px genişletilebilir kompakt tablo)
 - **Bağımlılık:** `tasks/003-frontend-diagnosis-kpi.md`
 - **Veri / Şema / Migrasyon:** `frontend/src/types.ts`
-- **Kapsam İçi:** `frontend/src/components/MoneyMapSection.tsx`, `frontend/src/components/SupportActionDrawer.tsx`, `frontend/src/components/CorporateActionDrawer.tsx`, `frontend/src/components/CorporateEvaluatorModal.tsx`, `frontend/src/components/InvestorSummaryModal.tsx`, `frontend/src/components/ui/Sidebar.tsx`, `frontend/src/components/ui/Table.tsx`, `frontend/src/components/ui/Tabs.tsx`
+- **Kapsam İçi:** `frontend/src/components/MoneyMapSection.tsx`, `frontend/src/components/StartupDirectorySection.tsx`, `frontend/src/components/SupportActionDrawer.tsx`, `frontend/src/components/CorporateActionDrawer.tsx`, `frontend/src/components/CorporateEvaluatorModal.tsx`, `frontend/src/components/InvestorSummaryModal.tsx`, `frontend/src/components/ui/Sidebar.tsx`, `frontend/src/components/ui/Table.tsx`, `frontend/src/components/ui/Tabs.tsx`, `frontend/src/utils/format.ts`
 - **Kapsam Dışı:** Gerçek banka API entegrasyonu
 - **Test & Doğrulama Beklentisi:** KVKK onaysız buton kilit testi, `npm --prefix frontend run build` temiz derleme
 - **Kritik Alan mı:** Evet (KVKK onay kilidi, HMAC doğrulama ve veri gizliliği)

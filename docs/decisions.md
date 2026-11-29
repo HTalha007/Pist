@@ -102,3 +102,17 @@
 - **Neden:** Halüsinasyon, sahte başarı/ortaklık iddiası, gecikme kaynaklı demo çökmesi ve eski/yanlış destek limitlerinin sunulmasını engellemek.
 - **Reddedilen Alternatifler:** Denetimsiz LLM çıktısı kullanmak veya kaynaksız hibe tutarları tahmin etmek.
 - **Yeniden Değerlendirme Koşulu:** Resmi destek çağrıları güncellendikçe `grants.json` `last_checked` ve `source_url` alanlarıyla yenilenir.
+
+---
+
+### DEC-12: Sıfır-Ham-Veri İlkesi, Opt-in Vitrin Dizini Gizliliği, Güven Dili ve Sıralama Bağımsızlığı (Faz A)
+- **Tarih:** 2026-11-29
+- **Karar:**
+  1. **Sıfır-Ham-Veri (K1 — Faz A DB'siz):** `DEC-01` ham finansal veriler için aynen korunur: ham banka CSV'si, işlem satırları, `runway_months`, `cash_gap_amount`, net burn, kasa bakiyesi ve kur kırılganlığı **asla** kalıcı şemalara, dizin yanıtlarına veya loglara girmez. Faz A'da veritabanı kurulmaz; opt-in Startup Dizini yalnızca RAM içi (`backend/directory.py`) çalışır. Kalıcı DB, gerçek magic-link hesaplar (K3), ilan panosu (K6) ve ödeme entegrasyonu **Faz B** kapsamındadır.
+  2. **Vitrin Dizini Gizlilik Kuralları (K2 & K5):** Dizin yanıtları yalnızca türetilmiş, hassas olmayan `DirectoryProfile` alanlarını (`extra="forbid"`) taşır. Varsayılan dizinde **`Seviye C` gizlidir** (yalnızca kurucu açık opt-in / açık filtreyle), süresi dolan (`expires_at < now`) kayıtlar otomatik gizlenir ve **seviye geçmişi asla tutulmaz/dönmez**. Örnek kayıtlar açıkça `ÖRNEK VERİ` ile etiketlenir.
+  3. **Uyarlanmış Yetki Modeli (K4):** Sunucu taraflı `backend/entitlements.py` yetki kontrolü yalnızca yeni keşif aksiyonlarında uygulanır (`POST /api/directory/publish` ve `POST /api/directory/{id}/contact-request`); mevcut çalışan teşhis, Para Haritası ve KVKK kilitli destek başvuru paketi (`SupportActionDrawer`) kurucular için **ücretsiz kalır**. Soğuk başlangıç için `PIST_PILOT_FREE_CORPORATE_ACCESS` yapılandırma bayrağı desteklenir; fiyatlar koda gömülmez.
+  4. **Güven Dili (K8):** Tüm doğrulama yüzeylerinde `HMAC-SHA256` imzasının belgenin üretim sonrası **bütünlüğünü** ve 14 günlük tazeliğini doğruladığı, ancak yüklenen CSV'nin kaynağının doğruluğunu kanıtlamadığı (`Seviye 1: Kurucu Beyanı (CSV)` vs Faz B `Seviye 2+`) açıkça yazılır.
+  5. **Sıralama Bağımsızlığı (K9):** `MoneyMap` içindeki destek ve finansman öncelik sıralaması abonelik planından ve ticari ilişkiden %100 bağımsızdır; komisyon veya sponsorlu sıralama ayrı karar kaydı ve açık etiket olmadan eklenemez.
+- **Neden:** Keşif ve gelir modeli akışını mevcut Sıfır-DB finans güvenliğini ve çalışan hackathon demosunu kırmadan kanıtlamak; kurumsal alıcının "bu imza neyi garanti ediyor?" ve "sıralama tarafsız mı?" sorularına şeffaf yanıt vermek.
+- **Reddedilen Alternatifler:** Çalışan destek başvuru paketini paywall'a kilitlemek (mevcut akışı/testleri bozar ve nakdi biten kurucuyu engeller); yarışma aşamasında tam DB + magic-link auth + ilan CRUD'u açmak (yüksek regresyon/kapsam riski).
+- **Yeniden Değerlendirme Koşulu:** Yarışma sonrası Faz B'ye geçildiğinde kalıcı depolama teknolojisi, magic-link kimlik doğrulama ve Seviye 2 Açık Bankacılık entegrasyonu ayrı DEC kaydıyla onaylanır.

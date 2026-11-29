@@ -43,7 +43,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
               onClick={onInfoClick}
               title={infoTitle}
               aria-label={infoTitle}
-              className="inline-flex items-center justify-center rounded-full p-0.5 transition-colors hover:opacity-80"
+              className="inline-flex items-center justify-center rounded-full p-1.5 transition-colors hover:bg-hoverbg"
               style={{ color: 'var(--text-muted)' }}
             >
               <Info className="h-3.5 w-3.5" strokeWidth={1.75} />

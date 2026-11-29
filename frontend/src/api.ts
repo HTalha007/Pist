@@ -6,6 +6,11 @@ import {
   ApplicationPackageResponse,
   CorporateShowcase,
   ShowcaseVerifyResponse,
+  DirectoryListResponse,
+  DirectoryPublishResponse,
+  DirectoryContactResponse,
+  PlanCatalogResponse,
+  PlanId,
 } from './types';
 
 // Göreli yol: istekler Vite sunucusuna gider, Vite `/api`'yi yerel backend'e (127.0.0.1:8000) proxy'ler.
@@ -96,6 +101,89 @@ export async function fetchApplicationPackage(
   });
   if (!res.ok) {
     throw new Error('Başvuru paketi oluşturulamadı');
+  }
+  return res.json();
+}
+
+export class EntitlementError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function fetchPlans(): Promise<PlanCatalogResponse> {
+  const res = await fetch(`${API_BASE}/api/plans`);
+  if (!res.ok) {
+    throw new Error('Plan kataloğu alınamadı');
+  }
+  return res.json();
+}
+
+export async function fetchDirectory(params?: {
+  sector?: string;
+  hygiene_tier?: string;
+  verification_level?: string;
+  include_tier_c?: boolean;
+}): Promise<DirectoryListResponse> {
+  const qs = new URLSearchParams();
+  if (params?.sector) qs.set('sector', params.sector);
+  if (params?.hygiene_tier) qs.set('hygiene_tier', params.hygiene_tier);
+  if (params?.verification_level) qs.set('verification_level', params.verification_level);
+  if (params?.include_tier_c) qs.set('include_tier_c', 'true');
+  const query = qs.toString() ? `?${qs.toString()}` : '';
+  const res = await fetch(`${API_BASE}/api/directory${query}`);
+  if (!res.ok) {
+    throw new Error('Startup dizini yüklenemedi');
+  }
+  return res.json();
+}
+
+export async function publishToDirectory(
+  payload: {
+    showcase: CorporateShowcase;
+    sector: string;
+    product_one_liner: string;
+    allow_tier_c_visibility: boolean;
+  },
+  plan: PlanId
+): Promise<DirectoryPublishResponse> {
+  const res = await fetch(`${API_BASE}/api/directory/publish`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Pist-Plan': plan,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Yayınlama yetkisi reddedildi' }));
+    throw new EntitlementError(err.detail || 'Yayınlama başarısız', res.status);
+  }
+  return res.json();
+}
+
+export async function requestDirectoryContact(
+  profileId: string,
+  payload: {
+    corporate_name: string;
+    contact_email: string;
+    message: string;
+  },
+  plan: PlanId
+): Promise<DirectoryContactResponse> {
+  const res = await fetch(`${API_BASE}/api/directory/${profileId}/contact-request`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Pist-Plan': plan,
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'İletişim talebi yetkisi reddedildi' }));
+    throw new EntitlementError(err.detail || 'İletişim talebi gönderilemedi', res.status);
   }
   return res.json();
 }

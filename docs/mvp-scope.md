@@ -31,3 +31,5 @@ Pist MVP'sinin tek bir amacı vardır: Girişimcinin banka ekstresinden nakit a�
 - SQL veya NoSQL veritabanı kurulumu.
 - Doğrudan banka API'si veya para transferi entegrasyonu.
 - Yapay zekâya finansal hesaplama veya muhasebe toplamı yaptırılması.
+
+> **Faz A / Faz B Notu (`DEC-12` & `docs/business-model.md`):** Yukarıdaki Sıfır-DB ve Sıfır-Auth sınırları korunarak Faz A'da bellek içi (RAM) opt-in Startup Dizini (`backend/directory.py`) ve sunucu taraflı yetki kapısı (`backend/entitlements.py`) eklenmiştir; kalıcı depolama, magic-link hesaplar, kurumsal ilan panosu, gerçek ödeme ve Seviye 2+ Açık Bankacılık doğrulaması **Faz B** kapsamına ertelenmiştir.

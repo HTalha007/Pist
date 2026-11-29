@@ -7,8 +7,8 @@ import logging
 # backend dizinini python modül arama yoluna ekle
 sys.path.insert(0, os.path.dirname(__file__))
 
-from typing import List
-from fastapi import FastAPI, HTTPException, Request
+from typing import List, Optional
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,8 +23,19 @@ from schemas import (
     ApplicationPackageResponse,
     ShowcaseVerifyRequest,
     ShowcaseVerifyResponse,
+    DirectoryListResponse,
+    DirectoryPublishRequest,
+    DirectoryPublishResponse,
+    DirectoryContactRequest,
+    DirectoryContactResponse,
 )
 from engine import run_financial_engine, verify_showcase_package, get_signing_key
+from entitlements import check_entitlement, get_plan_catalog, normalize_plan
+from directory import (
+    list_directory_profiles,
+    publish_directory_profile,
+    get_directory_profile_by_id,
+)
 
 logger = logging.getLogger("pist.api")
 
@@ -516,4 +527,85 @@ async def get_application_package(req: ApplicationPackageRequest):
         requires_kvkk_consent=meta["kvkk"],
         kvkk_notice=kvkk_draft,
         disclaimer=meta["disclaimer"],
+    )
+
+
+# -------------------------------------------------------------
+# FAZ A: PLAN / YETKİ KATALOĞU VE BELLEK İÇİ OPT-IN STARTUP DİZİNİ
+# -------------------------------------------------------------
+@app.get("/api/plans")
+def get_plans():
+    """Freemium yetki matrisini ve yer tutucu plan kataloğunu döner."""
+    return get_plan_catalog()
+
+
+@app.get("/api/directory", response_model=DirectoryListResponse)
+def get_directory(
+    sector: Optional[str] = Query(default=None),
+    hygiene_tier: Optional[str] = Query(default=None),
+    verification_level: Optional[str] = Query(default=None),
+    include_tier_c: bool = Query(default=False),
+):
+    """
+    Üyeliksiz ve ücretsiz gezilebilir bellek içi Startup Dizini.
+    Sıfır-Ham-Veri (DEC-12): runway_months, cash_gap_amount, ham CSV ve seviye geçmişi asla dönmez.
+    Varsayılan görünümde Seviye C ve süresi dolan profiller gizlidir.
+    """
+    return list_directory_profiles(
+        sector=sector,
+        hygiene_tier=hygiene_tier,
+        verification_level=verification_level,
+        include_tier_c=include_tier_c,
+    )
+
+
+@app.post("/api/directory/publish", response_model=DirectoryPublishResponse)
+def publish_to_directory(
+    req: DirectoryPublishRequest,
+    x_pist_plan: Optional[str] = Header(default=None, alias="X-Pist-Plan"),
+):
+    """
+    Kurucunun HMAC-SHA256 imzalı Kurumsal Vitrin paketini bellek içi dizine opt-in yayınlar.
+    Sunucu taraflı yetki kapısı: founder_free -> 403, founder_pro -> 200.
+    """
+    plan = normalize_plan(x_pist_plan, default_plan="founder_free")
+    allowed, reason, _ = check_entitlement(plan, "directory_publish")
+    if not allowed:
+        raise HTTPException(status_code=403, detail=reason)
+
+    profile, error_msg = publish_directory_profile(
+        showcase=req.showcase,
+        sector=req.sector,
+        product_one_liner=req.product_one_liner,
+        allow_tier_c_visibility=req.allow_tier_c_visibility,
+    )
+    if error_msg or profile is None:
+        raise HTTPException(status_code=400, detail=error_msg or "Vitrin profili yayınlanamadı.")
+
+    return DirectoryPublishResponse(profile=profile)
+
+
+@app.post("/api/directory/{profile_id}/contact-request", response_model=DirectoryContactResponse)
+def request_directory_contact(
+    profile_id: str,
+    req: DirectoryContactRequest,
+    x_pist_plan: Optional[str] = Header(default=None, alias="X-Pist-Plan"),
+):
+    """
+    Kurumsal alıcının dizindeki bir startup ile doğrudan iletişim / pilot talebi başlatması.
+    Sunucu taraflı yetki kapısı: corporate_free -> 403 (PIST_PILOT_FREE_CORPORATE_ACCESS açık değilse), corporate_pro -> 200.
+    """
+    plan = normalize_plan(x_pist_plan, default_plan="corporate_free")
+    allowed, reason, pilot_used = check_entitlement(plan, "directory_contact_request")
+    if not allowed:
+        raise HTTPException(status_code=403, detail=reason)
+
+    profile = get_directory_profile_by_id(profile_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Aktif dizin profili bulunamadı veya süresi dolmuş.")
+
+    return DirectoryContactResponse(
+        profile_id=profile.id,
+        company_title=profile.company_title,
+        pilot_access_used=pilot_used,
     )

@@ -7,6 +7,7 @@ import { CorporateActionDrawer } from './components/CorporateActionDrawer';
 import { InvestorSummaryModal } from './components/InvestorSummaryModal';
 import { AuditTrailDrawer } from './components/AuditTrailDrawer';
 import { CorporateEvaluatorModal, decodeShowcaseFromHash } from './components/CorporateEvaluatorModal';
+import { StartupDirectorySection } from './components/StartupDirectorySection';
 
 import {
   AnalyzeResponse,
@@ -38,6 +39,7 @@ export const App: React.FC = () => {
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [isLoadingDemo, setIsLoadingDemo] = useState<boolean>(false);
   const [isSimulating, setIsSimulating] = useState<boolean>(false);
+  const [appError, setAppError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeResponse | null>(null);
   const [activeScenarios, setActiveScenarios] = useState<ScenarioType[]>(['normal']);
 
@@ -49,6 +51,7 @@ export const App: React.FC = () => {
 
   const handleLoadDemo = async () => {
     try {
+      setAppError(null);
       setIsLoadingDemo(true);
       const demo = await fetchDemoCsv();
       setCsvText(demo.csv_text);
@@ -71,8 +74,7 @@ export const App: React.FC = () => {
       setAnalysisResult(res);
       setActiveScenarios(['normal']);
     } catch (err: any) {
-      console.error('Demo yükleme hatası:', err);
-      alert('Demo veri yüklenemedi: ' + (err.message || 'Bilinmeyen hata'));
+      setAppError(err?.message || 'Örnek ekstre yüklenirken bir sorun oluştu.');
     } finally {
       setIsLoadingDemo(false);
       setIsAnalyzing(false);
@@ -82,6 +84,7 @@ export const App: React.FC = () => {
   const handleAnalyze = async () => {
     if (!csvText.trim()) return;
     try {
+      setAppError(null);
       setIsAnalyzing(true);
       const res = await analyzeStatement({
         csv_text: csvText,
@@ -96,8 +99,7 @@ export const App: React.FC = () => {
       setAnalysisResult(res);
       setActiveScenarios(['normal']);
     } catch (err: any) {
-      console.error('Analiz hatası:', err);
-      alert('Analiz yapılamadı: ' + (err.message || 'Bilinmeyen hata'));
+      setAppError(err?.message || 'Ekstre analiz edilirken bir sorun oluştu.');
     } finally {
       setIsAnalyzing(false);
     }
@@ -105,6 +107,7 @@ export const App: React.FC = () => {
 
   const runSimWith = async (txns: Transaction[], scenarios: ScenarioType[]) => {
     try {
+      setAppError(null);
       setIsSimulating(true);
       const res = await simulateScenario({
         transactions: txns,
@@ -118,8 +121,8 @@ export const App: React.FC = () => {
         include_runway_band: includeRunwayBand,
       });
       setAnalysisResult(res);
-    } catch (err: any) {
-      console.error('Simülasyon hatası:', err);
+    } catch {
+      setAppError('Senaryo simülasyonu güncellenirken bir sorun oluştu.');
     } finally {
       setIsSimulating(false);
     }
@@ -184,6 +187,28 @@ export const App: React.FC = () => {
       onLoadDemo={handleLoadDemo}
       onJumpToUpload={handleJumpToUpload}
     >
+      {appError && (
+        <div
+          role="alert"
+          className="mb-4 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]"
+          style={{
+            backgroundColor: 'var(--pill-negative-bg)',
+            color: 'var(--pill-negative-text)',
+            border: '1px solid var(--border-default)',
+            borderRadius: 'var(--radius-control)',
+          }}
+        >
+          <span>{appError}</span>
+          <button
+            type="button"
+            onClick={() => setAppError(null)}
+            className="text-[11px] font-medium hover:underline flex-shrink-0"
+          >
+            Kapat
+          </button>
+        </div>
+      )}
+
       {activeView === 'cockpit' && (
         <DiagnosisSection
           csvText={csvText}
@@ -218,15 +243,29 @@ export const App: React.FC = () => {
         />
       )}
 
-      {activeView === 'money-map' && analysisResult && (
+      {activeView === 'money-map' && (
         <MoneyMapSection
-          moneyMap={analysisResult.money_map}
+          moneyMap={analysisResult ? analysisResult.money_map : null}
+          metrics={analysisResult ? analysisResult.metrics : null}
           onSelectSupport={(item) => setSelectedSupport(item)}
           onSelectCorporate={(lead) => setSelectedCorporate(lead)}
+          onLoadDemo={handleLoadDemo}
+          onGoToCockpit={() => setActiveView('cockpit')}
         />
       )}
 
-      {/* Çekmeceler ve Geçiş Modalları (Adım 5'te tam sayfa Trueform görünümlerine dönüşecek) */}
+      {activeView === 'directory' && (
+        <StartupDirectorySection
+          currentShowcase={analysisResult ? analysisResult.corporate_showcase : null}
+          productDescription={productDescription}
+          onVerifyShowcase={(showcase) => {
+            setInitialHashShowcase(showcase);
+            setActiveView('corporate-eval');
+          }}
+        />
+      )}
+
+      {/* Çekmeceler */}
       <SupportActionDrawer
         item={selectedSupport}
         productDescription={productDescription}

@@ -19,7 +19,7 @@ Bu dosya, bu projede görev alan tüm IDE ajanlarının (Antigravity, Cursor, Cl
 Proje 3 kişilik paralel ekiple yürütülmektedir; izin almadan başkasının alanına DOKUNMA:
 - **Kişi 1 (Ürün / Açık Veri Lideri):** `docs/` altındaki pazar araştırmaları ve `backend/data/corporates.json` (token verimliliği nedeniyle bilinçli olarak son aşamaya bırakıldı).
 - **Kişi 2 (Backend AI Servisi Lideri):** `backend/ai_service.py`, `backend/test_ai_service.py` ve `backend/data/{demo_ekstre.csv,grants.json,fallback_demo_response.json}` (repoya entegre edildi; izin almadan değiştirme).
-- **Kişi 3 (Core Backend, Deterministik Motor & Frontend Lideri - BİZ):** `backend/schemas.py`, `backend/engine.py`, `backend/main.py` ve `frontend/*`.
+- **Kişi 3 (Core Backend, Deterministik Motor & Frontend Lideri - BİZ):** `backend/schemas.py`, `backend/engine.py`, `backend/main.py`, `backend/entitlements.py`, `backend/directory.py`, `backend/test_directory_entitlements.py` ve `frontend/*`.
 
 ---
 

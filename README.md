@@ -1,7 +1,7 @@
 # Pist (Para Haritası) 🚀
 
 > **"Hangi kaynağa önce gideceğiniz, paranızın ne zaman bittiğine bağlıdır."**  
-> Fountain Hackathon 2026 (Growth Teması) — v1.1 Teslimi.
+> Fountain Hackathon 2026 (Growth Teması) — Demo Hazır Sürüm (Faz A + UI Denetimi).
 
 Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kadar ihtiyacı olduğunu banka hesap ekstresinden saniyeler içinde deterministik olarak hesaplar; ardından o açığı kapatacak doğrulanmış hibe/destekleri, iç operasyonel kaldıraçları ve açık veri sinyalli kurumsal müşterileri startup'ın kalan runway süresine göre sıralayıp aksiyona hazır hâle getirir.
 
@@ -15,19 +15,25 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
    - Her kritik rakamda tıklanabilir **Hesaplama İzi (Audit Trail)** çekmecesi, kategori düzenleme ve veri kalitesi uyarıları.
    - **Çoklu Stres Testi (5 Senaryo):** `Normal`, `Enflasyonist` (+%15 gider, %20 tahsilat gecikmesi), `USD +%25` (örnekte runway'i ~3,0 aya / `12 Şubat 2027`'ye çeker), `Ana müşteri kaybı` (`lose_top_customer`) ve `Tahsilat +30 gün` (`collection_delay_30d`) kombinasyonlarıyla canlı güncellenen 180 günlük nakit grafiği (0 TL eşik çizgisi).
 
-2. **Para Haritası — Aciliyete Göre Sıralı 2 Sekmeli Kompakt Tablo:**
-   - **Deterministik Gerekçe Bandı:** Runway < 5,5 ay iken destek/finansman sekmesini önceliklendirir; kurumsal satışın 4–6 ay sürdüğünü ve açığa yetişmesi için kısa vadeli kaynakların öne alınması gerektiğini açıklar.
-   - **Destekler ve Finansman Sekmesi (7 Seçenek):** İç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları (kosgeb.gov.tr, tubitak.gov.tr, mevzuat.gov.tr, ticaret.gov.tr, kgf.com.tr; belirli bir banka adı verilmemesi için Banka Köprü Kredisi'nde bilinçli olarak bağlantı yoktur), maliyet/şart takasları ve ön uygunluk rozetleriyle.
+2. **Para Haritası — Aciliyete Göre Sıralı Karar Ekranı (2 Sekmeli Kompakt Tablo):**
+   - **Özet Karar Kartı & Tek Birincil Aksiyon:** Üstte tek ana mesaj, 3 özet metrik (kalan nakit ömrü, ilk açık tarihi/tutarı, acil öncelik) ve en uygun ilk adım için belirgin aksiyon butonu; altında isteğe bağlı açılabilir Türkçe finans terimleri rehberi. Analiz yapılmadan açıldığında kullanıcı dostu yönlendirme kartı sunar.
+   - **Sıralama Bağımsızlığı (K9):** Destek ve finansman öncelik sırası abonelik planından ve ticari ilişkiden %100 bağımsızdır (`runway < 5,5` ay iken Destekler sekmesi önde açılır).
+   - **Destekler ve Finansman Sekmesi (7 Seçenek):** İç operasyonel kaldıraçlar (`supp_internal_levers`) + `backend/data/grants.json` içindeki 6 doğrulanmış program (Banka Köprü Kredisi, KOSGEB İş Geliştirme — 2.250.000 TL geri ödemeli destek, TÜBİTAK 1507, Teknopark 4691 Vergi/SGK Teşviki, Ticaret Bakanlığı Bilişim Sektörü Hizmet İhracatı, KGF Teknoloji Finansmanı) — resmi `source_url` bağlantıları (kosgeb.gov.tr, tubitak.gov.tr, mevzuat.gov.tr, ticaret.gov.tr, kgf.com.tr; belirli bir banka adı verilmemesi için Banka Köprü Kredisi'nde bilinçli olarak bağlantı yoktur), maliyet/şart takasları, ön uygunluk rozetleri ve mobil (`<768px`) kart görünümüyle.
    - **Kurumsal Müşteriler Sekmesi (Radar):** Açık veri sinyallerine dayalı kurumsal eşleşmeler (`Garanti BBVA`, `Turkcell`, `Hepsiburada`, `Trendyol` — yarışma prototip etiketli 4 kayıt; Kişi 1'in genişletilmiş `backend/data/corporates.json` veri seti bilinçli olarak son entegrasyon aşamasına bırakılmıştır).
 
-3. **Aksiyona Geç Çekmeceleri:**
+3. **Startup Dizini — Sıfır-Ham-Veri Opt-in Keşif Katmanı (5. Görünüm):**
+   - Üyeliksiz ve ücretsiz gezilebilir, bellek içi (`backend/directory.py`) startup keşif dizini; başlangıçta gerçek HMAC imzalı kurgusal `ÖRNEK VERİ` profilleriyle gelir.
+   - **Gizlilik Kalkanı (`DEC-12`):** Ham CSV, `runway_months`, `cash_gap_amount`, net burn ve kasa bakiyesi asla dizine girmez (`extra="forbid"`). `Seviye C` varsayılan gizlidir, süresi dolmuş profiller otomatik kalkar, seviye geçmişi tutulmaz.
+   - **Sunucu Taraflı Yetki Katmanı (`backend/entitlements.py`):** Dizin yayını (`POST /api/directory/publish`) ve kurumsal iletişim/pilot talebi (`POST /api/directory/{profile_id}/contact-request`) sunucu tarafında `403/200` yetki kapısıyla korunur; temel teşhis, Para Haritası ve KVKK kilitli destek başvuru paketleri kurucular için ücretsiz kalır.
+
+4. **Aksiyona Geç Çekmeceleri:**
    - **Destek / Başvuru Paketi Çekmecesi:** Canlı finansal özetle doldurulan başvuru paketi; Banka Köprü Kredisi için KVKK açık rıza onay kutusu işaretlenmeden kopyalanamaz (paket yüklenirken de kopyalama kilitlidir).
    - **Kurumsal Satış Çekmecesi:** Açık veri sinyalli, düzenlenebilir e-posta taslağı ve kurucunun ham runway/açık bilgisini gizleyen **Kurumsal Vitrin** paketi (`#showcase` taşıyıcı linki + `.pist.json` indirme).
 
-4. **Kurumsal Değerlendirme (HMAC Doğrulayıcı):**
-   - Paylaşılan `#showcase` bağlantısını veya `.pist.json` dosyasını `POST /api/showcase/verify` üzerinden doğrular; iki eksenli değerlendirme (**Veri Yeterliliği: Seviye A/B/C** ve **Kaynak Doğrulama: Seviye 1 Kurucu Beyanı CSV**) ile 14 günlük geçerlilik kontrolü sunar.
+5. **Kurumsal Değerlendirme (HMAC Doğrulayıcı & Güven Sınırı):**
+   - Paylaşılan `#showcase` bağlantısını veya `.pist.json` dosyasını `POST /api/showcase/verify` üzerinden doğrular; iki eksenli değerlendirme (**Veri Yeterliliği: Seviye A/B/C** ve **Kaynak Doğrulama: Seviye 1 Kurucu Beyanı CSV**), 14 günlük geçerlilik kontrolü ve imzanın kapsamını açıkça ayıran **Güven Sınırı (K8)** kutusunu sunar.
 
-5. **Yatırımcı Özeti & Kurumsal Görünüm:**
+6. **Yatırımcı Özeti & Kurumsal Görünüm:**
    - Tam finansal metrikler, net burn, kur kırılganlığı ve 3 VC çetin sorusu & kurucu cevap taslakları (yazdırılabilir / PDF çıktıya hazır) ile sekmeli Kurumsal Vitrin önizlemesi.
 
 ---
@@ -50,6 +56,8 @@ Pist, erken aşama teknoloji ve AI girişimlerinin ne kadar paraya ne zamana kad
 `.env.example` dosyasını referans alarak isteğe bağlı ortam değişkenlerini `.env` içine ekleyebilirsiniz:
 - **AI Pipeline (opsiyonel — anahtar yoksa deterministik fallback otomatik çalışır):** `GEMINI_API_KEY`, `GEMINI_MODEL` (varsayılan `gemini-2.0-flash`), `OPENAI_API_KEY`, `OPENAI_MODEL` (varsayılan `gpt-4o-mini`), `PIST_DISABLE_LLM=1`
 - **Kurumsal Vitrin İmzalama:** `PIST_ENV` (`development` | `production`), `PIST_SHOWCASE_SIGNING_KEY` (`production` ortamında zorunlu)
+- **Pilot Kurumsal Erişim Bayrağı:** `PIST_PILOT_FREE_CORPORATE_ACCESS` (`0` | `1` — `1` iken ücretsiz kurumsal iletişim talebi açılır)
+- **Doğrulama Betiği Python Yolu (opsiyonel):** `PIST_PYTHON` (`scripts/verify.ps1` için özel Python yorumlayıcı yolu)
 
 ### 3. Backend Başlatma
 ```powershell
@@ -83,8 +91,14 @@ Tüm çekirdek katmanları (deterministik motor, asenkron API endpoint'leri ve f
 powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
 
-Kişi 2 AI Pipeline doğrulama paketini (LLM güvenlik duvarları, 5 sn timeout ve deterministik fallback dahil) ayrıca çalıştırmak için:
+Kişi 2 AI Pipeline ve Faz A Dizin/Yetki doğrulama paketlerini ayrıca çalıştırmak için:
 
 ```powershell
+# Kişi 2 AI Pipeline (LLM güvenlik duvarları, 5 sn timeout, deterministik fallback)
 python backend/test_ai_service.py
+
+# Faz A Dizin Gizliliği, Sıralama Bağımsızlığı (K9) ve Yetki Kapısı (403/200)
+python backend/test_directory_entitlements.py
 ```
+
+> Ek örnek veri: Kendi dosyanızla test etmek için `samples/ornek_startup_seviye_a.csv` kullanılabilir.
