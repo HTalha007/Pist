@@ -504,7 +504,7 @@ export const MoneyMapSection: React.FC<MoneyMapSectionProps> = ({
           {recommendedList.length > 0 && (
             <section className="space-y-2" aria-label="Önerilen seçenekler">
               <h3 className="text-[12px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                Önerilen — açığınıza yetişenler
+                Önerilen — açığa yetişenlerden ilk {recommendedList.length} adım
               </h3>
               <div className="space-y-2">{recommendedList.map((s, i) => staggered(i, renderSupportCard(s, true)))}</div>
             </section>
