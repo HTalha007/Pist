@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { CorporateShowcase, ShowcaseVerifyResponse } from '../types';
-import { verifyShowcase } from '../api';
-import { Upload, Link2, Printer, Trash2, ChevronDown, ChevronRight, Plus } from 'lucide-react';
-import { Card, KpiCard, Pill, PillVariant, Table, TableColumn } from './ui';
-import { formatShortDateTR, SAFE_PRIVACY_NOTE } from '../utils/format';
+import { fetchDirectory, verifyShowcase } from '../api';
+import { Upload, Link2, Printer, Trash2, ChevronDown, Plus, ShieldCheck, Sparkles } from 'lucide-react';
+import { Card, LegalNote, PageHeader, Pill, PillVariant, Table, TableColumn } from './ui';
+import { formatDateTR, SAFE_PRIVACY_NOTE, TIER_HELP, tierLabel, verificationLabel } from '../utils/format';
 
 interface EvaluatedEntry {
   id: string;
@@ -52,6 +52,8 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
   const [pasteInput, setPasteInput] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
+  const [loadingSamples, setLoadingSamples] = useState(false);
+  const [showTrustDetail, setShowTrustDetail] = useState(false);
 
   const addAndVerifyShowcase = async (showcase: CorporateShowcase) => {
     const entryId = `${showcase.signature?.slice(0, 12) || 'item'}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -87,11 +89,31 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
 
   if (!isOpen) return null;
 
+  const hasSignature = (sig: string) => entries.some((e) => e.showcase.signature === sig);
+
+  // Startup dizinindeki imzalı örnek raporları tek tıkla ekler (mevcut dizin API'si)
+  const handleAddSamples = async () => {
+    setInputError(null);
+    setLoadingSamples(true);
+    try {
+      const dir = await fetchDirectory();
+      const fresh = dir.profiles.filter((p) => !hasSignature(p.showcase.signature));
+      fresh.forEach((p) => addAndVerifyShowcase(p.showcase));
+      if (fresh.length === 0 && dir.profiles.length > 0) {
+        setInputError('Örnek raporlar zaten listede.');
+      }
+    } catch {
+      setInputError('Örnek raporlar şu anda yüklenemedi. Lütfen tekrar deneyin.');
+    } finally {
+      setLoadingSamples(false);
+    }
+  };
+
   const handleAddFromPaste = () => {
     setInputError(null);
     const parsed = decodeShowcaseFromHash(pasteInput);
     if (!parsed || !parsed.signature || !parsed.hygiene_tier) {
-      setInputError('Geçerli bir #showcase linki veya .pist.json içeriği bulunamadı.');
+      setInputError('Bu bağlantı veya metin geçerli bir Pist raporu içermiyor.');
       return;
     }
     addAndVerifyShowcase(parsed);
@@ -110,7 +132,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
         if (parsed && parsed.signature && parsed.hygiene_tier) {
           addAndVerifyShowcase(parsed);
         } else {
-          setInputError(`${file.name} dosyası geçerli bir Pist vitrin paketi değil.`);
+          setInputError(`${file.name} geçerli bir Pist raporu değil.`);
         }
       };
       reader.readAsText(file);
@@ -124,7 +146,8 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
   };
 
   const verifiedCount = entries.filter((e) => e.verification?.is_valid).length;
-  const tierACount = entries.filter((e) => e.showcase.hygiene_tier === 'Seviye A').length;
+  const strongCount = entries.filter((e) => e.showcase.hygiene_tier === 'Seviye A').length;
+  const isEmpty = entries.length === 0;
 
   const getTierVariant = (tier: CorporateShowcase['hygiene_tier']): PillVariant => {
     if (tier === 'Seviye A') return 'positive';
@@ -132,28 +155,42 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
     return 'negative';
   };
 
+  const renderStatus = (entry: EvaluatedEntry) => {
+    if (entry.verifying) return <Pill variant="neutral">Kontrol ediliyor…</Pill>;
+    if (entry.error) return <Pill variant="negative">Kontrol edilemedi</Pill>;
+    return (
+      <Pill variant={entry.verification?.is_valid ? 'positive' : 'negative'}>
+        {entry.verification?.is_valid
+          ? 'Değiştirilmemiş'
+          : entry.verification?.is_expired
+          ? 'Süresi dolmuş'
+          : 'Değiştirilmiş'}
+      </Pill>
+    );
+  };
+
+  const coverageText = (s: CorporateShowcase) =>
+    `${s.data_period_days} gün · ${s.distinct_sgk_months} ay SGK/vergi · ${s.distinct_customer_count} müşteri`;
+
   const columns: TableColumn<EvaluatedEntry>[] = [
     {
       key: 'company',
-      header: 'Şirket (kurucu beyanı)',
+      header: 'Girişim',
       render: (entry) => {
         const isOpen = expandedRowId === entry.id;
         return (
           <div className="flex items-center gap-2 min-w-[180px]">
-            {isOpen ? (
-              <ChevronDown className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--text-muted)' }} strokeWidth={1.75} />
-            ) : (
-              <ChevronRight className="h-3.5 w-3.5 flex-shrink-0" style={{ color: 'var(--text-muted)' }} strokeWidth={1.75} />
-            )}
-            <div>
-              <div className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                {entry.showcase.company_title || 'Ünvan belirtilmedi'}
+            <ChevronDown
+              className="h-3.5 w-3.5 flex-shrink-0 transition-transform duration-150"
+              style={{ color: 'var(--text-muted)', transform: isOpen ? 'none' : 'rotate(-90deg)' }}
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0">
+              <div className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                {entry.showcase.company_title || 'Ünvan belirtilmemiş'}
               </div>
               <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {entry.showcase.tax_id_vkn ? (
-                  <span className="font-mono">VKN {entry.showcase.tax_id_vkn} · </span>
-                ) : null}
-                {entry.showcase.identity_verification_note}
+                {entry.showcase.tax_id_vkn ? `VKN ${entry.showcase.tax_id_vkn}` : 'Kurucu beyanı'}
               </div>
             </div>
           </div>
@@ -162,70 +199,46 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
     },
     {
       key: 'verify',
-      header: 'İmza ve süre',
-      render: (entry) => {
-        if (entry.verifying) {
-          return <Pill variant="neutral">Doğrulanıyor...</Pill>;
-        }
-        if (entry.error) {
-          return <Pill variant="negative">Hata</Pill>;
-        }
-        return (
-          <div className="space-y-0.5">
-            <Pill variant={entry.verification?.is_valid ? 'positive' : 'negative'}>
-              {entry.verification?.is_valid
-                ? 'İmza geçerli'
-                : entry.verification?.is_expired
-                ? 'Süresi dolmuş'
-                : 'İmza geçersiz'}
-            </Pill>
-            <div className="text-[11px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
-              Son: {formatShortDateTR(entry.showcase.expires_at)}
-            </div>
+      header: 'Rapor bütünlüğü',
+      render: (entry) => (
+        <div className="space-y-0.5">
+          {renderStatus(entry)}
+          <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            Geçerlilik: {formatDateTR(entry.showcase.expires_at)}
           </div>
-        );
-      },
+        </div>
+      ),
     },
     {
       key: 'tier',
-      header: 'Eksen 1 · Veri yeterliliği',
+      header: 'Veri yeterliliği',
       render: (entry) => (
-        <div className="space-y-0.5">
-          <Pill variant={getTierVariant(entry.showcase.hygiene_tier)}>
-            {entry.showcase.hygiene_tier}
-          </Pill>
+        <div className="space-y-0.5" title={TIER_HELP[entry.showcase.hygiene_tier]}>
+          <Pill variant={getTierVariant(entry.showcase.hygiene_tier)}>{tierLabel(entry.showcase.hygiene_tier)}</Pill>
           {entry.showcase.late_sgk_payment_detected && (
-            <div className="text-[11px]" style={{ color: 'var(--pill-negative-text)' }}>
-              SGK gecikme notlu
-            </div>
+            <div className="text-[11px]" style={{ color: 'var(--pill-negative-text)' }}>SGK gecikmesi görüldü</div>
           )}
         </div>
       ),
     },
     {
-      key: 'level',
-      header: 'Eksen 2 · Doğrulama',
-      render: (entry) => (
-        <span className="text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-          {entry.showcase.verification_level}
-        </span>
-      ),
-    },
-    {
       key: 'coverage',
-      header: 'SGK / müşteri / gün',
+      header: 'Ekstre kapsamı',
       render: (entry) => (
-        <span className="text-[12px] tabular-nums whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
-          {entry.showcase.distinct_sgk_months} ay · {entry.showcase.distinct_customer_count} müşteri · {entry.showcase.data_period_days}g
+        <span className="text-[12px] whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
+          {coverageText(entry.showcase)}
         </span>
       ),
     },
     {
       key: 'runway_band',
-      header: 'İsteğe bağlı nakit ömrü bandı',
+      header: 'Nakit ömrü aralığı',
       render: (entry) => (
-        <span className="text-[12px]" style={{ color: entry.showcase.optional_runway_band ? 'var(--text-primary)' : 'var(--text-muted)' }}>
-          {entry.showcase.optional_runway_band || 'Gizli'}
+        <span
+          className="text-[12px]"
+          style={{ color: entry.showcase.optional_runway_band ? 'var(--text-primary)' : 'var(--text-muted)' }}
+        >
+          {entry.showcase.optional_runway_band || 'Paylaşılmadı'}
         </span>
       ),
     },
@@ -240,7 +253,7 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
             e.stopPropagation();
             handleRemove(entry.id);
           }}
-          className="p-1.5 rounded-md transition-colors hover:bg-hoverbg"
+          className="p-1.5 rounded-md transition-colors hover:bg-hoverbg no-print"
           style={{ color: 'var(--text-muted)' }}
           aria-label="Listeden çıkar"
           title="Listeden çıkar"
@@ -251,224 +264,310 @@ export const CorporateEvaluatorModal: React.FC<CorporateEvaluatorModalProps> = (
     },
   ];
 
-  return (
-    <div className="space-y-4">
-      {/* Üst Başlık ve PDF Çıktısı */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[17px] font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Kurumsal değerlendirme
-          </h1>
-          <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-            Girişimcilerin paylaştığı imzalı vitrin bağlantılarını veya doğrulama dosyalarını kontrol edin ve kıyaslayın.
+  const renderExpanded = (entry: EvaluatedEntry) => (
+    <div className="space-y-2.5 text-[12px] pist-fade-in">
+      {entry.verification && (
+        <div
+          className="font-medium"
+          style={{ color: entry.verification.is_valid ? 'var(--pill-positive-text)' : 'var(--pill-negative-text)' }}
+        >
+          {entry.verification.status_label}
+        </div>
+      )}
+      {entry.error && <div style={{ color: 'var(--pill-negative-text)' }}>{entry.error}</div>}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div
+          className="p-2.5 space-y-1"
+          style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)' }}
+        >
+          <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+            Neden "{tierLabel(entry.showcase.hygiene_tier)}"?
+          </div>
+          <ul className="list-disc pl-4 space-y-0.5" style={{ color: 'var(--text-secondary)' }}>
+            {entry.showcase.tier_criteria.map((c, idx) => (
+              <li key={idx}>{c.replace(/\s*\(Seviye [ABC] eşiği:[^)]*\)/, '')}</li>
+            ))}
+          </ul>
+        </div>
+        <div
+          className="p-2.5 space-y-1.5"
+          style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-sm)' }}
+        >
+          <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>Gizlilik ve kaynak</div>
+          <p style={{ color: 'var(--text-secondary)' }}>{SAFE_PRIVACY_NOTE}</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Kaynak: {verificationLabel(entry.showcase.verification_level)}</p>
+          <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            Doğrulama kodu: <span className="font-mono">{entry.showcase.signature.slice(0, 16)}…</span>
           </p>
         </div>
+      </div>
+    </div>
+  );
 
-        <div className="flex items-center gap-2 no-print">
-          {currentShowcase && (
-            <button
-              type="button"
-              onClick={() => addAndVerifyShowcase(currentShowcase)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium transition-colors hover:bg-hoverbg"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-default)',
-                borderRadius: 'var(--radius-control)',
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>Mevcut analizin vitrinini ekle</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => window.print()}
-            disabled={entries.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90 disabled:opacity-40"
+  const inputArea = (
+    <div className="space-y-2 no-print">
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Link2 className="h-3.5 w-3.5 absolute left-3 top-2.5" style={{ color: 'var(--text-muted)' }} strokeWidth={1.75} />
+          <input
+            type="text"
+            value={pasteInput}
+            onChange={(e) => setPasteInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && pasteInput.trim()) handleAddFromPaste();
+            }}
+            aria-label="Paylaşılan rapor bağlantısı"
+            placeholder="Girişimin paylaştığı rapor bağlantısını yapıştırın"
+            className="w-full pl-8 pr-3 py-1.5 text-[12px]"
             style={{
-              backgroundColor: 'var(--btn-primary-bg)',
-              color: 'var(--btn-primary-text)',
+              backgroundColor: 'var(--bg-page)',
+              color: 'var(--text-primary)',
+              border: '1px solid var(--border-default)',
               borderRadius: 'var(--radius-control)',
             }}
-          >
-            <Printer className="h-3.5 w-3.5" strokeWidth={1.75} />
-            <span>İç onay özeti (PDF)</span>
-          </button>
+          />
         </div>
+        <button
+          type="button"
+          onClick={handleAddFromPaste}
+          disabled={!pasteInput.trim()}
+          className="pist-press px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap hover:bg-hoverbg disabled:opacity-50 disabled:cursor-not-allowed"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-default)',
+            borderRadius: 'var(--radius-control)',
+          }}
+        >
+          Ekle ve doğrula
+        </button>
+        <label
+          className="pist-press inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[12px] font-medium cursor-pointer hover:bg-hoverbg whitespace-nowrap"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+            border: '1px solid var(--border-default)',
+            borderRadius: 'var(--radius-control)',
+          }}
+        >
+          <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span>Dosya yükle</span>
+          <input type="file" accept=".json,.pist.json" multiple onChange={handleFileUpload} className="sr-only" />
+        </label>
       </div>
+      {inputError && (
+        <p className="text-[12px]" role="alert" style={{ color: 'var(--pill-negative-text)' }}>
+          {inputError}
+        </p>
+      )}
+    </div>
+  );
 
-      {/* 3 Kompakt Özet KPI Kartı (Trueform Accounts stili) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard
-          label="Değerlendirilen tedarikçi"
-          value={String(entries.length)}
-          subtext="Bellek içi oturum listesi"
-        />
-        <KpiCard
-          label="İmzası doğrulanan"
-          value={String(verifiedCount)}
-          badgeText={entries.length > 0 && verifiedCount === entries.length ? 'Tamamı geçerli' : undefined}
-          badgeVariant="positive"
-          subtext="Sunucu HMAC-SHA256 + 14 gün süre"
-        />
-        <KpiCard
-          label="Seviye A veri yeterliliği"
-          value={String(tierACount)}
-          subtext="≥60 gün · ≥2 SGK ayı · ≥2 müşteri"
-        />
-      </div>
-
-      {/* İmza Bütünlüğü ve Doğrulama Sınırı Açıklaması */}
-      <Card padding="sm" className="text-[12px] leading-relaxed" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          <div>
-            <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Bu imza neyi doğrular:{' '}
-            </span>
-            <span style={{ color: 'var(--text-secondary)' }}>
-              Belgenin üretildikten sonra değiştirilmediğini (kriptografik bütünlük) ve 14 günlük tazelik süresinde olduğunu doğrular.
-            </span>
-          </div>
-          <div>
-            <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Neyi doğrulamaz:{' '}
-            </span>
-            <span style={{ color: 'var(--text-secondary)' }}>
-              Yüklenen banka ekstresinin kaynağının doğruluğunu kanıtlamaz. <strong>Seviye 1: Kurucu Beyanı (CSV)</strong> bir ön eleme özetidir; resmi evrak teyidi sözleşme aşamasında ayrıca yapılmalıdır.
-            </span>
-          </div>
-        </div>
-      </Card>
-
-      {/* Link Yapıştırma & Doğrulama Dosyası Yükleme Kartı */}
-      <Card padding="md" className="space-y-2.5 no-print">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
-          <div className="lg:col-span-8 flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Link2
-                className="h-3.5 w-3.5 absolute left-3 top-2.5"
-                style={{ color: 'var(--text-muted)' }}
-                strokeWidth={1.75}
-              />
-              <input
-                type="text"
-                value={pasteInput}
-                onChange={(e) => setPasteInput(e.target.value)}
-                placeholder="Girişimin paylaştığı vitrin bağlantısını yapıştırın..."
-                className="w-full pl-8 pr-3 py-1.5 text-[12px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Kurumsal değerlendirme"
+        subtitle="Girişimlerin paylaştığı raporların değiştirilmediğini doğrulayın ve tek tabloda kıyaslayın."
+        actions={
+          !isEmpty ? (
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              <button
+                type="button"
+                onClick={handleAddSamples}
+                disabled={loadingSamples}
+                className="pist-press inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium hover:bg-hoverbg disabled:opacity-50"
                 style={{
-                  backgroundColor: 'var(--bg-page)',
+                  backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-primary)',
                   border: '1px solid var(--border-default)',
                   borderRadius: 'var(--radius-control)',
                 }}
-              />
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Örnek raporlar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                title="Tarayıcının yazdırma penceresi açılır; PDF olarak kaydedebilirsiniz."
+                className="pist-press inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-medium hover:opacity-90"
+                style={{
+                  backgroundColor: 'var(--btn-primary-bg)',
+                  color: 'var(--btn-primary-text)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <Printer className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Karşılaştırmayı PDF'e aktar</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleAddFromPaste}
-              className="px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-opacity hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--btn-primary-bg)',
-                color: 'var(--btn-primary-text)',
-                borderRadius: 'var(--radius-control)',
-              }}
+          ) : undefined
+        }
+      />
+
+      {isEmpty ? (
+        <Card padding="lg" className="pist-fade-in">
+          <div className="max-w-xl mx-auto text-center space-y-4 py-4">
+            <div
+              className="mx-auto h-10 w-10 flex items-center justify-center"
+              style={{ backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-control)', color: 'var(--text-primary)' }}
             >
-              Ekle ve doğrula
-            </button>
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Henüz rapor eklemediniz
+              </h2>
+              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+                Girişimler Pist'ten paylaşılabilir bir rapor bağlantısı üretir. Bağlantıyı yapıştırdığınızda raporun değiştirilip değiştirilmediğini ve veri yeterliliğini anında görürsünüz.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={handleAddSamples}
+                disabled={loadingSamples}
+                className="pist-press inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium hover:opacity-90 disabled:opacity-60"
+                style={{
+                  backgroundColor: 'var(--btn-primary-bg)',
+                  color: 'var(--btn-primary-text)',
+                  borderRadius: 'var(--radius-control)',
+                }}
+              >
+                <Sparkles className="h-4 w-4" strokeWidth={1.75} />
+                <span>{loadingSamples ? 'Örnekler ekleniyor…' : 'Örnek raporlarla dene'}</span>
+              </button>
+              {currentShowcase && (
+                <button
+                  type="button"
+                  onClick={() => addAndVerifyShowcase(currentShowcase)}
+                  className="pist-press inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-medium hover:bg-hoverbg"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border-default)',
+                    borderRadius: 'var(--radius-control)',
+                  }}
+                >
+                  <Plus className="h-4 w-4" strokeWidth={1.75} />
+                  <span>Kendi raporumu ekle</span>
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="pt-4 mt-2" style={{ borderTop: '1px solid var(--border-default)' }}>
+            <div className="text-[11px] mb-2" style={{ color: 'var(--text-muted)' }}>
+              Elinizde bir bağlantı veya rapor dosyası var mı?
+            </div>
+            {inputArea}
+          </div>
+        </Card>
+      ) : (
+        <>
+          {/* Özet satırı */}
+          <div className="grid grid-cols-3 gap-3 pist-fade-in">
+            {[
+              { label: 'Eklenen rapor', value: entries.length },
+              { label: 'Değiştirilmemiş', value: verifiedCount, sub: verifiedCount === entries.length ? 'Tamamı' : undefined },
+              { label: 'Güçlü veri', value: strongCount },
+            ].map((m) => (
+              <Card key={m.label} padding="sm">
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{m.label}</div>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="text-[20px] font-semibold tabular-nums" style={{ color: 'var(--text-primary)' }}>{m.value}</span>
+                  {m.sub && <span className="text-[11px]" style={{ color: 'var(--pill-positive-text)' }}>{m.sub}</span>}
+                </div>
+              </Card>
+            ))}
           </div>
 
-          <div className="lg:col-span-4 flex items-center">
-            <label
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-1.5 text-[12px] font-medium cursor-pointer transition-colors hover:bg-hoverbg"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-default)',
-                borderRadius: 'var(--radius-control)',
-              }}
-            >
-              <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>Doğrulama dosyası yükle</span>
-              <input
-                type="file"
-                accept=".json,.pist.json"
-                multiple
-                onChange={handleFileUpload}
-                className="hidden"
-              />
-            </label>
+          <Card padding="md">{inputArea}</Card>
+
+          {/* Masaüstü kıyas tablosu */}
+          <div className="hidden md:block">
+            <Table
+              columns={columns}
+              rows={entries}
+              rowKey={(e) => e.id}
+              expandedRowId={expandedRowId}
+              onRowClick={(e) => setExpandedRowId((prev) => (prev === e.id ? null : e.id))}
+              renderExpanded={renderExpanded}
+            />
           </div>
-        </div>
-        {inputError && (
-          <p className="text-[12px]" style={{ color: 'var(--pill-negative-text)' }}>
-            {inputError}
+
+          {/* Mobil kartlar */}
+          <div className="md:hidden space-y-2">
+            {entries.map((entry) => {
+              const isOpen = expandedRowId === entry.id;
+              return (
+                <Card key={entry.id} padding="md" className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {entry.showcase.company_title || 'Ünvan belirtilmemiş'}
+                      </div>
+                      <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>{coverageText(entry.showcase)}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(entry.id)}
+                      className="p-1.5 rounded-md hover:bg-hoverbg"
+                      style={{ color: 'var(--text-muted)' }}
+                      aria-label="Listeden çıkar"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {renderStatus(entry)}
+                    <Pill variant={getTierVariant(entry.showcase.hygiene_tier)}>
+                      Veri: {tierLabel(entry.showcase.hygiene_tier)}
+                    </Pill>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedRowId((prev) => (prev === entry.id ? null : entry.id))}
+                    aria-expanded={isOpen}
+                    className="text-[12px] font-medium hover:underline underline-offset-2"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {isOpen ? 'Detayı gizle' : 'Detayı gör'}
+                  </button>
+                  {isOpen && renderExpanded(entry)}
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* İmzanın sınırı: iki kısa madde + açılır ayrıntı */}
+      <Card padding="sm" className="text-[12px]" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+        <ul className="space-y-1" style={{ color: 'var(--text-secondary)' }}>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Doğrular:</strong> Rapor Pist'te üretildikten sonra değiştirilmedi ve 14 günlük geçerlilik süresinde.
+          </li>
+          <li>
+            <strong style={{ color: 'var(--text-primary)' }}>Doğrulamaz:</strong> Yüklenen banka ekstresinin gerçekliği; bu bir kurucu beyanıdır.
+          </li>
+        </ul>
+        <button
+          type="button"
+          onClick={() => setShowTrustDetail((v) => !v)}
+          aria-expanded={showTrustDetail}
+          className="mt-1.5 text-[11px] font-medium hover:underline underline-offset-2"
+          style={{ color: 'var(--text-primary)' }}
+        >
+          {showTrustDetail ? 'Gizle' : 'Nasıl doğrulanır?'}
+        </button>
+        {showTrustDetail && (
+          <p className="mt-1.5 text-[11px] leading-relaxed pist-fade-in" style={{ color: 'var(--text-muted)' }}>
+            Pist her raporu sunucuda gizli bir anahtarla imzalar (HMAC-SHA256). Rapordaki tek bir değer bile değişirse imza tutmaz ve rapor "Değiştirilmiş" görünür. Kesin nakit ömrü ve nakit açığı tutarı raporlarda hiç yer almaz. Sözleşme öncesinde resmi SGK hizmet dökümü, vergi levhası ve mali müşavir onaylı mizan ile teyit önerilir.
           </p>
         )}
       </Card>
 
-      {/* Kıyaslama Tablosu (Genişletilebilir Satırlar) */}
-      <Table
-        columns={columns}
-        rows={entries}
-        rowKey={(e) => e.id}
-        expandedRowId={expandedRowId}
-        onRowClick={(e) => setExpandedRowId((prev) => (prev === e.id ? null : e.id))}
-        emptyMessage="Henüz doğrulanmış girişim raporu eklenmedi. Yukarıdan vitrin bağlantısı yapıştırabilir, doğrulama dosyası yükleyebilir veya mevcut analizin vitrinini ekleyebilirsiniz."
-        renderExpanded={(entry) => (
-          <div className="space-y-2.5 pl-5 text-[12px]">
-            {entry.verification && (
-              <div className="font-medium" style={{ color: entry.verification.is_valid ? 'var(--pill-positive-text)' : 'var(--pill-negative-text)' }}>
-                {entry.verification.status_label}
-              </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              <div
-                className="p-2.5 space-y-1"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-default)',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  Seviye ölçütleri
-                </div>
-                <ul className="list-disc list-inside space-y-0.5" style={{ color: 'var(--text-secondary)' }}>
-                  {entry.showcase.tier_criteria.map((c, idx) => (
-                    <li key={idx}>{c}</li>
-                  ))}
-                </ul>
-              </div>
-              <div
-                className="p-2.5 space-y-1.5"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-default)',
-                  borderRadius: 'var(--radius-sm)',
-                }}
-              >
-                <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  Kriptografik özet ve gizlilik sınırı
-                </div>
-                <div className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                  {entry.showcase.signature_alg}: {entry.showcase.signature.slice(0, 28)}...
-                </div>
-                <p style={{ color: 'var(--text-secondary)' }}>{SAFE_PRIVACY_NOTE}</p>
-                <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  {entry.showcase.solvency_disclaimer}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-      />
-
-      {/* Satın Alma & Hukuk Komitesi Yasal Notu */}
-      <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-        Satın alma ve hukuk komitesi notu: Bu tablo kurucu beyanına dayalı CSV özetlerinin bütünlük doğrulamasını gösterir. Likidite veya iflas etmeme garantisi değildir; sözleşme öncesinde resmi SGK hizmet dökümü, vergi levhası ve mali müşavir onaylı mizan ile teyit edilmelidir.
-      </p>
+      <LegalNote summary="Ön eleme özetidir; likidite, kredi veya iflas etmeme garantisi değildir." />
     </div>
   );
 };
