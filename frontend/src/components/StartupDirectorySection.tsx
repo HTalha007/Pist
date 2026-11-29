@@ -687,8 +687,17 @@ export const StartupDirectorySection: React.FC<StartupDirectorySectionProps> = (
           </button>
         </Card>
       ) : loading && !directoryData ? (
-        <Card padding="md" className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
-          Startup dizini yükleniyor...
+        <Card padding="md" className="space-y-3" aria-busy="true" aria-label="Startup dizini yükleniyor">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex items-center gap-4">
+              <div className="flex-1 space-y-1.5">
+                <div className="pist-skeleton h-3.5 w-56" />
+                <div className="pist-skeleton h-3 w-80 max-w-full" />
+              </div>
+              <div className="pist-skeleton h-5 w-16" />
+              <div className="pist-skeleton h-7 w-24" />
+            </div>
+          ))}
         </Card>
       ) : (
         <Table<DirectoryProfile>

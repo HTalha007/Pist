@@ -4,6 +4,7 @@ import { fetchSalesMessage, verifyShowcase } from '../api';
 import { X, Copy, Check, Download, Link2, Lock } from 'lucide-react';
 import { Pill, PillVariant, Tabs } from './ui';
 import { formatDateTR, TIER_HELP, tierLabel, verificationLabel } from '../utils/format';
+import { useExitTransition } from '../hooks/useExitTransition';
 
 interface CorporateActionDrawerProps {
   lead: CorporateLead | null;
@@ -13,11 +14,13 @@ interface CorporateActionDrawerProps {
 }
 
 export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
-  lead,
+  lead: leadProp,
   productDescription,
   showcase,
   onClose,
 }) => {
+  // Kapanış animasyonu bitene kadar son içerik ekranda kalır
+  const { rendered: lead, closing } = useExitTransition(leadProp);
   const [activeTab, setActiveTab] = useState<'message' | 'showcase'>('message');
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -48,12 +51,13 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
       .finally(() => setLoading(false));
   };
 
+  // Taslak her gerçek açılışta (prop) yenilenir; kapanış animasyonu bunu etkilemez.
   useEffect(() => {
-    if (lead) {
+    if (leadProp) {
       setActiveTab('message');
       loadSalesDraft();
     }
-  }, [lead, productDescription]);
+  }, [leadProp, productDescription]);
 
   useEffect(() => {
     if (!lead) return;
@@ -119,7 +123,8 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
+      className="fixed inset-0 z-50 overflow-hidden flex justify-end pist-backdrop"
+      data-closing={closing}
       style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
       onClick={onClose}
     >
@@ -128,7 +133,8 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
         aria-modal="true"
         aria-label={`${lead.company_name} — Satış mesajı ve vitrin`}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
+        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative pist-drawer"
+        data-closing={closing}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderLeft: '1px solid var(--border-default)',
@@ -176,8 +182,10 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
           {activeTab === 'message' && (
             <>
               {loading ? (
-                <div className="py-12 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
-                  Mesaj taslağı hazırlanıyor...
+                <div className="space-y-3" aria-busy="true" aria-label="Mesaj taslağı hazırlanıyor">
+                  <div className="pist-skeleton h-20 w-full" />
+                  <div className="pist-skeleton h-9 w-full" />
+                  <div className="pist-skeleton h-48 w-full" />
                 </div>
               ) : loadError ? (
                 <div className="py-8 text-center space-y-2.5 text-[12px]">

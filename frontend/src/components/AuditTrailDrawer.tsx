@@ -3,13 +3,16 @@ import { AuditTrail } from '../types';
 import { X } from 'lucide-react';
 import { Pill } from './ui';
 import { formatCurrencyTR, formatShortDateTR, prettifyEngineText as prettifyTrailText } from '../utils/format';
+import { useExitTransition } from '../hooks/useExitTransition';
 
 interface AuditTrailDrawerProps {
   trail: AuditTrail | null;
   onClose: () => void;
 }
 
-export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClose }) => {
+export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail: trailProp, onClose }) => {
+  // Kapanış animasyonu bitene kadar son içerik ekranda kalır
+  const { rendered: trail, closing } = useExitTransition(trailProp);
   useEffect(() => {
     if (!trail) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -23,7 +26,8 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
+      className="fixed inset-0 z-50 overflow-hidden flex justify-end pist-backdrop"
+      data-closing={closing}
       style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
       onClick={onClose}
     >
@@ -32,7 +36,8 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
         aria-modal="true"
         aria-label={trail.title}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
+        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative pist-drawer"
+        data-closing={closing}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderLeft: '1px solid var(--border-default)',

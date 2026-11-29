@@ -3,6 +3,7 @@ import { SupportItem, ApplicationPackageResponse, FinancialMetrics } from '../ty
 import { fetchApplicationPackage } from '../api';
 import { X, Check, Copy } from 'lucide-react';
 import { formatCurrencyTR, formatDateTR, formatMonthsTR, prettifyEngineText, tierLabel } from '../utils/format';
+import { useExitTransition } from '../hooks/useExitTransition';
 
 interface SupportActionDrawerProps {
   item: SupportItem | null;
@@ -13,12 +14,14 @@ interface SupportActionDrawerProps {
 }
 
 export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
-  item,
+  item: itemProp,
   productDescription,
   metrics,
   regularSgkTax,
   onClose,
 }) => {
+  // Kapanış animasyonu bitene kadar son içerik ekranda kalır
+  const { rendered: item, closing } = useExitTransition(itemProp);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [packageData, setPackageData] = useState<ApplicationPackageResponse | null>(null);
@@ -52,11 +55,13 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
       .finally(() => setLoading(false));
   };
 
+  // KVKK: paket yüklemesi ve onay sıfırlaması gerçek açılışa (prop) bağlıdır — kapanış animasyonu
+  // sırasında aynı seçenek yeniden açılsa bile onay her açılışta sıfırlanır.
   useEffect(() => {
-    if (item) {
+    if (itemProp) {
       loadPackage();
     }
-  }, [item, productDescription, metrics, regularSgkTax]);
+  }, [itemProp, productDescription, metrics, regularSgkTax]);
 
   useEffect(() => {
     if (!item) return;
@@ -98,7 +103,8 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden flex justify-end"
+      className="fixed inset-0 z-50 overflow-hidden flex justify-end pist-backdrop"
+      data-closing={closing}
       style={{ backgroundColor: 'rgba(17, 17, 17, 0.25)' }}
       onClick={onClose}
     >
@@ -107,7 +113,8 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
         aria-modal="true"
         aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative"
+        className="w-full max-w-lg h-full p-5 sm:p-6 flex flex-col relative pist-drawer"
+        data-closing={closing}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderLeft: '1px solid var(--border-default)',
@@ -141,8 +148,14 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
         {/* İçerik */}
         <div className="flex-1 overflow-y-auto py-4 space-y-4">
           {loading ? (
-            <div className="py-12 text-center text-[12px]" style={{ color: 'var(--text-muted)' }}>
-              Ekstre verilerinden hazırlık dosyası derleniyor...
+            <div className="space-y-3" aria-busy="true" aria-label="Hazırlık dosyası derleniyor">
+              <div className="pist-skeleton h-24 w-full" />
+              <div className="grid grid-cols-2 gap-2.5">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="pist-skeleton h-14" />
+                ))}
+              </div>
+              <div className="pist-skeleton h-32 w-full" />
             </div>
           ) : loadError ? (
             <div className="py-10 text-center space-y-2.5 text-[12px]">
@@ -347,6 +360,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
             type="button"
             onClick={handleCopy}
             disabled={
+              closing ||
               loading ||
               !packageData ||
               ((item.requires_kvkk_consent || packageData.requires_kvkk_consent) && !kvkkConsented)

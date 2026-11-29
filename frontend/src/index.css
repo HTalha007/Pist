@@ -126,7 +126,8 @@ button:disabled {
   animation: pist-crossfade var(--dur-base) var(--ease-out) both;
 }
 .pist-backdrop[data-closing='true'] {
-  animation: pist-fade-out var(--dur-fast) var(--ease-in) both;
+  animation: pist-fade-out var(--dur-base) var(--ease-in) both;
+  pointer-events: none;
 }
 .pist-drawer {
   animation: pist-drawer-in var(--dur-slow) var(--ease-out) both;
