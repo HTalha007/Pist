@@ -227,6 +227,11 @@ export const App: React.FC = () => {
       }
     }
     // İlk açılışta otomatik yükleme yok: Kokpit davetkâr bir başlangıç ekranı gösterir.
+    // Sunum güvencesi: adreste ?demo=1 varsa örnek ekstre kendiliğinden yüklenir.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('demo') === '1') {
+      handleLoadDemo();
+    }
     return () => precomputeAbort.current?.abort();
   }, []);
 

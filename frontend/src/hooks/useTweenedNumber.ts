@@ -5,8 +5,8 @@ const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// --ease-out: cubic-bezier(0.22, 1, 0.36, 1) yaklaşığı
-const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+// Dengeli ease-out (cubic): ilk karelerde sıçrama yapmaz, sona doğru yumuşakça yavaşlar.
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /**
  * Sayıyı hedef değere ~400ms'de yumuşakça taşır (yalnızca görüntüleme).
@@ -32,7 +32,7 @@ export function useTweenedNumber(target: number | null, duration = 400): number 
     const start = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / duration);
-      const next = from + (target - from) * easeOutQuint(t);
+      const next = from + (target - from) * easeOutCubic(t);
       currentRef.current = next;
       setValue(next);
       if (t < 1) frameRef.current = requestAnimationFrame(step);

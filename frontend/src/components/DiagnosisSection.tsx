@@ -18,6 +18,7 @@ import {
   formatShortDateTR,
 } from '../utils/format';
 import { NORMAL_COLOR, NORMAL_KEY, STRESS_SCENARIOS, StressScenario } from '../utils/scenarios';
+import { useExitTransition } from '../hooks/useExitTransition';
 
 interface DiagnosisSectionProps {
   csvText: string;
@@ -120,6 +121,10 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
   const [showTxnEditor, setShowTxnEditor] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  // Ağır satır tablosu yalnızca açıkken (ve kapanış animasyonu süresince) DOM'da tutulur;
+  // böylece senaryo değişimleri 51 satırlık tabloyu boşuna yeniden çizmez.
+  const txnTable = useExitTransition(showTxnEditor ? true : null, 220);
+  const assumptionsPanel = useExitTransition(showAssumptions ? true : null, 220);
 
   const readFile = (file?: File | null) => {
     if (!file) return;
@@ -249,11 +254,18 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                   type="button"
                   onClick={onLoadDemo}
                   disabled={isLoadingDemo}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-[14px] font-medium hover:opacity-90 disabled:opacity-60"
-                  style={{ backgroundColor: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)', borderRadius: 'var(--radius-control)', boxShadow: 'var(--shadow-sm)' }}
+                  autoFocus
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-[15px] font-semibold hover:opacity-90 disabled:opacity-60"
+                  style={{
+                    backgroundColor: 'var(--btn-primary-bg)',
+                    color: 'var(--btn-primary-text)',
+                    borderRadius: 'var(--radius-card)',
+                    boxShadow: '0 6px 18px rgba(17, 17, 17, 0.18)',
+                  }}
                 >
-                  <Sparkles className="h-4 w-4" strokeWidth={1.75} />
-                  <span>Örnek ekstreyle dene</span>
+                  <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                  <span>{isLoadingDemo ? 'Örnek yükleniyor…' : 'Örnek ekstreyle dene'}</span>
+                  {!isLoadingDemo && <ArrowRight className="h-4 w-4" strokeWidth={1.75} />}
                 </button>
               )}
               <label
@@ -697,6 +709,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
 
         <div className="pist-collapse" data-open={showAssumptions}>
           <div>
+            {assumptionsPanel.rendered && (
             <div className="px-4 py-3.5 space-y-2.5 text-[12px]" style={{ borderTop: '1px solid var(--border-default)', backgroundColor: 'var(--bg-page)' }}>
               {metrics.data_warnings.length > 0 && (
                 <div className="space-y-1">
@@ -713,11 +726,13 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 </ul>
               </div>
             </div>
+            )}
           </div>
         </div>
 
         <div className="pist-collapse" data-open={showTxnEditor && transactions.length > 0}>
           <div>
+            {txnTable.rendered && (
             <div className="overflow-x-auto max-h-72 overflow-y-auto" style={{ borderTop: '1px solid var(--border-default)' }}>
               <table className="w-full border-collapse text-left">
                 <thead>
@@ -778,6 +793,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                 </tbody>
               </table>
             </div>
+            )}
           </div>
         </div>
       </Card>

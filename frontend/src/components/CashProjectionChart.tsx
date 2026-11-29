@@ -11,6 +11,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { ProjectionPoint } from '../types';
+import { useTweenedNumber } from '../hooks/useTweenedNumber';
 import { formatCurrencyTR, formatDateTR } from '../utils/format';
 import {
   COMBINED_COLOR,
@@ -75,35 +76,24 @@ const CashProjectionChartInner: React.FC<CashProjectionChartProps> = ({
   height = 260,
 }) => {
   // 1) Tüm serileri ortak tarih eksenine oturt (eksik gün: önceki bakiye taşınır — bakiye adım fonksiyonudur)
-  const { rows, domain, ticks } = useMemo(() => {
+  const rows = useMemo(() => {
     const keys = Object.keys(seriesByKey);
     const dateSet = new Set<string>();
     keys.forEach((k) => seriesByKey[k].forEach((p) => dateSet.add(p.date)));
     const dates = Array.from(dateSet).sort();
     const maps = keys.map((k) => [k, new Map(seriesByKey[k].map((p) => [p.date, p.balance]))] as const);
     const last: Record<string, number | undefined> = {};
-    let min = 0;
-    let max = 0;
-    const out = dates.map((date) => {
+    return dates.map((date) => {
       const row: Record<string, number | string> = { date };
       maps.forEach(([k, m]) => {
         const v = m.has(date) ? (m.get(date) as number) : last[k];
         if (v !== undefined) {
           row[k] = v;
           last[k] = v;
-          if (v < min) min = v;
-          if (v > max) max = v;
         }
       });
       return row;
     });
-    // 2) Eksen ölçeği tüm senaryolar üzerinden sabit: seçim değişince sıçramaz
-    const step = niceStep(max - min || 1, 4);
-    const lo = Math.floor(min / step) * step;
-    const hi = Math.ceil(max / step) * step;
-    const t: number[] = [];
-    for (let v = lo; v <= hi + step / 2; v += step) t.push(Math.round(v));
-    return { rows: out, domain: [lo, hi] as [number, number], ticks: t };
   }, [seriesByKey]);
 
   // 3) İstenen katmanlar: seçili tekil senaryolar + 2+ seçimde birleşik "Birlikte"
@@ -151,6 +141,37 @@ const CashProjectionChartInner: React.FC<CashProjectionChartProps> = ({
   }, [desired]);
   useEffect(() => () => Object.values(timers.current).forEach((t) => window.clearTimeout(t)), []);
 
+  // 5) Dinamik ölçek: yalnızca o an görünen çizgiler (Normal + seçili katmanlar) + sıfır çizgisi.
+  //    Hedef değişince alt/üst sınır ~400ms'de yumuşakça geçer; çizgi kesilmez, eksen sıçramaz.
+  const target = useMemo(() => {
+    const keys = [NORMAL_KEY, ...desired.map((d) => d.dataKey)];
+    let min = 0;
+    let max = 0;
+    rows.forEach((row) => {
+      keys.forEach((k) => {
+        const v = row[k];
+        if (typeof v === 'number') {
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+      });
+    });
+    const step = niceStep(max - min || 1, 4);
+    const lo = Math.floor(min / step) * step;
+    const hi = Math.ceil(max / step) * step;
+    const ticks: number[] = [];
+    for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
+    return { lo, hi, ticks };
+  }, [rows, desired]);
+  const lo = useTweenedNumber(target.lo, 400) ?? target.lo;
+  const hi = useTweenedNumber(target.hi, 400) ?? target.hi;
+  // Etiketler hedef ölçeğin sabit değerleridir (geçiş sırasında rakamlar titremez);
+  // yalnızca o anki aralığa girenler gösterilir.
+  const ticks = useMemo(
+    () => target.ticks.filter((t) => t >= lo - 1 && t <= hi + 1),
+    [target.ticks, lo, hi]
+  );
+
   const visibleKeys = useMemo(
     () => [
       { key: NORMAL_KEY, label: 'Normal', color: NORMAL_COLOR, dash: undefined as string | undefined },
@@ -186,7 +207,7 @@ const CashProjectionChartInner: React.FC<CashProjectionChartProps> = ({
             tickLine={false}
             axisLine={false}
             width={64}
-            domain={domain}
+            domain={[lo, hi]}
             ticks={ticks}
             allowDataOverflow
             tickFormatter={formatAxisTR}
@@ -249,23 +270,21 @@ const CashProjectionChartInner: React.FC<CashProjectionChartProps> = ({
             isAnimationActive={false}
           />
 
-          {/* Senaryo katmanları: girişte soldan sağa çizilir (600ms ease-out), çıkışta solar. */}
+          {/* Senaryo katmanları: girişte soldan sağa çizilir (CSS clip-path, 600ms ease-out), çıkışta solar.
+              Recharts animasyonu kapalı: ölçek geçişi her karede yeniden çizse de çizim animasyonu kesilmez. */}
           {rendered.map((o) => (
             <Line
               key={o.id}
-              className="pist-scenario-line"
+              className={`pist-scenario-line${o.exiting ? ' is-exiting' : ''}`}
               type="linear"
               dataKey={o.dataKey}
               name={o.label}
               stroke={o.color}
               strokeWidth={o.width}
               strokeDasharray={o.dash}
-              strokeOpacity={o.exiting ? 0 : 1}
               dot={false}
               activeDot={o.exiting ? false : { r: 3, fill: o.color, stroke: '#FFFFFF', strokeWidth: 1.5 }}
-              isAnimationActive
-              animationDuration={600}
-              animationEasing="ease-out"
+              isAnimationActive={false}
               connectNulls
             />
           ))}

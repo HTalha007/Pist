@@ -182,9 +182,17 @@ button:disabled {
   will-change: transform;
 }
 
-/* Grafik: senaryo çizgisi solma geçişi */
-.pist-scenario-line path {
-  transition: stroke-opacity var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+/* Grafik: senaryo çizgisi soldan sağa çizilir (clip-path), çıkışta solar */
+.pist-scenario-line {
+  animation: pist-line-draw var(--dur-draw) var(--ease-out) both;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+.pist-scenario-line.is-exiting {
+  opacity: 0;
+}
+@keyframes pist-line-draw {
+  from { clip-path: inset(-4px 100% -4px 0); }
+  to { clip-path: inset(-4px 0 -4px 0); }
 }
 
 /* Sayfa geçişi (View Transitions API): yalnızca içerik alanı hareket eder */
