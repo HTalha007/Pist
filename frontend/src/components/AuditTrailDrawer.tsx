@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { AuditTrail } from '../types';
 import { X } from 'lucide-react';
 import { Pill } from './ui';
-import { formatCurrencyTR, formatShortDateTR } from '../utils/format';
+import { formatCurrencyTR, formatShortDateTR, prettifyEngineText as prettifyTrailText } from '../utils/format';
 
 interface AuditTrailDrawerProps {
   trail: AuditTrail | null;
@@ -49,10 +49,10 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
               className="text-[16px] font-semibold"
               style={{ color: 'var(--text-primary)' }}
             >
-              {trail.title}
+              {prettifyTrailText(trail.title)}
             </h3>
             <p className="text-[12px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Açık formül ve kaynak satırlar
+              Bu rakam nasıl hesaplandı?
             </p>
           </div>
           <button
@@ -70,10 +70,10 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
         <div className="flex-1 overflow-y-auto py-4 space-y-4">
           <div className="space-y-1.5">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-              Açık matematiksel formül
+              Formül
             </span>
             <p
-              className="p-3 text-[12px] font-mono break-words"
+              className="p-3 text-[13px] font-medium tabular-nums break-words"
               style={{
                 backgroundColor: 'var(--bg-page)',
                 color: 'var(--text-primary)',
@@ -81,13 +81,13 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
                 borderRadius: 'var(--radius-control)',
               }}
             >
-              {trail.formula_text}
+              {prettifyTrailText(trail.formula_text)}
             </p>
           </div>
 
           <div className="space-y-1.5">
             <span className="text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-              Hesaplama gerekçesi
+              Açıklama
             </span>
             <p
               className="p-3 text-[13px] leading-relaxed"
@@ -98,19 +98,19 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
                 borderRadius: 'var(--radius-control)',
               }}
             >
-              {trail.explanation}
+              {prettifyTrailText(trail.explanation)}
             </p>
           </div>
 
           <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
-            <Pill variant="positive">Doğrudan formül hesabı</Pill>
-            <span>Yapay zekâ tahmini değil, ekstre satırlarından doğrudan hesaplanmıştır.</span>
+            <Pill variant="positive">Doğrudan hesap</Pill>
+            <span>Yapay zekâ tahmini değildir; ekstre satırlarından hesaplanır.</span>
           </div>
 
           {trail.source_rows_preview && trail.source_rows_preview.length > 0 && (
             <div className="space-y-2">
               <span className="text-[12px] font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Kaynak satır önizlemesi ({trail.source_rows_preview.length} satır)
+                Hesaba giren ekstre satırları ({trail.source_rows_preview.length})
               </span>
               <div
                 className="overflow-x-auto"
@@ -128,7 +128,7 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
                       }}
                     >
                       <th className="h-9 px-3 text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                        ID
+                        Satır
                       </th>
                       <th className="h-9 px-3 text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
                         Tarih
@@ -152,7 +152,7 @@ export const AuditTrailDrawer: React.FC<AuditTrailDrawerProps> = ({ trail, onClo
                         }}
                       >
                         <td className="px-3 text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
-                          {row.id}
+                          {String(row.id).replace(/^txn_/, '#')}
                         </td>
                         <td className="px-3 text-[12px] tabular-nums whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
                           {formatShortDateTR(row.date)}

@@ -3,7 +3,7 @@ import { CorporateLead, CorporateShowcase, ShowcaseVerifyResponse } from '../typ
 import { fetchSalesMessage, verifyShowcase } from '../api';
 import { X, Copy, Check, Download, Link2, Lock } from 'lucide-react';
 import { Pill, PillVariant, Tabs } from './ui';
-import { formatDateTR } from '../utils/format';
+import { formatDateTR, TIER_HELP, tierLabel, verificationLabel } from '../utils/format';
 
 interface CorporateActionDrawerProps {
   lead: CorporateLead | null;
@@ -165,8 +165,8 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
             activeId={activeTab}
             onChange={(id) => setActiveTab(id as 'message' | 'showcase')}
             items={[
-              { id: 'message', label: 'Satış mesajı taslağı' },
-              { id: 'showcase', label: 'İmzalı kurumsal vitrin' },
+              { id: 'message', label: 'Tanışma mesajı' },
+              { id: 'showcase', label: 'Paylaşılacak rapor' },
             ]}
           />
         </div>
@@ -208,15 +208,17 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {lead.is_verified_source
-                          ? `Kamuya açık kaynaktan${lead.accessed_at ? `, ${lead.accessed_at}` : ''}`
-                          : 'Örnek sinyal (prototip)'}
+                        Gözlenen ihtiyaç
                       </span>
-                      <Pill variant="neutral">{lead.signal_type}</Pill>
+                      <Pill variant={lead.is_verified_source ? 'positive' : 'neutral'}>
+                        {lead.is_verified_source
+                          ? `Kamuya açık kaynak${lead.accessed_at ? ` · ${formatDateTR(lead.accessed_at)}` : ''}`
+                          : 'Örnek sinyal'}
+                      </Pill>
                     </div>
                     <p style={{ color: 'var(--text-secondary)' }}>{lead.signal_summary}</p>
                     <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                      {lead.prototype_notice} · Hedef birim: {lead.contact_role_target}
+                      Hedef birim: {lead.contact_role_target}
                     </p>
                   </div>
 
@@ -262,7 +264,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   </div>
 
                   <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                    Pist mesajı siz onaylamadan otomatik göndermez. Kişi adı içermez; prototip taslağıdır.
+                    Pist mesajı sizin yerinize göndermez; kopyalayıp kendi kanalınızdan iletirsiniz. {lead.is_verified_source ? '' : 'İhtiyaç sinyali örnektir.'}
                   </p>
                 </div>
               )}
@@ -271,10 +273,13 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
 
           {activeTab === 'showcase' && (
             <div className="space-y-3.5 text-[12px]">
-              {/* İki Ayrı Eksen */}
+              <p style={{ color: 'var(--text-secondary)' }}>
+                Kuruma bu raporu gönderirsiniz. Ödeme düzeninizi gösterir; kesin nakit ömrünüz ve nakit açığı tutarınız raporda yer almaz.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div
                   className="p-3 space-y-1.5"
+                  title={TIER_HELP[showcase.hygiene_tier]}
                   style={{
                     backgroundColor: 'var(--bg-page)',
                     border: '1px solid var(--border-default)',
@@ -282,9 +287,9 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   }}
                 >
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    Eksen 1 · Veri yeterliliği
+                    Veri yeterliliği
                   </span>
-                  <Pill variant={tierVariant}>{showcase.hygiene_tier}</Pill>
+                  <Pill variant={tierVariant}>{tierLabel(showcase.hygiene_tier)}</Pill>
                 </div>
 
                 <div
@@ -296,9 +301,9 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   }}
                 >
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    Eksen 2 · Doğrulama düzeyi
+                    Bilginin kaynağı
                   </span>
-                  <Pill variant="warning">{showcase.verification_level}</Pill>
+                  <Pill variant="neutral">{verificationLabel(showcase.verification_level)}</Pill>
                 </div>
               </div>
 
@@ -336,11 +341,11 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 }}
               >
                 <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  Seviye ölçütleri
+                  Bu değerlendirme neye dayanıyor?
                 </div>
-                <ul className="list-disc list-inside space-y-1" style={{ color: 'var(--text-secondary)' }}>
+                <ul className="list-disc pl-4 space-y-1" style={{ color: 'var(--text-secondary)' }}>
                   {showcase.tier_criteria.map((c, idx) => (
-                    <li key={idx}>{c}</li>
+                    <li key={idx}>{c.replace(/\s*\(Seviye [ABC] eşiği:[^)]*\)/, '')}</li>
                   ))}
                 </ul>
               </div>
@@ -356,10 +361,10 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
               >
                 <div>
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    İsteğe bağlı nakit ömrü bandı
+                    Nakit ömrü aralığı (isteğe bağlı)
                   </span>
                   <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                    {showcase.optional_runway_band || 'Gizli (paylaşılmadı)'}
+                    {showcase.optional_runway_band || 'Paylaşılmadı'}
                   </span>
                 </div>
                 <Pill variant="neutral">
@@ -378,13 +383,13 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                 }}
               >
                 <div className="flex items-center justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Doğrulama imzası</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Doğrulama kodu</span>
                   <span className="font-mono text-[11px]" style={{ color: 'var(--text-primary)' }}>
                     {showcase.signature.slice(0, 20)}...
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span style={{ color: 'var(--text-muted)' }}>Geçerlilik (14 gün)</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Geçerli olduğu son gün</span>
                   <span className="tabular-nums font-medium" style={{ color: 'var(--text-primary)' }}>
                     {formatDateTR(showcase.expires_at)}
                   </span>
@@ -401,7 +406,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                     borderRadius: 'var(--radius-sm)',
                   }}
                 >
-                  {verifying ? 'Doğrulanıyor...' : 'İmzayı ve geçerlilik süresini kontrol et'}
+                  {verifying ? 'Kontrol ediliyor…' : 'Raporun değiştirilmediğini kontrol et'}
                 </button>
                 {verifyError && (
                   <p className="text-[11px]" style={{ color: 'var(--pill-negative-text)' }}>
@@ -430,7 +435,7 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   }}
                 >
                   {linkCopied ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : <Link2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
-                  <span>{linkCopied ? 'Bağlantı kopyalandı' : 'Vitrin bağlantısını kopyala'}</span>
+                  <span>{linkCopied ? 'Bağlantı kopyalandı' : 'Rapor bağlantısını kopyala'}</span>
                 </button>
                 <button
                   type="button"
@@ -444,12 +449,12 @@ export const CorporateActionDrawer: React.FC<CorporateActionDrawerProps> = ({
                   }}
                 >
                   <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Doğrulama dosyasını indir</span>
+                  <span>Rapor dosyasını indir</span>
                 </button>
               </div>
 
               <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                Paylaşım bağlantısı sunucuda saklanmaz ve 14 gün geçerlidir. {showcase.solvency_disclaimer}
+                Bağlantı sunucuda saklanmaz ve 14 gün geçerlidir. Likidite veya kredi garantisi değildir.
               </p>
             </div>
           )}

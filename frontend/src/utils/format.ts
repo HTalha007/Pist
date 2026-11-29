@@ -77,6 +77,21 @@ export function prettifySourceNote(note?: string | null): string {
   return parts.join(' · ');
 }
 
+/**
+ * Motor/servis metinlerindeki ISO tarih, "(Runway)", "runway", "4.1 Ay" ve "%40.6" gibi
+ * ifadeleri yalnızca görüntüleme için sade Türkçeye çevirir (kaynak veri değişmez).
+ */
+export function prettifyEngineText(text?: string | null): string {
+  if (!text) return '';
+  return text
+    .replace(/\s*\(Runway\)/g, '')
+    .replace(/(\d+)[.,](\d)\s*Ay\s+runway/gi, '$1,$2 aylık nakit ömrü')
+    .replace(/\brunway\b/gi, 'nakit ömrü')
+    .replace(/\d{4}-\d{2}-\d{2}/g, (iso) => formatDateTR(iso))
+    .replace(/%(\d+)\.(\d+)/g, '%$1,$2')
+    .replace(/(\d+)\.(\d) Ay\b/g, '$1,$2 ay');
+}
+
 /** "Konsantrasyon Uyarısı: Müşteri gelirinin ..." -> "Müşteri gelirinin ..." ve %51.2 -> %51,2 */
 export function stripWarningPrefix(text?: string | null): string {
   if (!text) return '';

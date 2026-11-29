@@ -6,8 +6,7 @@ import {
   ShieldCheck,
   FileText,
   PanelLeft,
-  RefreshCw,
-  Upload,
+  Lock,
   X,
   LucideIcon,
 } from 'lucide-react';
@@ -17,11 +16,7 @@ export type NavView = 'cockpit' | 'money-map' | 'directory' | 'corporate-eval' |
 interface SidebarLayoutProps {
   activeView: NavView;
   onSelectView: (view: NavView) => void;
-  moneyMapCount?: number;
   hasAnalyzed: boolean;
-  isLoadingDemo: boolean;
-  onLoadDemo: () => void;
-  onJumpToUpload?: () => void;
   children: React.ReactNode;
 }
 
@@ -33,14 +28,18 @@ const VIEW_LABELS: Record<NavView, string> = {
   investor: 'Yatırımcı özeti',
 };
 
+const VIEW_GROUP: Record<NavView, string> = {
+  cockpit: 'Startup olarak',
+  'money-map': 'Startup olarak',
+  investor: 'Startup olarak',
+  'corporate-eval': 'Kurum olarak',
+  directory: 'Kurum olarak',
+};
+
 export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
   activeView,
   onSelectView,
-  moneyMapCount = 0,
   hasAnalyzed,
-  isLoadingDemo,
-  onLoadDemo,
-  onJumpToUpload,
   children,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -64,7 +63,9 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
         type="button"
         disabled={disabled}
         onClick={() => handleNavClick(id)}
-        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] transition-all text-left disabled:opacity-45 disabled:cursor-not-allowed"
+        aria-current={isActive ? 'page' : undefined}
+        title={disabled ? 'Önce Kokpit’te bir ekstre analiz edin' : undefined}
+        className="w-full flex items-center justify-between gap-2 px-2.5 py-2 text-[13px] transition-colors duration-150 text-left hover:bg-hoverbg disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:bg-transparent"
         style={{
           backgroundColor: isActive ? 'var(--bg-surface)' : 'transparent',
           color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
@@ -97,7 +98,7 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full justify-between p-3 select-none">
+    <div className="flex flex-col h-full justify-between gap-4 p-3 select-none overflow-y-auto">
       <div className="space-y-5">
         {/* Çalışma Alanı Kutusu */}
         <div
@@ -130,55 +131,52 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
               className="text-[11px] leading-tight truncate mt-0.5"
               style={{ color: 'var(--text-muted)' }}
             >
-              Bellek içi · veri kaydedilmez
+              Nakit ve kaynak haritası
             </div>
           </div>
         </div>
 
-        {/* Menü Grupları */}
+        {/* Rol bazlı menü grupları */}
         <nav className="space-y-4" aria-label="Ana gezinme">
           <div className="space-y-1">
+            <div className="px-2.5 pb-1">
+              <div className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                Startup olarak
+              </div>
+              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Nakit durumu ve kaynaklar
+              </div>
+            </div>
             {renderNavItem('cockpit', 'Kokpit', LayoutDashboard)}
-          </div>
-
-          <div className="space-y-1">
-            <div
-              className="px-2.5 pb-1 text-[11px] font-medium"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Finans ve büyüme
-            </div>
-            {renderNavItem(
-              'money-map',
-              'Para haritası',
-              Map,
-              moneyMapCount > 0 ? moneyMapCount : undefined
-            )}
-          </div>
-
-          <div className="space-y-1">
-            <div
-              className="px-2.5 pb-1 text-[11px] font-medium"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Keşif ve doğrulama
-            </div>
-            {renderNavItem('directory', 'Startup dizini', Compass)}
-            {renderNavItem('corporate-eval', 'Kurumsal değerlendirme', ShieldCheck)}
+            {renderNavItem('money-map', 'Para haritası', Map)}
             {renderNavItem('investor', 'Yatırımcı özeti', FileText, undefined, !hasAnalyzed)}
+          </div>
+
+          <div className="space-y-1">
+            <div className="px-2.5 pb-1">
+              <div className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                Kurum olarak
+              </div>
+              <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                Rapor doğrulama ve keşif
+              </div>
+            </div>
+            {renderNavItem('corporate-eval', 'Kurumsal değerlendirme', ShieldCheck)}
+            {renderNavItem('directory', 'Startup dizini', Compass)}
           </div>
         </nav>
       </div>
 
-      {/* Alt Yasal Hatırlatma */}
+      {/* Alt not: tek satır */}
       <div
-        className="pt-3 px-2.5 text-[11px] leading-relaxed"
+        className="pt-3 px-2.5 text-[11px] leading-snug flex items-start gap-1.5"
         style={{
           borderTop: '1px solid var(--border-default)',
           color: 'var(--text-muted)',
         }}
       >
-        Karar destek prototipi. Finansal tavsiye veya kredi aracılığı sunmaz.
+        <Lock className="h-3 w-3 mt-0.5 flex-shrink-0" strokeWidth={1.75} />
+        <span>Veriler kaydedilmez · Finansal tavsiye değildir</span>
       </div>
     </div>
   );
@@ -262,53 +260,24 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({
               className="h-4 w-px flex-shrink-0"
               style={{ backgroundColor: 'var(--border-default)' }}
             />
-            <span
-              className="text-[13px] font-medium truncate"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {VIEW_LABELS[activeView]}
-            </span>
+            <nav aria-label="Konum" className="flex items-center gap-1.5 min-w-0 text-[13px]">
+              <span className="hidden sm:inline truncate" style={{ color: 'var(--text-muted)' }}>
+                {VIEW_GROUP[activeView]}
+              </span>
+              <span className="hidden sm:inline" style={{ color: 'var(--text-muted)' }}>/</span>
+              <span className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>
+                {VIEW_LABELS[activeView]}
+              </span>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <button
-              type="button"
-              onClick={onLoadDemo}
-              disabled={isLoadingDemo}
-              aria-label="Örnek ekstre yükle"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-hoverbg disabled:opacity-50"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-default)',
-                borderRadius: 'var(--radius-control)',
-              }}
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isLoadingDemo ? 'animate-spin' : ''}`}
-                strokeWidth={1.75}
-              />
-              <span className="hidden sm:inline">
-                {isLoadingDemo ? 'Yükleniyor...' : 'Örnek ekstre'}
-              </span>
-            </button>
-
-            {onJumpToUpload && (
-              <button
-                type="button"
-                onClick={onJumpToUpload}
-                aria-label="Ekstre yükle"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-medium transition-opacity hover:opacity-90"
-                style={{
-                  backgroundColor: 'var(--btn-primary-bg)',
-                  color: 'var(--btn-primary-text)',
-                  borderRadius: 'var(--radius-control)',
-                }}
-              >
-                <Upload className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span className="hidden sm:inline">Ekstre yükle</span>
-              </button>
-            )}
+          <div
+            className="hidden sm:inline-flex items-center gap-1.5 text-[11px] flex-shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+            title="Yüklediğiniz ekstre yalnızca bellekte işlenir; diske veya veritabanına yazılmaz."
+          >
+            <Lock className="h-3 w-3" strokeWidth={1.75} />
+            <span>Veriler yalnızca bellekte işlenir</span>
           </div>
         </header>
 

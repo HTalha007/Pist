@@ -48,6 +48,7 @@ interface DiagnosisSectionProps {
   onAnalyze: () => void;
   isAnalyzing: boolean;
   onLoadDemo: () => void;
+  isLoadingDemo?: boolean;
   transactions: Transaction[];
   onUpdateTransaction: (id: string, patch: Partial<Transaction>) => void;
   metrics: FinancialMetrics | null;
@@ -91,6 +92,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
   onAnalyze,
   isAnalyzing,
   onLoadDemo,
+  isLoadingDemo = false,
   transactions,
   onUpdateTransaction,
   metrics,
@@ -461,7 +463,8 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
               <button
                 type="button"
                 onClick={onLoadDemo}
-                className="px-2.5 py-1 text-[12px] font-medium transition-colors hover:bg-hoverbg"
+                disabled={isLoadingDemo}
+                className="px-2.5 py-1 text-[12px] font-medium transition-colors hover:bg-hoverbg disabled:opacity-50"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-secondary)',
@@ -469,7 +472,7 @@ export const DiagnosisSection: React.FC<DiagnosisSectionProps> = ({
                   borderRadius: 'var(--radius-sm)',
                 }}
               >
-                Örnek veriyi yükle
+                {isLoadingDemo ? 'Yükleniyor…' : 'Örnek veriyi yükle'}
               </button>
               <button
                 type="button"

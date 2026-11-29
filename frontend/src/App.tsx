@@ -155,13 +155,6 @@ export const App: React.FC = () => {
     await runSimWith(updatedTxns, activeScenarios);
   };
 
-  const handleJumpToUpload = () => {
-    setActiveView('cockpit');
-    setTimeout(() => {
-      document.getElementById('pist-upload-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 60);
-  };
-
   useEffect(() => {
     if (window.location.hash && window.location.hash.startsWith('#showcase=')) {
       const parsed = decodeShowcaseFromHash(window.location.hash);
@@ -173,19 +166,11 @@ export const App: React.FC = () => {
     handleLoadDemo();
   }, []);
 
-  const moneyMapCount = analysisResult
-    ? analysisResult.money_map.supports.length + analysisResult.money_map.corporates.length
-    : 0;
-
   return (
     <SidebarLayout
       activeView={activeView}
       onSelectView={setActiveView}
-      moneyMapCount={moneyMapCount}
       hasAnalyzed={!!analysisResult}
-      isLoadingDemo={isLoadingDemo}
-      onLoadDemo={handleLoadDemo}
-      onJumpToUpload={handleJumpToUpload}
     >
       {appError && (
         <div
@@ -230,6 +215,7 @@ export const App: React.FC = () => {
           onAnalyze={handleAnalyze}
           isAnalyzing={isAnalyzing}
           onLoadDemo={handleLoadDemo}
+          isLoadingDemo={isLoadingDemo}
           transactions={analysisResult ? analysisResult.transactions : []}
           onUpdateTransaction={handleUpdateTransaction}
           metrics={analysisResult ? analysisResult.metrics : null}

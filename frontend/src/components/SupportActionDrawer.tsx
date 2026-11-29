@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { SupportItem, ApplicationPackageResponse, FinancialMetrics } from '../types';
 import { fetchApplicationPackage } from '../api';
 import { X, Check, Copy } from 'lucide-react';
-import { formatCurrencyTR, formatDateTR } from '../utils/format';
+import { formatCurrencyTR, formatDateTR, formatMonthsTR, prettifyEngineText, tierLabel } from '../utils/format';
 
 interface SupportActionDrawerProps {
   item: SupportItem | null;
@@ -70,10 +70,13 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
   if (!item) return null;
 
   const displayRunway = metrics
-    ? metrics.runway_months !== null
-      ? `${metrics.runway_months.toFixed(1)} ay`
-      : 'Nakit pozitif'
+    ? formatMonthsTR(metrics.runway_months)
     : (packageData?.financial_snapshot.runway_months || '—');
+  // "Operasyonel Hijyen — Seviye A" -> "Veri yeterliliği: Güçlü"
+  const displayHygiene = (packageData?.financial_snapshot.hygiene_badge || '—').replace(
+    /^.*?(Seviye [ABC]).*$/,
+    (_m: string, tier: string) => `Veri yeterliliği: ${tierLabel(tier)}`
+  );
   const displayCashGapDate = metrics
     ? metrics.cash_gap_date
       ? formatDateTR(metrics.cash_gap_date)
@@ -87,7 +90,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
 
   const handleCopy = () => {
     if (!packageData) return;
-    const textToCopy = `=== ${packageData.title} ===\nProgram: ${packageData.program_name}\n\nFinansal Durum Özeti:\n• Mevcut Runway: ${displayRunway}\n• Beklenen Nakit Açığı: ${displayCashGapDate} (${displayCashGapAmount})\n• Hijyen Rozeti: ${packageData.financial_snapshot.hygiene_badge}\n\nÖzet:\n${packageData.summary_bullets.map((b) => '• ' + b).join('\n')}\n\nGerekli Evraklar:\n${packageData.checklist.map((c) => '[ ] ' + c).join('\n')}\n\nNot: ${packageData.disclaimer}`;
+    const textToCopy = `=== ${packageData.title} ===\nProgram: ${packageData.program_name}\n\nFinansal Durum Özeti:\n• Nakit ömrü: ${displayRunway}\n• Beklenen nakit açığı: ${displayCashGapDate} (${displayCashGapAmount})\n• ${displayHygiene}\n\nÖzet:\n${packageData.summary_bullets.map((b) => '• ' + prettifyEngineText(b)).join('\n')}\n\nGerekli Evraklar:\n${packageData.checklist.map((c) => '[ ] ' + c).join('\n')}\n\nNot: ${packageData.disclaimer}`;
     navigator.clipboard.writeText(textToCopy);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -174,7 +177,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
                 </div>
                 <ul className="list-disc list-inside space-y-1 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                   {packageData.summary_bullets.map((bullet, idx) => (
-                    <li key={idx}>{bullet}</li>
+                    <li key={idx}>{prettifyEngineText(bullet)}</li>
                   ))}
                 </ul>
               </div>
@@ -190,7 +193,7 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
                   }}
                 >
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    Nakit ömrü (Runway)
+                    Nakit ömrü
                   </span>
                   <span className="text-[14px] font-semibold tabular-nums mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
                     {displayRunway}
@@ -235,10 +238,10 @@ export const SupportActionDrawer: React.FC<SupportActionDrawerProps> = ({
                   }}
                 >
                   <span className="text-[11px] block" style={{ color: 'var(--text-muted)' }}>
-                    Operasyonel durum
+                    Ödeme düzeni
                   </span>
                   <span className="text-[12px] font-medium mt-0.5 block" style={{ color: 'var(--text-primary)' }}>
-                    {packageData.financial_snapshot.hygiene_badge}
+                    {displayHygiene.replace('Veri yeterliliği: ', '')}
                   </span>
                 </div>
               </div>
