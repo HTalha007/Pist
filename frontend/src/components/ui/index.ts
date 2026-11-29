@@ -10,6 +10,7 @@ export { Segmented } from './Segmented';
 export type { SegmentedOption } from './Segmented';
 export { PageHeader } from './PageHeader';
 export { AnimatedNumber } from './AnimatedNumber';
+export { SideSheet } from './SideSheet';
 export { LegalNote } from './LegalNote';
 export { SidebarLayout } from './Sidebar';
 export type { NavView } from './Sidebar';
