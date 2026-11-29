@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue } from 'react';
 import { SidebarLayout, NavView } from './components/ui';
 import { DiagnosisSection } from './components/DiagnosisSection';
 import { MoneyMapSection } from './components/MoneyMapSection';
@@ -15,10 +15,14 @@ import {
   SupportItem,
   CorporateLead,
   CorporateShowcase,
+  ProjectionPoint,
   ScenarioType,
   Transaction,
 } from './types';
 import { fetchDemoCsv, analyzeStatement, simulateScenario } from './api';
+import { NORMAL_KEY, allScenarioKeys, scenarioKey, scenariosFromKey } from './utils/scenarios';
+
+type ScenarioCache = Record<string, AnalyzeResponse>;
 
 export const App: React.FC = () => {
   const [activeView, setActiveView] = useState<NavView>('cockpit');
@@ -35,19 +39,84 @@ export const App: React.FC = () => {
   const [taxIdVkn, setTaxIdVkn] = useState<string>('');
   const [includeRunwayBand, setIncludeRunwayBand] = useState<boolean>(false);
 
-  // Analiz ve Çoklu Senaryo Simülasyonu
+  // Analiz ve senaryo önbelleği
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [isLoadingDemo, setIsLoadingDemo] = useState<boolean>(false);
-  const [isSimulating, setIsSimulating] = useState<boolean>(false);
   const [appError, setAppError] = useState<string | null>(null);
-  const [analysisResult, setAnalysisResult] = useState<AnalyzeResponse | null>(null);
+  /**
+   * Tüm senaryo kombinasyonlarının motor çıktıları (anahtar: "normal", "inflation", "inflation+usd_plus_25" ...).
+   * Analiz bitince bir kez, paralel olarak doldurulur; çip tıklaması yalnızca buradan okur (ağ isteği yok).
+   */
+  const [scenarioCache, setScenarioCache] = useState<ScenarioCache>({});
   const [activeScenarios, setActiveScenarios] = useState<ScenarioType[]>(['normal']);
+  const precomputeAbort = useRef<AbortController | null>(null);
+  const generation = useRef(0);
+  const lastResolvedKey = useRef<string>(NORMAL_KEY);
 
   // Drawer & Modal Durumları
   const [activeAuditTrail, setActiveAuditTrail] = useState<AuditTrail | null>(null);
   const [selectedSupport, setSelectedSupport] = useState<SupportItem | null>(null);
   const [selectedCorporate, setSelectedCorporate] = useState<CorporateLead | null>(null);
   const [initialHashShowcase, setInitialHashShowcase] = useState<CorporateShowcase | null>(null);
+
+  // Çipler acil (urgent) durumla anında boyanır; grafik ve sayılar ertelenmiş değerle bir sonraki
+  // (kesintiye uğratılabilir) render'da güncellenir — tıklamaya görsel yanıt grafikten bağımsız kalır.
+  const deferredScenarios = useDeferredValue(activeScenarios);
+  const activeKey = scenarioKey(deferredScenarios);
+  // Seçili küme henüz hesaplanmadıysa son çözülmüş sonuç ekranda kalır (boş/sıçrama yok)
+  if (scenarioCache[activeKey]) lastResolvedKey.current = activeKey;
+  const analysisResult: AnalyzeResponse | null =
+    scenarioCache[activeKey] ?? scenarioCache[lastResolvedKey.current] ?? scenarioCache[NORMAL_KEY] ?? null;
+  const baselineMetrics = scenarioCache[NORMAL_KEY]?.metrics ?? null;
+  const isScenarioPending = !!scenarioCache[NORMAL_KEY] && !scenarioCache[activeKey];
+
+  const seriesByKey = useMemo(() => {
+    const out: Record<string, ProjectionPoint[]> = {};
+    Object.entries(scenarioCache).forEach(([k, v]) => {
+      out[k] = v.projection_series;
+    });
+    return out;
+  }, [scenarioCache]);
+
+  const simParams = (txns: Transaction[], scenario: ScenarioType[], currentBalance: number) => ({
+    transactions: txns,
+    current_balance: currentBalance,
+    expected_receivable_amount: expectedReceivableAmount,
+    expected_receivable_date: expectedReceivableDate || null,
+    extra_cash: extraCash,
+    scenario,
+    company_title: companyTitle || null,
+    tax_id_vkn: taxIdVkn || null,
+    include_runway_band: includeRunwayBand,
+  });
+
+  /** Normal sonucu yerleştirir ve kalan 15 kombinasyonu tek seferde, paralel hesaplatır. Eski istekler iptal edilir. */
+  const precomputeScenarios = (base: AnalyzeResponse) => {
+    precomputeAbort.current?.abort();
+    const controller = new AbortController();
+    precomputeAbort.current = controller;
+    const gen = ++generation.current;
+    setScenarioCache({ [NORMAL_KEY]: base });
+    const keys = allScenarioKeys().filter((k) => k !== NORMAL_KEY);
+    Promise.allSettled(
+      keys.map((k) =>
+        simulateScenario(
+          simParams(base.transactions, scenariosFromKey(k), base.metrics.current_balance),
+          controller.signal
+        ).then((res) => [k, res] as const)
+      )
+    ).then((results) => {
+      if (gen !== generation.current) return; // eski (iptal edilmiş) yanıtlar yok sayılır
+      const filled: ScenarioCache = {};
+      results.forEach((r) => {
+        if (r.status === 'fulfilled') filled[r.value[0]] = r.value[1];
+      });
+      setScenarioCache((prev) => ({ ...prev, ...filled }));
+      if (results.some((r) => r.status === 'rejected' && !(r.reason instanceof DOMException))) {
+        setAppError('Bazı senaryolar hesaplanamadı; Normal görünüm kullanılabilir.');
+      }
+    });
+  };
 
   const handleLoadDemo = async () => {
     try {
@@ -71,8 +140,8 @@ export const App: React.FC = () => {
         tax_id_vkn: taxIdVkn || null,
         include_runway_band: includeRunwayBand,
       });
-      setAnalysisResult(res);
       setActiveScenarios(['normal']);
+      precomputeScenarios(res);
     } catch (err: any) {
       setAppError(err?.message || 'Örnek ekstre yüklenirken bir sorun oluştu.');
     } finally {
@@ -96,8 +165,8 @@ export const App: React.FC = () => {
         tax_id_vkn: taxIdVkn || null,
         include_runway_band: includeRunwayBand,
       });
-      setAnalysisResult(res);
       setActiveScenarios(['normal']);
+      precomputeScenarios(res);
     } catch (err: any) {
       setAppError(err?.message || 'Ekstre analiz edilirken bir sorun oluştu.');
     } finally {
@@ -105,54 +174,28 @@ export const App: React.FC = () => {
     }
   };
 
-  const runSimWith = async (txns: Transaction[], scenarios: ScenarioType[]) => {
+  /** Çip tıklaması: yalnızca seçim durumu değişir; sonuç önbellekten aynı karede gelir. */
+  const handleToggleScenario = useCallback((sc: ScenarioType) => {
+    setActiveScenarios((prev) => {
+      if (sc === 'normal') return ['normal'];
+      const stress = prev.filter((s) => s !== 'normal');
+      const next = stress.includes(sc) ? stress.filter((s) => s !== sc) : [...stress, sc];
+      return next.length === 0 ? ['normal'] : next;
+    });
+  }, []);
+
+  /** Ekstre satırı düzeltildiğinde Normal yeniden hesaplanır ve önbellek yeni verilerle tazelenir. */
+  const handleUpdateTransaction = async (id: string, patch: Partial<Transaction>) => {
+    const base = scenarioCache[NORMAL_KEY];
+    if (!base) return;
+    const updatedTxns = base.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t));
     try {
       setAppError(null);
-      setIsSimulating(true);
-      const res = await simulateScenario({
-        transactions: txns,
-        current_balance: analysisResult ? analysisResult.metrics.current_balance : 0,
-        expected_receivable_amount: expectedReceivableAmount,
-        expected_receivable_date: expectedReceivableDate || null,
-        extra_cash: extraCash,
-        scenario: scenarios,
-        company_title: companyTitle || null,
-        tax_id_vkn: taxIdVkn || null,
-        include_runway_band: includeRunwayBand,
-      });
-      setAnalysisResult(res);
+      const res = await simulateScenario(simParams(updatedTxns, ['normal'], base.metrics.current_balance));
+      precomputeScenarios(res);
     } catch {
-      setAppError('Senaryo simülasyonu güncellenirken bir sorun oluştu.');
-    } finally {
-      setIsSimulating(false);
+      setAppError('Düzeltme uygulanırken bir sorun oluştu.');
     }
-  };
-
-  const handleToggleScenario = async (sc: ScenarioType) => {
-    let next: ScenarioType[];
-    if (sc === 'normal') {
-      next = ['normal'];
-    } else {
-      const withoutNormal = activeScenarios.filter((s) => s !== 'normal');
-      if (withoutNormal.includes(sc)) {
-        next = withoutNormal.filter((s) => s !== sc);
-      } else {
-        next = [...withoutNormal, sc];
-      }
-      if (next.length === 0) next = ['normal'];
-    }
-    setActiveScenarios(next);
-    if (analysisResult) {
-      await runSimWith(analysisResult.transactions, next);
-    }
-  };
-
-  const handleUpdateTransaction = async (id: string, patch: Partial<Transaction>) => {
-    if (!analysisResult) return;
-    const updatedTxns = analysisResult.transactions.map((t) =>
-      t.id === id ? { ...t, ...patch } : t
-    );
-    await runSimWith(updatedTxns, activeScenarios);
   };
 
   useEffect(() => {
@@ -163,7 +206,8 @@ export const App: React.FC = () => {
         setActiveView('corporate-eval');
       }
     }
-    handleLoadDemo();
+    // İlk açılışta otomatik yükleme yok: Kokpit davetkâr bir başlangıç ekranı gösterir.
+    return () => precomputeAbort.current?.abort();
   }, []);
 
   return (
@@ -175,7 +219,7 @@ export const App: React.FC = () => {
       {appError && (
         <div
           role="alert"
-          className="mb-4 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]"
+          className="mb-4 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px] pist-enter"
           style={{
             backgroundColor: 'var(--pill-negative-bg)',
             color: 'var(--pill-negative-text)',
@@ -219,11 +263,14 @@ export const App: React.FC = () => {
           transactions={analysisResult ? analysisResult.transactions : []}
           onUpdateTransaction={handleUpdateTransaction}
           metrics={analysisResult ? analysisResult.metrics : null}
+          baselineMetrics={baselineMetrics}
           auditTrails={analysisResult ? analysisResult.audit_trails : null}
-          projectionSeries={analysisResult ? analysisResult.projection_series : []}
+          seriesByKey={seriesByKey}
           activeScenarios={activeScenarios}
+          deferredScenarios={deferredScenarios}
+          activeKey={activeKey}
           onToggleScenario={handleToggleScenario}
-          isSimulating={isSimulating}
+          isScenarioPending={isScenarioPending}
           onOpenAuditTrail={(trail) => setActiveAuditTrail(trail)}
           onGoToMoneyMap={() => setActiveView('money-map')}
         />

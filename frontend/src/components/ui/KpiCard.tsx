@@ -5,8 +5,8 @@ import { Pill, PillVariant } from './Pill';
 
 interface KpiCardProps {
   label: string;
-  value: string;
-  subtext?: string;
+  value: React.ReactNode;
+  subtext?: React.ReactNode;
   badgeText?: string;
   badgeVariant?: PillVariant;
   onInfoClick?: () => void;

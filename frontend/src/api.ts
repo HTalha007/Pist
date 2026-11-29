@@ -47,11 +47,12 @@ export async function analyzeStatement(params: {
   return res.json();
 }
 
-export async function simulateScenario(params: SimulateRequest): Promise<AnalyzeResponse> {
+export async function simulateScenario(params: SimulateRequest, signal?: AbortSignal): Promise<AnalyzeResponse> {
   const res = await fetch(`${API_BASE}/api/simulate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
+    signal,
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: 'Simülasyon hatası' }));
