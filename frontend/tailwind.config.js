@@ -36,6 +36,16 @@ export default {
         sm: 'var(--shadow-sm)',
         modal: 'var(--shadow-modal)',
       },
+      // Tailwind transition-* sınıfları da hareket token'larını kullanır
+      transitionDuration: {
+        DEFAULT: 'var(--dur-base)',
+        150: 'var(--dur-fast)',
+        200: 'var(--dur-base)',
+        300: 'var(--dur-slow)',
+      },
+      transitionTimingFunction: {
+        DEFAULT: 'var(--ease-out)',
+      },
     },
   },
   plugins: [],

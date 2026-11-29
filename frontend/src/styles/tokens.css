@@ -54,4 +54,20 @@
   --sidebar-width: 232px;
   --topbar-height: 52px;
   --gap-grid: 14px;
+
+  /* === Hareket sistemi (tüm geçişler bu token'ları kullanır) === */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 360ms;
+  --dur-draw: 600ms; /* grafik çizgi çizimi */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* === Senaryo çizgi renkleri (soluk, paletle uyumlu; çizgi stilleriyle birlikte kullanılır) === */
+  --scenario-normal: #A1A1AA;
+  --scenario-inflation: #B45309;
+  --scenario-usd: #1D4ED8;
+  --scenario-customer: #7E22CE;
+  --scenario-collection: #0F766E;
+  --scenario-combined: #111111;
 }

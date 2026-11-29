@@ -24,33 +24,164 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Klavye odağı: görünür, sakin odak halkası */
+/* =========================================================
+   HAREKET SİSTEMİ — yalnızca token'lar (--dur-*, --ease-*)
+   Animasyonlar yalnızca transform / opacity / renk üzerinde.
+   ========================================================= */
+
+/* Etkileşimli öğeler: ton, opaklık ve basılma geçişleri */
+button,
+a,
+summary,
+select,
+input,
+textarea,
+label[role='button'] {
+  transition-property: background-color, border-color, color, opacity, box-shadow, transform, outline-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+button:not(:disabled):active,
+label[role='button']:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  transition-duration: var(--dur-base);
+}
+
+/* Klavye odağı: geçişli, sakin odak halkası */
+:where(button, a, input, select, textarea, summary, [tabindex]) {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
 :focus-visible {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
-/* Sakin mikro-etkileşimler (150–200ms) */
-.pist-fade-in {
-  animation: pist-fade-in 180ms ease-out both;
+/* Sayfa / blok girişi: 10px aşağıdan, solarak */
+.pist-fade-in,
+.pist-enter {
+  animation: pist-enter var(--dur-slow) var(--ease-out) both;
 }
-@keyframes pist-fade-in {
-  from { opacity: 0; transform: translateY(2px); }
+@keyframes pist-enter {
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Liste/kart sıralı girişi: style={{ '--i': index }} */
+.pist-stagger {
+  animation: pist-enter var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(min(var(--i, 0), 10) * 35ms);
+}
+
+/* Yumuşak içerik değişimi (crossfade) */
+.pist-crossfade {
+  animation: pist-crossfade var(--dur-base) var(--ease-out) both;
+}
+@keyframes pist-crossfade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Kartlar: hafif yükselme + kenar tonu */
 .pist-hover-card {
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
 }
 .pist-hover-card:hover {
   border-color: var(--border-strong) !important;
   box-shadow: var(--shadow-sm) !important;
-}
-.pist-press {
-  transition: opacity 150ms ease, background-color 150ms ease, transform 150ms ease;
+  transform: translateY(-1px);
 }
 .pist-press:active {
-  transform: translateY(1px);
+  transform: scale(0.98);
+}
+
+/* Açılır alan: yükseklik animasyonu (grid satırı 0fr -> 1fr) */
+.pist-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+}
+.pist-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.pist-collapse > * {
+  min-height: 0;
+  overflow: hidden;
+}
+.pist-chevron {
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.pist-chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+
+/* Çekmece (sağdan) ve arka plan: giriş / çıkış */
+.pist-backdrop {
+  animation: pist-crossfade var(--dur-base) var(--ease-out) both;
+}
+.pist-backdrop[data-closing='true'] {
+  animation: pist-fade-out var(--dur-fast) var(--ease-in) both;
+}
+.pist-drawer {
+  animation: pist-drawer-in var(--dur-slow) var(--ease-out) both;
+}
+.pist-drawer[data-closing='true'] {
+  animation: pist-drawer-out var(--dur-base) var(--ease-in) both;
+}
+@keyframes pist-drawer-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pist-drawer-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateX(28px); }
+}
+@keyframes pist-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* İskelet (yükleniyor) — yalnızca opaklık nabzı */
+.pist-skeleton {
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  animation: pist-pulse 1.2s ease-in-out infinite;
+}
+@keyframes pist-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+/* Kayan seçili göstergesi (sidebar, sekme, segment) */
+.pist-indicator {
+  position: absolute;
+  pointer-events: none;
+  transition: transform var(--dur-base) var(--ease-out), width var(--dur-base) var(--ease-out),
+    height var(--dur-base) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+  will-change: transform;
+}
+
+/* Grafik: senaryo çizgisi solma geçişi */
+.pist-scenario-line path {
+  transition: stroke-opacity var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+}
+
+/* Sayfa geçişi (View Transitions API): yalnızca içerik alanı hareket eder */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(pist-main) {
+  animation: pist-fade-out var(--dur-fast) var(--ease-in) both;
+}
+::view-transition-new(pist-main) {
+  animation: pist-enter var(--dur-slow) var(--ease-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
