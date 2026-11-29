@@ -27,6 +27,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from dotenv import load_dotenv
 
+from pii_mask import mask_pii, mask_structured
+
 # .env yükle (hem proje kökü hem backend dizini desteklenir)
 _BACKEND_DIR = Path(__file__).resolve().parent
 _ROOT_DIR = _BACKEND_DIR.parent
@@ -418,6 +420,10 @@ async def _call_llm_json(system_prompt: str, user_prompt: str) -> Optional[Any]:
     if not _llm_enabled():
         return None
 
+    # KVKK savunma katmanı: hangi çağrı gelirse gelsin, dışarı çıkan metinde IBAN/TCKN/VKN/kart/e-posta/telefon olmaz.
+    system_prompt = mask_structured(system_prompt)
+    user_prompt = mask_structured(user_prompt)
+
     gemini_key = (os.getenv("GEMINI_API_KEY") or "").strip()
     openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
 
@@ -694,8 +700,12 @@ async def classify_transactions(csv_text: str) -> List[Dict[str, Any]]:
             "Döviz kuralı: AWS, OpenAI, Vercel, Figma, Notion, Linear, Google Cloud, Stripe, GitHub "
             "için currency_exposure='USD', diğerleri 'TRY'."
         )
+        # KVKK: LLM'e yalnızca maskelenmiş açıklama gider; yanıt orijinal satırlara geri eşlenir.
+        masked_to_originals: Dict[Tuple[str, str], List[str]] = {}
+        for d, desc in unique_pairs:
+            masked_to_originals.setdefault((d, mask_pii(desc)), []).append(desc)
         items_payload = [
-            {"direction": d, "description": desc} for d, desc in unique_pairs[:40]
+            {"direction": d, "description": m} for d, m in list(masked_to_originals)[:40]
         ]
         user_prompt = (
             "Aşağıdaki banka ekstresi açıklamalarını sınıflandır ve "
@@ -708,7 +718,8 @@ async def classify_transactions(csv_text: str) -> List[Dict[str, Any]]:
             for entry in llm_res["items"]:
                 if isinstance(entry, dict) and entry.get("description"):
                     key = (str(entry.get("direction", "out")), str(entry["description"]))
-                    llm_map[key] = entry
+                    for original in masked_to_originals.get(key, [key[1]]):
+                        llm_map[(key[0], original)] = entry
 
     classified: List[Dict[str, Any]] = []
     for row in raw_rows:
